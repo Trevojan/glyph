@@ -1,7 +1,7 @@
 {
   "_about": "Registro do trabalho dos agentes: o primeiro relance ao voltar a este repositório. Aponta, nunca copia. O modelo é o do toolkit Regency, library/virtualpath.md §3; o detalhe de cada item mora no source.",
   "schema": 1,
-  "updated": "2026-11-22",
+  "updated": "2026-11-24",
   "items": [
     {
       "id": "PLAN-1",
@@ -39,7 +39,7 @@
         "scripts/glyph-plane.js",
         "scripts/glyph-ui.js"
       ],
-      "next": "ORD-0004 and ORD-0005 closed in the working tree on 2026-11-21 by /regency:proceed (glyph-plane.js and glyph-edit.js, PL-01 to PL-08 and ED-01 to ED-04, measured in Edge), not committed; ORD-0006 waits for steps 2, 3 and 11 of the trail. Waits for the Regent's review and the cycle's commit"
+      "next": "ORD-0004 and ORD-0005 closed on 2026-11-21 by /regency:proceed (glyph-plane.js and glyph-edit.js, PL-01 to PL-08 and ED-01 to ED-04, measured in Edge), committed as b175631 and recorded in dfc5467; ORD-0006 waits for steps 2, 3 and 11 of the trail. Waits for the Regent's review"
     },
     {
       "id": "EFF-8",
@@ -52,7 +52,7 @@
       "id": "XSD-GATE",
       "title": "o portão do XSD: gerado pelo motor, e conferido contra o XML",
       "state": "review",
-      "next": "EMS-002/ORD-0036 and ORD-0037 built by /regency:proceed on 2026-11-21 in the working tree, not committed: the schema in both engines (37 xml hashes), the gate in both fromXML, glyph-check --gate over .orders with GATE.json; waits for the Regent's review and the cycle's commit",
+      "next": "EMS-002/ORD-0036 and ORD-0037 built by /regency:proceed on 2026-11-21, committed as 0f0f7ec and recorded in dfc5467: the schema in both engines (37 xml hashes), the gate in both fromXML, glyph-check --gate over .orders with GATE.json; waits for the Regent's review",
       "source": ".orders/INTAKE-EFFECTS.md §8.1",
       "where": [
         ".guidelines/.orders/GATE.json",
@@ -75,7 +75,7 @@
       "id": "BURN-PH",
       "title": "o nome de um placeholder na queima: a linha de cabeça do [ph o carrega, e a queima relida não dá UnknownCommand",
       "state": "review",
-      "next": "EMS-002/ORD-0035 built and closed on 2026-11-20 (e388e80, 6a3bb0a, engine 4.7.10.09): both engines, H-15 and H-16, snapshot three hgml, the skill and the plugin; waits for the Regent's acceptance, and issue #12 closes once main is pushed",
+      "next": "EMS-002/ORD-0035 built and closed on 2026-11-20 (e388e80, 6a3bb0a, engine 4.7.10.09): both engines, H-15 and H-16, snapshot three hgml, the skill and the plugin; waits for the Regent's acceptance; both commits are on origin/main, and issue #12 is still open",
       "source": ".plan/README.md §3, issue #12",
       "where": [
         ".guidelines/.orders/EMS-002/ORD-0035/ORD-0035.xml",
@@ -90,7 +90,7 @@
       "id": "BURN-FENCES",
       "title": "a cerca [raw] e o bloco [logic na queima: a forma aberta, carregando o corpo, e a queima relida sem fix",
       "state": "review",
-      "next": "built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0045, not committed: the Rust burn writes the open fence carrying what it holds; the nine differences named in known::FENCES and undone in every oracle test; waits for the Regent's review and the cycle's commit",
+      "next": "built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0045, committed as 79deb32 and recorded in dfc5467: the Rust burn writes the open fence carrying what it holds; the nine differences named in known::FENCES and undone in every oracle test; waits for the Regent's review",
       "source": "INTAKE-BURN-PLACEHOLDER.md §4, H-16's KNOWN list",
       "where": [
         ".guidelines/.orders/INTAKE-BURN-FENCES.md",
@@ -124,7 +124,7 @@
       "state": "review",
       "who": "DV",
       "since": "2026-11-22",
-      "next": "step 3 built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0040, not committed; the Regent answered CO-1 to CO-5 on 2026-11-22: CO-4 asked again and CO-1 measured as CL-1 and CL-2, both in INTAKE-ORDER-COHERENCE.md §13; waits for the Regent's review and the cycle's commit",
+      "next": "step 3 built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0040, committed as fc169b3 and recorded in dfc5467; the Regent answered CO-1 to CO-5 on 2026-11-22: CO-4 asked again and CO-1 measured as CL-1 and CL-2, both in INTAKE-ORDER-COHERENCE.md §13; waits for the Regent's review",
       "source": ".orders/INTAKE-ORDER-COHERENCE.md §9",
       "where": [
         ".guidelines/.orders/INTAKE-ORDER-COHERENCE.md",
@@ -141,7 +141,7 @@
       "id": "REPAIR-QUEUE",
       "title": "step 4 of the trail: repair as a queue, one file per series beside its EMS.json, showing the difference and asking to move each misplaced ORD",
       "state": "review",
-      "next": "built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0042, not committed: glyph --repair lists, writes REPAIR.json, moves and removes one Order at a time with --yes, and a refused --bundle offers --repair; Move to category waits for ST, Add to EMS for RQ-2; RQ-1 and RQ-2 in INTAKE-ORDER-COHERENCE.md §14; waits for the Regent's review and the cycle's commit",
+      "next": "built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0042, committed as 2076054 and recorded in dfc5467: glyph --repair lists, writes REPAIR.json, moves and removes one Order at a time with --yes, and a refused --bundle offers --repair; Move to category waits for ST, Add to EMS for RQ-2; RQ-1 and RQ-2 in INTAKE-ORDER-COHERENCE.md §14; waits for the Regent's review",
       "source": ".orders/INTAKE-ORDER-COHERENCE.md §9 and §11 (C3 b); .orders/INTAKE-PIN-TRAFFIC.md §3",
       "where": [
         ".guidelines/.orders/INTAKE-ORDER-COHERENCE.md",
@@ -160,7 +160,7 @@
       "id": "BUNDLE-RUST",
       "title": "bundling into a series through the Rust binary: the plugin calls an installed glyph for --bundle into a series, and refuses by name where none is installed",
       "state": "review",
-      "next": "built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0041, not committed: the plugin hands a series bundle to the installed glyph of its version, refusing by name otherwise; PB-01 to PB-06; waits for the Regent's review and the cycle's commit",
+      "next": "built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0041, committed as d600f11 and recorded in dfc5467: the plugin hands a series bundle to the installed glyph of its version, refusing by name otherwise; PB-01 to PB-06; waits for the Regent's review",
       "source": ".decisions/README.md, 2026-11-22; .plan/README.md §5",
       "where": [
         "README.md",
@@ -202,7 +202,7 @@
       "state": "review",
       "who": "DV",
       "since": "2026-11-22",
-      "next": "built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0043, not committed: origin root-x and x-item-## in both engines, six xml hashes moved by decision, E-06 in conformance; waits for the Regent's review and the cycle's commit",
+      "next": "built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0043, committed as 3cf70f3 and recorded in dfc5467: origin root-x and x-item-## in both engines, six xml hashes moved by decision, E-06 in conformance; waits for the Regent's review",
       "source": ".orders/INTAKE-EFFECTS.md §11 and §12",
       "where": [
         ".guidelines/.sources/PACKAGE_TARGET.md",
@@ -223,7 +223,7 @@
       "state": "review",
       "who": "DV",
       "since": "2026-11-22",
-      "next": "built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0044, not committed: PIN in the vocabulary, its forms and one element in both engines, 119 ast hashes moved by decision; PN-1 to PN-3 in INTAKE-PIN-TRAFFIC.md §9; waits for the Regent's review and the cycle's commit",
+      "next": "built by /regency:proceed on 2026-11-22 as EMS-002/ORD-0044, committed as 245e5fb and recorded in dfc5467: PIN in the vocabulary, its forms and one element in both engines, 119 ast hashes moved by decision; PN-1 to PN-3 in INTAKE-PIN-TRAFFIC.md §9; waits for the Regent's review",
       "source": ".orders/INTAKE-PIN-TRAFFIC.md §6 and §8",
       "where": [
         ".guidelines/.sources/GLOSSARY.md",
@@ -286,7 +286,7 @@
       "title": "a trilha até o Explorer final: a superfície de EMS no app e a saída do JS, a página incluída",
       "state": "review",
       "source": ".plan/README.md §5, A trilha até o Explorer final",
-      "next": "steps 1 to 6 built by /regency:proceed on 2026-11-21 and 2026-11-22, not committed: EMS-002/ORD-0036 to ORD-0044; next on the trail is step 7, the PIN selector, which waits for its intake, and step 8, the traffic in EMS.json; the questions that wait for the Regent are in .plan, Open after the answers of 2026-11-22",
+      "next": "steps 1 to 6 built by /regency:proceed on 2026-11-21 and 2026-11-22 and committed from 0f0f7ec to 245e5fb: EMS-002/ORD-0036 to ORD-0044; next on the trail is step 7, the PIN selector, which waits for its intake, and step 8, the traffic in EMS.json; the questions that wait for the Regent are in .plan, Open after the answers of 2026-11-22",
       "who": "DV",
       "since": "2026-11-21",
       "where": [
