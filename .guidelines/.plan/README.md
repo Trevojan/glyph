@@ -196,6 +196,12 @@ passo abre como Ordem com a proposta medida do intake, e para no portão dele.
 | 12 | a saída do JS: `glyph-schema`, `glyph-diff` e `glyph-trace`, a skill sobre o binário Rust, e a página | o oráculo, peça por peça | [`INTAKE-JS-EXIT`](../.orders/INTAKE-JS-EXIT.md), J1 a J4 respondidos em 2026-11-21 (§3): sai tudo, o tooling incluído, e os vetores de conformidade seguram o Rust; a rota da página, no [`INTAKE-EXPLORER`](../.orders/INTAKE-EXPLORER.md) §4 |
 | 13 | a referência entre pacotes, `<needs ref="glyph://…">`, e os escopos aninhados | as duas medições devidas | [`INTAKE-VIRTUAL-PATH`](../.orders/INTAKE-VIRTUAL-PATH.md) §16 |
 
+**The frontend comes first** (the Regent, 2026-11-24): it is finished, whole, before any new
+feature is wired. The batch that finishes it — the shell, the page by the relay only, the
+series on the served origin, the EMS surface of step 11, the screens' open points and
+`EMS-003/ORD-0006` — is proposed in [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md),
+whose FE-1 sets the cut: what lies outside it waits for the batch to close.
+
 Three Orders run outside that chain, two decided on 2026-11-11 and one on 2026-11-22,
 and the place of each in the queue is the Regent's:
 
@@ -291,6 +297,7 @@ him, each question in its own intake:
 
 | questions | what they decide | where |
 |---|---|---|
+| **FE-1 to FE-4, SC-1 to SC-4** (the frontend first, 2026-11-24) | the batch that finishes the frontend: its cut, its series, its order and when its digit moves, and four of the screens' open points | [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §4 |
 | **VER-1** (blocks `DIAG-SPANS`) | when the `minor` digit moves: once at the batch's close, or with the first spans Order, as D5 says | [`INTAKE-DIAG-SPANS.md`](../.orders/INTAKE-DIAG-SPANS.md) §6 |
 | CO-4 | whether `deprecated` replaces, as `override` and `instead-of` do, and enters the refused cycle; asked again with its detail | [`INTAKE-ORDER-COHERENCE.md`](../.orders/INTAKE-ORDER-COHERENCE.md) §13 |
 | CL-1, CL-2 | the diagnostic a claim raises in place of `ask UnboundReference`, and in which engine (CO-1, measured) | the same §13 |

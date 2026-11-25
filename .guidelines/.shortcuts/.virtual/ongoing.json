@@ -286,7 +286,7 @@
       "title": "a trilha até o Explorer final: a superfície de EMS no app e a saída do JS, a página incluída",
       "state": "review",
       "source": ".plan/README.md §5, A trilha até o Explorer final",
-      "next": "steps 1 to 6 built by /regency:proceed on 2026-11-21 and 2026-11-22 and committed from 0f0f7ec to 245e5fb: EMS-002/ORD-0036 to ORD-0044; next on the trail is step 7, the PIN selector, which waits for its intake, and step 8, the traffic in EMS.json; the questions that wait for the Regent are in .plan, Open after the answers of 2026-11-22",
+      "next": "steps 1 to 6 built by /regency:proceed on 2026-11-21 and 2026-11-22 and committed from 0f0f7ec to 245e5fb: EMS-002/ORD-0036 to ORD-0044; by the Regent's word of 2026-11-24 the frontend is finished first, as the batch of INTAKE-FRONTEND.md, and step 7, the PIN selector, and step 8, the traffic in EMS.json, sit at its cut (FE-1); the questions that wait for the Regent are in .plan, Open after the answers of 2026-11-22",
       "who": "DV",
       "since": "2026-11-21",
       "where": [
@@ -302,6 +302,24 @@
         "scripts/glyph-cli.js",
         "order:EMS-002/ORD-0040"
       ]
+    },
+    {
+      "id": "FRONTEND-BATCH",
+      "title": "the frontend finished as one batch before any new feature: the shell, the page by the relay only, the series on the served origin, the EMS surface, the screens' points and EMS-003/ORD-0006",
+      "state": "blocked",
+      "who": "DV",
+      "since": "2026-11-24",
+      "source": ".decisions/README.md, 2026-11-24",
+      "where": [
+        ".guidelines/.orders/INTAKE-FRONTEND.md",
+        ".guidelines/.ux/explorer/README.md",
+        "rust/crates/glyph-cli/src/app.rs",
+        "rust/crates/glyph-protocol/src/lib.rs",
+        "scripts/glyph-transport.js",
+        "scripts/glyph-ui.js"
+      ],
+      "next": "measured on 2026-11-24 at 9517ccb: the batch F1 to F7 is proposed, and it is born once the Regent answers; the first bundle into a series also needs glyph --install from this build, since the installed glyph is 4.7.10.08",
+      "blocked_by": "FE-1 to FE-4 and SC-1 to SC-4 in INTAKE-FRONTEND.md §4, and OR-1 to OR-3 in INTAKE-ORDER-STATES.md §3, which say whether Orders of the batch may share a file; the Regent decides"
     },
     {
       "id": "PRE-GATE",
