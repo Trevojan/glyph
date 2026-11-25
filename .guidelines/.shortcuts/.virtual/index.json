@@ -5043,14 +5043,14 @@
     },
     ".guidelines/.shortcuts/README.md": {
       "nodes": [
-        ["n1153", "", 0, 13969, 1, 88, "0bd656cabe847500", "", ""],
-        ["n1154", "atalhos--comece-por-aqui", 0, 13969, 1, 88, "0bd656cabe847500", "1c94e830ca68ba80", "n1153"],
-        ["n1155", "onde-estou", 442, 7919, 11, 13, "24fe1df6f86fcb00", "036dfd08df974200", "n1154"],
-        ["n1156", "os-sete-eixos", 7919, 9203, 24, 12, "00a4eb3c6cea0200", "120c4ce40f60fc00", "n1154"],
-        ["n1157", "o-mapa-do-motor-em-cinco-linhas", 9203, 10148, 36, 12, "fef2a4f026f43a00", "b0d1ba46f3be8000", "n1154"],
-        ["n1158", "os-documentos-que-mais-se-consulta", 10148, 12233, 48, 19, "8f437238ec9aa800", "1d1dc5788fc11000", "n1154"],
-        ["n1159", "os-outros-documentos", 12233, 13621, 67, 16, "64d35eac63761200", "35cfc74863da0e40", "n1154"],
-        ["n1160", "vocabulário-do-projeto", 13621, 13969, 83, 6, "b895f5b69b891000", "f6cb060882a72600", "n1154"]
+        ["n1153", "", 0, 13994, 1, 88, "0864ab549ae08000", "", ""],
+        ["n1154", "atalhos--comece-por-aqui", 0, 13994, 1, 88, "0864ab549ae08000", "3ead54d0c7ea3010", "n1153"],
+        ["n1155", "onde-estou", 442, 7944, 11, 13, "9865fa4863f32d80", "11a6f198c38cc200", "n1154"],
+        ["n1156", "os-sete-eixos", 7944, 9228, 24, 12, "00a4eb3c6cea0200", "120c4ce40f60fc00", "n1154"],
+        ["n1157", "o-mapa-do-motor-em-cinco-linhas", 9228, 10173, 36, 12, "fef2a4f026f43a00", "b0d1ba46f3be8000", "n1154"],
+        ["n1158", "os-documentos-que-mais-se-consulta", 10173, 12258, 48, 19, "8f437238ec9aa800", "1d1dc5788fc11000", "n1154"],
+        ["n1159", "os-outros-documentos", 12258, 13646, 67, 16, "64d35eac63761200", "35cfc74863da0e40", "n1154"],
+        ["n1160", "vocabulário-do-projeto", 13646, 13994, 83, 6, "b895f5b69b891000", "f6cb060882a72600", "n1154"]
       ]
     },
     ".guidelines/.shortcuts/regency.json": {
