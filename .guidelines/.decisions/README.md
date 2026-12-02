@@ -13,6 +13,17 @@
 
 ---
 
+## 2026-11-24
+
+The Regent's word on the order of the work, given in the session that measured the
+frontend. In force.
+
+| decision | reason |
+|---|---|
+| **The frontend is finished, whole, before any new feature is wired.** The batch that finishes it is proposed in [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md), whose questions set its cut; what lies outside the cut waits for the batch to close | *"the main point here is to finish the frontend utterly before wiring new features."* |
+
+---
+
 ## 2026-11-22
 
 The Regent's answers to the questions `/regency:proceed` left after building
