@@ -151,3 +151,25 @@ answer, or an open question of its intake, keeps an Order out of *open*:
 The installed `glyph` on the Regent's machine is 4.7.10.08 and the plugin refuses a bundle
 into a series by name until `glyph --install` runs from this build; a session that builds
 `glyph` from this tree bundles through that binary.
+
+## 6. What the draft of `EMS-004` asks — 2026-12-09
+
+The series is drafted in [`EMS-004/`](EMS-004/README.md): the spec, the `EMS.json` with the
+interface's conventions, the queue and the version computed at once. No Order is bundled.
+Two points the answers of the day leave:
+
+**EX-1. The engines of the spans.** D5 of 2026-11-21 put both spans Orders in both engines,
+*"to walk towards Rust-only in the following versions"*, which moves the 77 `ast` hashes and
+the oracle's `parse.json` in the JS too. The round of 2026-12-09 says *"features must now
+enter Rust engine for full"* (ST-5) and puts a claim's `note` in the Rust only (CL-2 b).
+- a. both engines, as D5 a: the extension, the skill and the plugin still read the JS
+- b. the Rust only, named as a known difference in the testkit, as CL-2 b
+
+**EX-2. The second spans Order and the `minor` digit.** VER-1 b moves the digit with the
+first of the two.
+- a. the second moves it again, as each Order counts its own movement (2026-11-20): the batch
+  closes at 4.13.10.13
+- b. only the first moves it: the batch closes at 4.13.10.12
+
+**The session's recommendation:** EX-1 b, EX-2 a. EX-1 b is the round's own word for what is
+new, and the spans are new; the draft's table computes EX-2 a.

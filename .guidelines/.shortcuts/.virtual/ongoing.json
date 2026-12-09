@@ -304,11 +304,12 @@
     {
       "id": "FRONTEND-BATCH",
       "title": "the frontend finished as one batch before any new feature: EMS-004, The Explorer — F1 to F7, the PIN selector of step 7, and DIAG-SPANS",
-      "state": "backlog",
+      "state": "review",
       "who": "DV",
       "since": "2026-11-24",
       "source": ".orders/INTAKE-FRONTEND.md §5",
       "where": [
+        ".guidelines/.orders/EMS-004/",
         ".guidelines/.orders/INTAKE-FRONTEND.md",
         ".guidelines/.ux/explorer/README.md",
         "rust/crates/glyph-cli/src/app.rs",
@@ -316,7 +317,7 @@
         "scripts/glyph-transport.js",
         "scripts/glyph-ui.js"
       ],
-      "next": "answered on 2026-12-09 (FE-1 b, FE-2 b, FE-3 a, FE-4 b): EMS-004 is opened with its EMS.json, its versions computed at once, then F2 and F3 first with F1 beside them; F6 waits for SC-2, step 7 for its intake"
+      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 4.13.10.13); ORD-0001, 0003, 0004 and 0008 stand on nothing and are bundled once the Regent confirms; F6 waits for SC-2, step 7 for its intake, the spans for EX-1"
     },
     {
       "id": "PRE-GATE",

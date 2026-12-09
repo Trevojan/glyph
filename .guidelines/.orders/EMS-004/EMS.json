@@ -1,0 +1,26 @@
+{
+  "id": "EMS-004",
+  "title": "the Explorer",
+  "xsd": [
+    {
+      "kind": "block",
+      "name": "ORD-####-…"
+    }
+  ],
+  "engine": "4.7.10.09",
+  "conventions": [
+    "the interface is a black background with cyan, purple, dark-green and light-blue text, nothing greyish (SC-4 a, 2026-12-09)",
+    "the screens follow the engine's moulds, flow, decision, loop and fix; no mould is wired for a screen (SC-1 a)",
+    "a value the page shows is the engine's: the def of a command whole (SC-3 a)",
+    "the interface is pt-BR and its technical terms English: template, mould, sample, Order Matrix, snippet, layout",
+    "the engine on the page is the Rust one, through the relay"
+  ],
+  "rules": [],
+  "exceptions": [],
+  "pins": [],
+  "traffic": {},
+  "invoke": {
+    "skills": [],
+    "actions": []
+  }
+}

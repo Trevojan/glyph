@@ -1,0 +1,84 @@
+[block'glyph-explorer'
+  [ctx'the Glyph Explorer: the frontend finished whole before any new feature is wired; this is the spec of EMS-004, the fourth series of orders Glyph emits, and it commissions the series and implements nothing','the repository root','engine 4.7.10.09']
+  [ctx'the batch and its answers','.guidelines/.orders/INTAKE-FRONTEND.md, sections 2 and 5']
+  [skl'glyph-markup'[ins'hear this spec, ground before building, and stop at the gate of the Regent']]
+
+  [section'species'
+    [dfn'shell','the native window the Explorer opens on the page the engine serves, glyph-shell on tauri']
+    [dfn'relay','the Rust engine answering the page through glyph-protocol, in place of the JS core']
+    [dfn'way back','fromAST, the call that writes the source from the tree']
+    [dfn'served origin','what glyph --serve answers: the page, the engine, and the routes over the series']
+    [dfn'surface','the screens that start, load, edit and emit an EMS or an ORD']
+    [nt'the ORD count resets in each series: EMS-004 counts from ORD-0001']
+    [nt'the vocabulary of the project lives in .guidelines/.sources/GLOSSARY.md section 8']
+  ]
+
+  [section'direction'
+    [intn'the Regent opens the installed Explorer, sees his series by their titles, and starts, loads, edits and emits an Order without the command line and without the JS engine on the page']
+    [cnst'the AST is the source of truth, and the engine on the page is the Rust one, through the relay']
+    [cnst'features enter the Rust engine, whole; the JS engine leaves the page and gains nothing new']
+    [cnst'what the surface does is what the command line does for the same input, byte for byte']
+    [cnst'the interface is a black background with cyan, purple, dark green and light blue text, nothing greyish']
+    [cnst'the screens follow the moulds of the engine, flow, decision, loop and fix, and show the def of a command whole']
+  ]
+
+  [section'queue'
+    [cnst'several ORDs of the series may be open at once while none waits on a blocking question: one only the Regent can answer that changes what the ORD builds, or an open question of its intake']
+    [cnst'two open ORDs may write one file once neither rewrites a block the other writes; where one does, each takes a new version, or one fresh ORD carries both']
+    [cnst'the frontend digit moves with each ORD that moves the interface, and the minor digit with each ORD that moves the rest']
+    [nt'the order is ORD-0001 the way back, ORD-0002 the page, ORD-0003 the window, ORD-0004 the series served, ORD-0005 the surface, ORD-0006 the screens, ORD-0007 the PIN selector, ORD-0008 and ORD-0009 the spans; 0002 depends on 0001, 0005 on 0002 and 0004, 0006 on 0005, 0007 on 0005; EMS-003/ORD-0006 opens after 0005']
+  ]
+
+  [section'ORD-0001-way-back'
+    [tgt'fromAST enters glyph-protocol, held by the oracle against the JS over the corpus, and the transport swaps it with the other calls']
+    [val'the way back','over every declared source the relay writes from the tree the bytes the JS writes, and an edit on the plane behind the relay runs no JS']
+  ]
+
+  [section'ORD-0002-page'
+    [tgt'the page by the relay only: the JS engine and its data leave the page, and the page opened from disk says it needs the app']
+    [val'the page','the page compiled into the binary holds no file of the JS engine, and every panel answers through the relay the bytes it answered before']
+  ]
+
+  [section'ORD-0003-window'
+    [tgt'the window: glyph-shell, in a workspace of its own on tauri at an exact version with its lock committed and its tree measured, opens a native window on the served page and stops the engine with its last window']
+    [val'the window','the installed Explorer opens in the shell, not in a browser, and no engine process outlives the last window']
+  ]
+
+  [section'ORD-0004-served-series'
+    [tgt'the series on the served origin: routes that list the series by title and the loose ORDs, read a series and an ORD, and run bundle, check and repair over the folder the app opened']
+    [val'the routes','each route answers what the command line answers for the same input, byte for byte']
+  ]
+
+  [section'ORD-0005-surface'
+    [tgt'the EMS surface: start, load, edit and emit an EMS or an ORD, a series shown by its title, the NEM, and the Repair menu with Destination, Move to and Remove']
+    [val'the surface','the bundle the surface emits is the bundle the command line writes for the same source']
+  ]
+
+  [section'ORD-0006-screens'
+    [tgt'the open points of the screens, as the Regent answered them: the moulds of the engine, the def of REV whole, and the palette of the conventions']
+    [conf'where a relationship saved on the plane lives, SC-2 of the intake'[hmn]]
+  ]
+
+  [section'ORD-0007-pin-selector'
+    [tgt'the PIN selector by the labels of the part, and its tooltip, over what the item scheme and the PIN vocabulary built']
+    [conf'the questions of its intake, still to write'[hmn]]
+  ]
+
+  [section'ORD-0008-spans-t-n'
+    [tgt'a span on every diagnostic of the groups T and N, so the editor underlines where the problem is']
+    [val'the spans','no diagnostic of T and N lacks a span over the declared sources, each code seen failing before it counts']
+  ]
+
+  [section'ORD-0009-spans-r-p-l-d'
+    [tgt'a span on every diagnostic of the groups R, P, L and D, the pair on the second node, the expanded body on the invocation, and the document on its culprit']
+    [val'the spans','no diagnostic of the corpus lacks a span']
+  ]
+
+  [section'limits'
+    [nev'a feature wired before the batch closes']
+    [nev'a screen that shows a value the engine did not give']
+    [nev'the snapshot regenerated to make the suite green']
+    [cnst'prose declares the state, never the correction']
+    [cnst'no worktrees']
+  ]
+];
