@@ -197,10 +197,13 @@ passo abre como Ordem com a proposta medida do intake, e para no portão dele.
 | 13 | a referência entre pacotes, `<needs ref="glyph://…">`, e os escopos aninhados | as duas medições devidas | [`INTAKE-VIRTUAL-PATH`](../.orders/INTAKE-VIRTUAL-PATH.md) §16 |
 
 **The frontend comes first** (the Regent, 2026-11-24): it is finished, whole, before any new
-feature is wired. The batch that finishes it — the shell, the page by the relay only, the
-series on the served origin, the EMS surface of step 11, the screens' open points and
-`EMS-003/ORD-0006` — is proposed in [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md),
-whose FE-1 sets the cut: what lies outside it waits for the batch to close.
+feature is wired. The batch that finishes it is a series of its own, `EMS-004`, *The
+Explorer* (FE-2 b, 2026-12-09): the shell, the way back through the relay, the page by the
+relay only, the series on the served origin, the EMS surface of step 11, the screens' points,
+`EMS-003/ORD-0006`, the PIN selector of step 7 and `DIAG-SPANS` (FE-1 b), F2 and F3 first with
+F1 beside them (FE-3 a), and the frontend digit moving with each Order that moves it (FE-4 b),
+in [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §5. What lies outside the batch,
+step 8 among it, waits for the batch to close.
 
 Three Orders run outside that chain, two decided on 2026-11-11 and one on 2026-11-22,
 and the place of each in the queue is the Regent's:
@@ -287,27 +290,19 @@ não mora aqui: mora no §5 e nos intakes, e cada peça abre como proposta medid
 ORD que a constrói, parando no portão dele — a forma que ele ratificou em
 2026-09-27.
 
-### Open after the answers of 2026-11-22
+### Open after the answers of 2026-12-09
 
-The Regent answered RP-1 to RP-4 and CO-1 to CO-5 on 2026-11-22
-([`.decisions/`](../.decisions/README.md);
-[`INTAKE-ORDER-COHERENCE.md`](../.orders/INTAKE-ORDER-COHERENCE.md) §12) and set two rules:
-several Orders open at once, and three categories, open, closed and rework. What waits for
-him, each question in its own intake:
+The Regent answered FE-1 to FE-4, SC-1, SC-3, SC-4, OR-1 to OR-3, ST-1 to ST-3, ST-5, VER-1,
+CL-1, CL-2, CO-4, RQ-1, RQ-2 and PN-1 to PN-3 on 2026-12-09
+([`.decisions/`](../.decisions/README.md)). The frontend batch is a series of its own,
+`EMS-004`, *The Explorer*: F1 to F7, the PIN selector of step 7 and `DIAG-SPANS`
+([`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §5). What waits for him:
 
 | questions | what they decide | where |
 |---|---|---|
-| **FE-1 to FE-4, SC-1 to SC-4** (the frontend first, 2026-11-24) | the batch that finishes the frontend: its cut, its series, its order and when its digit moves, and four of the screens' open points | [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §4 |
-| **VER-1** (blocks `DIAG-SPANS`) | when the `minor` digit moves: once at the batch's close, or with the first spans Order, as D5 says | [`INTAKE-DIAG-SPANS.md`](../.orders/INTAKE-DIAG-SPANS.md) §6 |
-| CO-4 | whether `deprecated` replaces, as `override` and `instead-of` do, and enters the refused cycle; asked again with its detail | [`INTAKE-ORDER-COHERENCE.md`](../.orders/INTAKE-ORDER-COHERENCE.md) §13 |
-| CL-1, CL-2 | the diagnostic a claim raises in place of `ask UnboundReference`, and in which engine (CO-1, measured) | the same §13 |
-| OR-1 to OR-3 | what the rule of several open Orders keeps from the old one: immutability, the intake, two Orders on one file, and what a blocking question is | [`INTAKE-ORDER-STATES.md`](../.orders/INTAKE-ORDER-STATES.md) §3 |
-| RQ-1, RQ-2 | what `EMS-002/ORD-0042` left: how `repair` tells a closed Order before the categories exist, and what *Add to EMS* does | [`INTAKE-ORDER-COHERENCE.md`](../.orders/INTAKE-ORDER-COHERENCE.md) §14 |
-| PN-1 to PN-3 | what `EMS-002/ORD-0044` left: the icon of `PIN`, a PIN with no form, and a type with items | [`INTAKE-PIN-TRAFFIC.md`](../.orders/INTAKE-PIN-TRAFFIC.md) §9 |
-| ST-1 to ST-5 | how the three categories are kept for Orders and for Emissions, what `queued/` and `parked/` become, and the count of a series, which today writes a second `ORD-0006` into `EMS-003` | the same §4 |
-
-The session's suggestion for CO-3, a check held by the bundle's own `relates` instead of a
-moment in the code, is offered in the same §13 of the coherence intake.
+| **SC-2** (holds F6) | where a relationship saved on the plane lives: the source, the coherence's `relates[]`, or the `EMS.json` | [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §4 |
+| **ST-4** | where a program reads an Emission's category: a field of its `EMS.json`, a folder per category, or prose as today; asked again in clearer words | [`INTAKE-ORDER-STATES.md`](../.orders/INTAKE-ORDER-STATES.md) §6 |
+| the PIN selector's intake | step 7 of the trail, inside the batch; the intake is still to write, and its questions will hold the Order (OR-3 a) | [`INTAKE-PIN-TRAFFIC.md`](../.orders/INTAKE-PIN-TRAFFIC.md) |
 
 ### Os dois itens dos caminhos virtuais
 

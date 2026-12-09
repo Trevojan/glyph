@@ -119,3 +119,35 @@ SC-4 a.
 - **SC-1 a** wires no new mould, which would be a feature; **SC-2 a** is what V1 and V2 already
   sign; **SC-3 a** keeps the engine the oracle for every value the screens display; **SC-4 a**
   keeps the conventions as they stand.
+
+## 5. The answers — 2026-12-09
+
+In [`.decisions/`](../.decisions/README.md), round of 2026-12-09.
+
+| | answer | what it builds |
+|---|---|---|
+| FE-1 | b | F1 to F7, the PIN selector of step 7, and `DIAG-SPANS`; step 8, the traffic, stays outside, and the path warning of F5 waits for it |
+| FE-2 | b | a series of its own, `EMS-004`, *The Explorer*, with an `EMS.json` for the interface's conventions; `ORD-0006` stays in `EMS-003` |
+| FE-3 | a | F2 and F3 first, F1 beside them |
+| FE-4 | b | the frontend digit moves with each Order that moves it; the version each Order lands on is computed once, when the series is opened |
+| SC-1 | a | the screens follow the engine's moulds; no *Review* mould |
+| SC-2 | — | **open**: where a relationship saved on the plane lives, a, b or c of §4 |
+| SC-3 | a | the page shows the engine's `def` of REV whole |
+| SC-4 | a | the conventions' palette; the screens' greys go |
+
+What stands before each Order, by OR-3 a of the same round — a question only the Regent can
+answer, or an open question of its intake, keeps an Order out of *open*:
+
+| # | stands on |
+|---|---|
+| F1, F2, F4 | nothing |
+| F3 | F2 |
+| F5 | F3 and F4 |
+| F6 | F5, and SC-2 |
+| F7 | F5 |
+| step 7, the PIN selector | its intake, still to write; once written, its questions |
+| `DIAG-SPANS` | nothing: VER-1 is b, the `minor` digit moves with its first Order |
+
+The installed `glyph` on the Regent's machine is 4.7.10.08 and the plugin refuses a bundle
+into a series by name until `glyph --install` runs from this build; a session that builds
+`glyph` from this tree bundles through that binary.

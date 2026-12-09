@@ -1,7 +1,7 @@
 {
   "note": "written by glyph-vpath build, EMS-002; never edited by hand",
   "depth": 2,
-  "next": 4247,
+  "next": 4255,
   "files": {
     ".guidelines/.changelog/README.md": {
       "nodes": [
@@ -19,12 +19,12 @@
     },
     ".guidelines/.constraints/README.md": {
       "nodes": [
-        ["n6", "", 0, 5759, 1, 52, "ca2000901697a500", "", ""],
-        ["n7", "restrições--o-que-o-projeto-se-proíbe", 0, 5759, 1, 52, "ca2000901697a500", "907e0bf63e4d3200", "n6"],
+        ["n6", "", 0, 6014, 1, 52, "590a5df684530600", "", ""],
+        ["n7", "restrições--o-que-o-projeto-se-proíbe", 0, 6014, 1, 52, "590a5df684530600", "e9f2c1a0f8012800", "n6"],
         ["n8", "do-artefato", 231, 1695, 7, 10, "0ada4070dcbb3700", "ec90cac86dac0e00", "n7"],
-        ["n9", "do-método", 1695, 3546, 17, 14, "fd4fb858ce454600", "922e17e0bdc16200", "n7"],
-        ["n10", "da-escrita", 3546, 5081, 31, 13, "4831f6b482f9ea00", "9ebf132856d94380", "n7"],
-        ["n11", "do-processo", 5081, 5759, 44, 9, "3d1c8c28bfd25800", "1593d05075f03a00", "n7"]
+        ["n9", "do-método", 1695, 3801, 17, 14, "8964a5583c666000", "52ee1cc68b727c70", "n7"],
+        ["n10", "da-escrita", 3801, 5336, 31, 13, "4831f6b482f9ea00", "9ebf132856d94380", "n7"],
+        ["n11", "do-processo", 5336, 6014, 44, 9, "3d1c8c28bfd25800", "1593d05075f03a00", "n7"]
       ]
     },
     ".guidelines/.constraints/README.md.template": {
@@ -34,34 +34,35 @@
     },
     ".guidelines/.decisions/README.md": {
       "nodes": [
-        ["n12", "", 0, 101305, 1, 476, "2df86a4681fe3e00", "", ""],
-        ["n13", "decisões--quem-decidiu-e-por-quê", 0, 101305, 1, 476, "2df86a4681fe3e00", "9df1627c2cbe1c00", "n12"],
+        ["n12", "", 0, 106314, 1, 517, "8d5a35501af6f800", "", ""],
+        ["n13", "decisões--quem-decidiu-e-por-quê", 0, 106314, 1, 517, "8d5a35501af6f800", "dc68539a35257200", "n12"],
         ["n14", "formato", 310, 382, 9, 7, "b5f95da43600fc00", "1b119b961fb48400", "n13"],
-        ["n4240", "2026-11-24", 382, 882, 16, 11, "d67d2ad89e3086c0", "56ac5b54c63cc800", "n13"],
-        ["n3989", "2026-11-22", 882, 5018, 27, 25, "f7ca09783f6bc500", "a990482842159600", "n13"],
-        ["n3607", "2026-11-21", 5018, 14930, 52, 39, "098f9b54b64a3400", "7babbbaccd52a200", "n13"],
-        ["n3541", "2026-11-20", 14930, 17119, 91, 17, "97efd346b573bf00", "ddf38a903906ac00", "n13"],
-        ["n3532", "2026-11-18", 17119, 18446, 108, 14, "8a135240e6e9e200", "3de51f50c0963080", "n13"],
-        ["n3533", "2026-11-17", 18446, 21126, 122, 18, "2455a108ad46f800", "61bc422c707e7a00", "n13"],
-        ["n3144", "2026-11-11", 21126, 30742, 140, 51, "e76d1970e8c8b000", "50204ad24f271a00", "n13"],
-        ["n3051", "2026-11-07", 30742, 33977, 191, 27, "309efad433e14400", "7f8116e6fec83b80", "n13"],
-        ["n2916", "2026-11-02", 33977, 35472, 218, 13, "1e8a2b205b804000", "53d50a68d2cced80", "n13"],
-        ["n2909", "2026-10-31", 35472, 35968, 231, 6, "c9fb0428e47bf600", "a67ec15ede9e2600", "n13"],
-        ["n2908", "2026-10-30", 35968, 36868, 237, 7, "1141fb0097934300", "983d550ebb7a5100", "n13"],
-        ["n2772", "2026-10-26", 36868, 39754, 244, 12, "a43f9038cc5e5e00", "97775fe4e6151800", "n13"],
-        ["n2206", "2026-10-25", 39754, 44965, 256, 15, "6378b4be825f7c00", "f3e0beb016678e00", "n13"],
-        ["n15", "2026-10-23", 44965, 47259, 271, 11, "313cabeeaca21800", "bf88c356618a6400", "n13"],
-        ["n2917", "2026-10-21", 47259, 48618, 282, 13, "9e1031d87e6a1680", "07db4d6e907a5600", "n13"],
-        ["n2918", "2026-10-16", 48618, 52122, 295, 19, "ec2e03204e643500", "c61b01f4d800e980", "n13"],
-        ["n2919", "2026-10-15", 52122, 69652, 314, 37, "944bc1e81abefe00", "8341aaa05f06e100", "n13"],
-        ["n16", "2026-09-27", 69652, 85299, 351, 40, "1581275053e10200", "d21194b6aade8140", "n13"],
-        ["n17", "2026-09-26", 85299, 86942, 391, 9, "752c7c50e2663900", "60284c2c68cce000", "n13"],
-        ["n18", "2026-09-25", 86942, 88139, 400, 8, "d890ff866d173200", "802caa2034924400", "n13"],
-        ["n19", "2026-09-24", 88139, 96521, 408, 29, "3277c0c0c74b8c00", "1093cee041691a00", "n13"],
-        ["n20", "2026-09-06", 96521, 98718, 437, 13, "e4bcd520bd70e600", "16aad970e40f7c00", "n13"],
-        ["n21", "2026-09-05", 98718, 100197, 450, 13, "67e05df081ec8a00", "197e689607dbfd00", "n13"],
-        ["n22", "anteriores-ainda-em-vigor", 100197, 101212, 463, 11, "126b256ee8e23600", "da6d5270b387c000", "n13"],
-        ["n23", "decisões-que-um-agente-tomou-e-o-regente-ainda-não-ratificou", 101212, 101305, 474, 3, "7de15c088ed2c600", "ae32b39875ca2b10", "n13"]
+        ["n4247", "2026-12-09", 382, 5391, 16, 41, "746ed9f8e1f0d800", "404f1200db0c9600", "n13"],
+        ["n4240", "2026-11-24", 5391, 5891, 57, 11, "d67d2ad89e3086c0", "56ac5b54c63cc800", "n13"],
+        ["n3989", "2026-11-22", 5891, 10027, 68, 25, "f7ca09783f6bc500", "a990482842159600", "n13"],
+        ["n3607", "2026-11-21", 10027, 19939, 93, 39, "098f9b54b64a3400", "7babbbaccd52a200", "n13"],
+        ["n3541", "2026-11-20", 19939, 22128, 132, 17, "97efd346b573bf00", "ddf38a903906ac00", "n13"],
+        ["n3532", "2026-11-18", 22128, 23455, 149, 14, "8a135240e6e9e200", "3de51f50c0963080", "n13"],
+        ["n3533", "2026-11-17", 23455, 26135, 163, 18, "2455a108ad46f800", "61bc422c707e7a00", "n13"],
+        ["n3144", "2026-11-11", 26135, 35751, 181, 51, "e76d1970e8c8b000", "50204ad24f271a00", "n13"],
+        ["n3051", "2026-11-07", 35751, 38986, 232, 27, "309efad433e14400", "7f8116e6fec83b80", "n13"],
+        ["n2916", "2026-11-02", 38986, 40481, 259, 13, "1e8a2b205b804000", "53d50a68d2cced80", "n13"],
+        ["n2909", "2026-10-31", 40481, 40977, 272, 6, "c9fb0428e47bf600", "a67ec15ede9e2600", "n13"],
+        ["n2908", "2026-10-30", 40977, 41877, 278, 7, "1141fb0097934300", "983d550ebb7a5100", "n13"],
+        ["n2772", "2026-10-26", 41877, 44763, 285, 12, "a43f9038cc5e5e00", "97775fe4e6151800", "n13"],
+        ["n2206", "2026-10-25", 44763, 49974, 297, 15, "6378b4be825f7c00", "f3e0beb016678e00", "n13"],
+        ["n15", "2026-10-23", 49974, 52268, 312, 11, "313cabeeaca21800", "bf88c356618a6400", "n13"],
+        ["n2917", "2026-10-21", 52268, 53627, 323, 13, "9e1031d87e6a1680", "07db4d6e907a5600", "n13"],
+        ["n2918", "2026-10-16", 53627, 57131, 336, 19, "ec2e03204e643500", "c61b01f4d800e980", "n13"],
+        ["n2919", "2026-10-15", 57131, 74661, 355, 37, "944bc1e81abefe00", "8341aaa05f06e100", "n13"],
+        ["n16", "2026-09-27", 74661, 90308, 392, 40, "1581275053e10200", "d21194b6aade8140", "n13"],
+        ["n17", "2026-09-26", 90308, 91951, 432, 9, "752c7c50e2663900", "60284c2c68cce000", "n13"],
+        ["n18", "2026-09-25", 91951, 93148, 441, 8, "d890ff866d173200", "802caa2034924400", "n13"],
+        ["n19", "2026-09-24", 93148, 101530, 449, 29, "3277c0c0c74b8c00", "1093cee041691a00", "n13"],
+        ["n20", "2026-09-06", 101530, 103727, 478, 13, "e4bcd520bd70e600", "16aad970e40f7c00", "n13"],
+        ["n21", "2026-09-05", 103727, 105206, 491, 13, "67e05df081ec8a00", "197e689607dbfd00", "n13"],
+        ["n22", "anteriores-ainda-em-vigor", 105206, 106221, 504, 11, "126b256ee8e23600", "da6d5270b387c000", "n13"],
+        ["n23", "decisões-que-um-agente-tomou-e-o-regente-ainda-não-ratificou", 106221, 106314, 515, 3, "7de15c088ed2c600", "ae32b39875ca2b10", "n13"]
       ]
     },
     ".guidelines/.decisions/README.md.template": {
@@ -4183,14 +4184,15 @@
     },
     ".guidelines/.orders/INTAKE-DIAG-SPANS.md": {
       "nodes": [
-        ["n3588", "", 0, 7056, 1, 116, "1695efb80dfb2e00", "", ""],
-        ["n3589", "intake--a-source-span-on-every-diagnostic", 0, 7056, 1, 116, "1695efb80dfb2e00", "93964b78ef884920", "n3588"],
+        ["n3588", "", 0, 7384, 1, 122, "491a59a885ec4f00", "", ""],
+        ["n3589", "intake--a-source-span-on-every-diagnostic", 0, 7384, 1, 122, "491a59a885ec4f00", "e54f6874640a1900", "n3588"],
         ["n3590", "1-what-carries-a-span-today", 534, 1419, 10, 19, "795c95ce7d2e4800", "e373ade8b57b1a00", "n3589"],
         ["n3591", "2-what-each-emitter-has-in-scope", 1419, 3352, 29, 16, "dbfd930a17bed680", "07fd50ac2ad36100", "n3589"],
         ["n3592", "3-what-this-leaves-alone", 3352, 3744, 45, 8, "f7d8b95ebaad6600", "8874b102944a9200", "n3589"],
         ["n3593", "4-what-the-order-would-decide", 3744, 5351, 53, 38, "0cf841d8d0ef1b70", "dc72f8a26205ef00", "n3589"],
         ["n3610", "5-the-answers--2026-11-21", 5351, 6184, 91, 12, "73729dee9f9cfa00", "4d10a97c85ae3600", "n3589"],
-        ["n4239", "6-when-the-version-moves--asked-on-2026-11-22", 6184, 7056, 103, 14, "201a8ae8653b8000", "387acc5e23438e00", "n3589"]
+        ["n4239", "6-when-the-version-moves--asked-on-2026-11-22", 6184, 7057, 103, 15, "6bc8a1c61d665000", "3d4fa83c62ad2a00", "n3589"],
+        ["n4248", "7-the-answer-to-ver-1--2026-12-09", 7057, 7384, 118, 5, "985908d85b5ba600", "5b5b3000a9e41a00", "n3589"]
       ]
     },
     ".guidelines/.orders/INTAKE-EFFECTS.md": {
@@ -4282,12 +4284,13 @@
     },
     ".guidelines/.orders/INTAKE-FRONTEND.md": {
       "nodes": [
-        ["n4241", "", 0, 9875, 1, 121, "347cbbe80a813e00", "", ""],
-        ["n4242", "intake--the-frontend-finished-as-one-batch-before-any-new-feature", 0, 9875, 1, 121, "347cbbe80a813e00", "1c9ef42019a12a00", "n4241"],
+        ["n4241", "", 0, 11489, 1, 153, "4a8ba0f0fc675000", "", ""],
+        ["n4242", "intake--the-frontend-finished-as-one-batch-before-any-new-feature", 0, 11489, 1, 153, "4a8ba0f0fc675000", "6b4bd5442f032400", "n4241"],
         ["n4243", "1-the-frontend-today", 649, 2940, 11, 14, "2f747888ba34f200", "f65a61ec8081bc00", "n4242"],
         ["n4244", "2-the-batch-proposed", 2940, 5689, 25, 27, "fd1dcbc81bd6b200", "48a82a68320ca600", "n4242"],
         ["n4245", "3-whether-a-batch-can-be-born-here", 5689, 6784, 52, 19, "e21880ee9bb78200", "e65efec0c1621200", "n4242"],
-        ["n4246", "4-the-questions", 6784, 9875, 71, 51, "a00b486060db3800", "ee2873009f350600", "n4242"]
+        ["n4246", "4-the-questions", 6784, 9876, 71, 52, "5bc2fee05a5caa00", "f3ad18be48594c00", "n4242"],
+        ["n4249", "5-the-answers--2026-12-09", 9876, 11489, 123, 31, "d00e6fc6a4f0c800", "cec4a5f81bb02710", "n4242"]
       ]
     },
     ".guidelines/.orders/INTAKE-INCLUSION.md": {
@@ -4320,8 +4323,8 @@
     },
     ".guidelines/.orders/INTAKE-ORDER-COHERENCE.md": {
       "nodes": [
-        ["n702", "", 0, 20931, 1, 346, "ab241cbe40961000", "", ""],
-        ["n703", "preliminary-intake--coherence-between-emitted-orders", 0, 20931, 1, 346, "ab241cbe40961000", "544a915e59e80200", "n702"],
+        ["n702", "", 0, 21968, 1, 358, "82a1b88e6d772c00", "", ""],
+        ["n703", "preliminary-intake--coherence-between-emitted-orders", 0, 21968, 1, 358, "82a1b88e6d772c00", "d4ae1f0a21741a00", "n702"],
         ["n704", "1-between-orders--nothing-not-even-informal", 1138, 1668, 19, 10, "5394dc6885706c00", "35774dd6b1b3e800", "n703"],
         ["n705", "2-inside-one-order--exists-disciplined-and-is-the-mould", 1668, 2433, 29, 18, "0fccc3f42bed9f00", "f3ebd188b439a600", "n703"],
         ["n706", "3-the-finding-nobody-asked-for--orders-do-not-share-an-identity", 2433, 3006, 47, 10, "cfbbaaf8b38c7e00", "7cfe2714aa568000", "n703"],
@@ -4338,17 +4341,20 @@
         ["n3992", "co-1--the-diagnostic-a-claim-raises", 15592, 17399, 264, 27, "e23c6338158e1e00", "cc7b141e3e482980", "n3991"],
         ["n3993", "co-3--the-suggestion", 17399, 18072, 291, 10, "702032a8fd2e5200", "22ad5c6c2c6ed200", "n3991"],
         ["n3994", "co-4--whether-deprecated-supersedes-with-its-detail", 18072, 19616, 301, 27, "1a971e10270f3d40", "ab06186646367400", "n3991"],
-        ["n4099", "14-what-ems-002ord-0042-left--2026-11-22", 19616, 20931, 328, 19, "c9f0285e3073ad00", "954662a4135f3800", "n703"]
+        ["n4099", "14-what-ems-002ord-0042-left--2026-11-22", 19616, 20932, 328, 20, "390f7c3c2daaa300", "abcd57e80e922b80", "n703"],
+        ["n4250", "15-the-answers-to-13-and-14--2026-12-09", 20932, 21968, 348, 11, "6c38988077f20800", "e1b040082fec6a00", "n703"]
       ]
     },
     ".guidelines/.orders/INTAKE-ORDER-STATES.md": {
       "nodes": [
-        ["n3995", "", 0, 6812, 1, 89, "f8151a18658dea00", "", ""],
-        ["n3996", "intake--several-open-orders-and-the-three-categories", 0, 6812, 1, 89, "f8151a18658dea00", "292284f0c5f8ac00", "n3995"],
+        ["n3995", "", 0, 9922, 1, 133, "39475e9887d37c00", "", ""],
+        ["n3996", "intake--several-open-orders-and-the-three-categories", 0, 9922, 1, 133, "39475e9887d37c00", "12dca9b0776a3400", "n3995"],
         ["n3997", "1-the-two-rules", 336, 1078, 8, 14, "fa61d270c5b6a200", "2599742c37e85e00", "n3996"],
         ["n3998", "2-what-is-there-today", 1078, 2909, 22, 14, "220761e4595a9400", "3198b76ee64bd000", "n3996"],
         ["n3999", "3-several-open-orders--what-the-old-rule-also-did", 2909, 4152, 36, 20, "c0ebcfc06367dd80", "41fdb2d8da856400", "n3996"],
-        ["n4000", "4-the-three-categories", 4152, 6812, 56, 34, "0fcfd900e712ba00", "d6a8f520e267be00", "n3996"]
+        ["n4000", "4-the-three-categories", 4152, 6813, 56, 35, "ee32aabe33caa200", "15f9f11ee19cf480", "n3996"],
+        ["n4251", "5-the-answers--2026-12-09", 6813, 8604, 91, 22, "f81fd1a21c1b4c00", "8e93410e13a62740", "n3996"],
+        ["n4252", "6-st-4-asked-again--2026-12-09", 8604, 9922, 113, 21, "d02d414811926000", "99df280600a76900", "n3996"]
       ]
     },
     ".guidelines/.orders/INTAKE-PARSER-SPLIT.md": {
@@ -4377,8 +4383,8 @@
     },
     ".guidelines/.orders/INTAKE-PIN-TRAFFIC.md": {
       "nodes": [
-        ["n720", "", 0, 14783, 1, 226, "71dda4ca50d15e00", "", ""],
-        ["n721", "preliminary-intake--pin-traffic-and-the-ems-the-user-drives", 0, 14783, 1, 226, "71dda4ca50d15e00", "7d9f0ff0a41dfdc0", "n720"],
+        ["n720", "", 0, 15388, 1, 239, "3a19d14629d3a400", "", ""],
+        ["n721", "preliminary-intake--pin-traffic-and-the-ems-the-user-drives", 0, 15388, 1, 239, "3a19d14629d3a400", "737a392cbfbf6a00", "n720"],
         ["n722", "1-pin--a-conditional-the-user-writes-in-the-editor", 344, 1709, 8, 25, "de1f97ac431dd600", "33fe2ca8abe06000", "n721"],
         ["n723", "2-the-ems-and-the-ord-as-the-user-drives-them", 1709, 3198, 33, 24, "ed4a1b901b197600", "89f7548e4debe280", "n721"],
         ["n724", "3-traffic-and-the-paths", 3198, 4596, 57, 25, "11d075fa64f2d800", "68e6723883f2cd00", "n721"],
@@ -4387,7 +4393,8 @@
         ["n3519", "6-the-pin-vocabulary-the-measured-proposal", 8537, 10563, 109, 41, "1375c1a472b5d600", "2cb078fe7b0261c0", "n721"],
         ["n3520", "7-the-generics-measured--the-list-the-ems-000-is-rewritten-over", 10563, 13024, 150, 44, "eb4f051687828c00", "814d31d0fd0e5200", "n721"],
         ["n3617", "8-the-answers-to-6--2026-11-21", 13024, 13615, 194, 11, "c266099478207000", "56272c585e179c00", "n721"],
-        ["n4193", "9-what-ems-002ord-0044-left--2026-11-22", 13615, 14783, 205, 22, "97cb22fc92d1e980", "bda8c96031325c00", "n721"]
+        ["n4193", "9-what-ems-002ord-0044-left--2026-11-22", 13615, 14784, 205, 23, "eac8094014037400", "fab511e06d6d6f00", "n721"],
+        ["n4253", "10-the-answers-to-9--2026-12-09", 14784, 15388, 228, 12, "2774a2f8f28ed100", "7387fd7a1b0ba300", "n721"]
       ]
     },
     ".guidelines/.orders/INTAKE-RESTRUCTURE.md": {
@@ -4822,12 +4829,12 @@
     },
     ".guidelines/.orders/README.md": {
       "nodes": [
-        ["n2777", "", 0, 4762, 1, 71, "097c34b4c589fa00", "", ""],
-        ["n2778", "orders--the-contract-that-dispatches-the-work", 0, 4762, 1, 71, "097c34b4c589fa00", "1d9fbb0c5dc25e00", "n2777"],
-        ["n2779", "numbering", 592, 1083, 10, 13, "80df8cc4d8e9d400", "f72b98e42830dec0", "n2778"],
-        ["n2780", "the-open-order", 1083, 1501, 23, 9, "4abd04c863106c00", "d6395bbc0362da00", "n2778"],
-        ["n2781", "closed-orders", 1501, 2408, 32, 14, "bfa7eb9809fea800", "8d0f8730e67e2c00", "n2778"],
-        ["n2782", "intake--what-arrived-while-an-order-was-open", 2408, 4762, 46, 26, "b64c2d5092807800", "e6f6cac8955a4f00", "n2778"]
+        ["n2777", "", 0, 4935, 1, 73, "7d3e690476592a00", "", ""],
+        ["n2778", "orders--the-contract-that-dispatches-the-work", 0, 4935, 1, 73, "7d3e690476592a00", "048fc4cc67de2ddf", "n2777"],
+        ["n2779", "numbering", 765, 1256, 12, 13, "80df8cc4d8e9d400", "f72b98e42830dec0", "n2778"],
+        ["n2780", "the-open-order", 1256, 1674, 25, 9, "4abd04c863106c00", "d6395bbc0362da00", "n2778"],
+        ["n2781", "closed-orders", 1674, 2581, 34, 14, "bfa7eb9809fea800", "8d0f8730e67e2c00", "n2778"],
+        ["n2782", "intake--what-arrived-while-an-order-was-open", 2581, 4935, 48, 26, "b64c2d5092807800", "e6f6cac8955a4f00", "n2778"]
       ]
     },
     ".guidelines/.orders/parked/restructure-glyph-repo/ORD-0011.hgml": {
@@ -4966,24 +4973,24 @@
     },
     ".guidelines/.plan/README.md": {
       "nodes": [
-        ["n1142", "", 0, 35412, 1, 406, "9c9f758859684600", "", ""],
-        ["n1143", "plano--o-que-vem-a-seguir", 0, 35412, 1, 406, "9c9f758859684600", "552df23e2dcfe500", "n1142"],
-        ["n1144", "autorizado-pelo-regente-ainda-não-construído", 217, 22592, 7, 265, "d97416cc47439a00", "c86c5920a75c3e40", "n1143"],
+        ["n1142", "", 0, 34557, 1, 401, "93371b5678f56000", "", ""],
+        ["n1143", "plano--o-que-vem-a-seguir", 0, 34557, 1, 401, "93371b5678f56000", "c64429ee27c83e00", "n1142"],
+        ["n1144", "autorizado-pelo-regente-ainda-não-construído", 217, 22843, 7, 268, "ceb36e60ea6d5700", "d18d779c283aae00", "n1143"],
         ["n1870", "0-caminhos-virtuais--guidelinesshortcutsvirtual--construído-as-sete-camadas-pela-ems-002", 269, 5363, 9, 81, "da71f09e759c7600", "cb44836834464e80", "n1144"],
         ["n1146", "1-section-de-cabeçalho-irmã-do-schema--decidido-faltando-fazer", 5363, 6025, 90, 13, "29a759a8aecd1500", "f13677d632797d00", "n1144"],
         ["n1147", "2-gatilhos-de-re-ferência", 6025, 6930, 103, 19, "20d81a5623895800", "b5f416c6e3cdac00", "n1144"],
         ["n3038", "3-seis-defeitos-medidos-o-que-foi-consertado-nos-dois-motores-e-o-que-o-rust-conserta", 6930, 9831, 122, 11, "2c403dfe3e46a610", "fd1f96442bc8f400", "n1144"],
-        ["n1149", "5-o-glyph-em-rust--a-série-ems-001", 9831, 22592, 133, 139, "8fdfaebc6f457400", "e65d38c6e2d2ad00", "n1144"],
-        ["n3146", "a-trilha-até-o-explorer-final", 12468, 19668, 174, 54, "1e52c126010e8d00", "320f5f7ce787e0d0", "n1149"],
-        ["n3147", "a-fila-de-antes-do-portão", 19668, 22592, 228, 44, "63fa9fce3adbe200", "255ad2dcb0b2e400", "n1149"],
-        ["n1150", "aberto-esperando-o-regente", 22592, 31665, 272, 80, "233e9bc0c5340000", "4aa1e3f619158a00", "n1143"],
-        ["n4001", "open-after-the-answers-of-2026-11-22", 23469, 25705, 290, 22, "f78cbfc693377900", "bce1f25488281c00", "n1150"],
-        ["n3039", "os-dois-itens-dos-caminhos-virtuais", 25705, 26001, 312, 7, "af5baff8e545a880", "2661b508a96ce000", "n1150"],
-        ["n3040", "duas-medições-devidas-e-nenhuma-tem-instrumento-escrito", 26001, 27353, 319, 10, "4da84a305b4b3400", "dec23cd845112e00", "n1150"],
-        ["n3043", "pendências-de-registro-sem-casa-hoje", 27353, 28421, 329, 13, "1e3de714c0ea1800", "39550bfca33efc00", "n1150"],
-        ["n3044", "o-resto", 28421, 31665, 342, 10, "ac482c3809870600", "dbad8b260db8c400", "n1150"],
-        ["n1151", "adiado-por-decisão-não-por-esquecimento", 31665, 34854, 352, 46, "30a1687e7d96c580", "bfbcde2e1b43a900", "n1143"],
-        ["n3045", "reaberto-por-decisão", 34854, 35412, 398, 9, "b4a3f77e80503400", "079763f80c948a00", "n1143"]
+        ["n1149", "5-o-glyph-em-rust--a-série-ems-001", 9831, 22843, 133, 142, "32f72724a16f3000", "ffa41338918e1fa1", "n1144"],
+        ["n3146", "a-trilha-até-o-explorer-final", 12468, 19919, 174, 57, "d0d932045ab1b200", "72c9207a9e033200", "n1149"],
+        ["n3147", "a-fila-de-antes-do-portão", 19919, 22843, 231, 44, "63fa9fce3adbe200", "255ad2dcb0b2e400", "n1149"],
+        ["n1150", "aberto-esperando-o-regente", 22843, 30810, 275, 72, "11144ad4c69c2100", "2b49bffcae46d000", "n1143"],
+        ["n4254", "open-after-the-answers-of-2026-12-09", 23720, 24850, 293, 14, "d5686e90abe99700", "d27cd62823ce6800", "n1150"],
+        ["n3039", "os-dois-itens-dos-caminhos-virtuais", 24850, 25146, 307, 7, "af5baff8e545a880", "2661b508a96ce000", "n1150"],
+        ["n3040", "duas-medições-devidas-e-nenhuma-tem-instrumento-escrito", 25146, 26498, 314, 10, "4da84a305b4b3400", "dec23cd845112e00", "n1150"],
+        ["n3043", "pendências-de-registro-sem-casa-hoje", 26498, 27566, 324, 13, "1e3de714c0ea1800", "39550bfca33efc00", "n1150"],
+        ["n3044", "o-resto", 27566, 30810, 337, 10, "ac482c3809870600", "dbad8b260db8c400", "n1150"],
+        ["n1151", "adiado-por-decisão-não-por-esquecimento", 30810, 33999, 347, 46, "30a1687e7d96c580", "bfbcde2e1b43a900", "n1143"],
+        ["n3045", "reaberto-por-decisão", 33999, 34557, 393, 9, "b4a3f77e80503400", "079763f80c948a00", "n1143"]
       ]
     },
     ".guidelines/.plan/README.md.template": {
@@ -5043,14 +5050,14 @@
     },
     ".guidelines/.shortcuts/README.md": {
       "nodes": [
-        ["n1153", "", 0, 13994, 1, 88, "0864ab549ae08000", "", ""],
-        ["n1154", "atalhos--comece-por-aqui", 0, 13994, 1, 88, "0864ab549ae08000", "3ead54d0c7ea3010", "n1153"],
-        ["n1155", "onde-estou", 442, 7944, 11, 13, "9865fa4863f32d80", "11a6f198c38cc200", "n1154"],
-        ["n1156", "os-sete-eixos", 7944, 9228, 24, 12, "00a4eb3c6cea0200", "120c4ce40f60fc00", "n1154"],
-        ["n1157", "o-mapa-do-motor-em-cinco-linhas", 9228, 10173, 36, 12, "fef2a4f026f43a00", "b0d1ba46f3be8000", "n1154"],
-        ["n1158", "os-documentos-que-mais-se-consulta", 10173, 12258, 48, 19, "8f437238ec9aa800", "1d1dc5788fc11000", "n1154"],
-        ["n1159", "os-outros-documentos", 12258, 13646, 67, 16, "64d35eac63761200", "35cfc74863da0e40", "n1154"],
-        ["n1160", "vocabulário-do-projeto", 13646, 13994, 83, 6, "b895f5b69b891000", "f6cb060882a72600", "n1154"]
+        ["n1153", "", 0, 14298, 1, 88, "3d1be0483a9b5000", "", ""],
+        ["n1154", "atalhos--comece-por-aqui", 0, 14298, 1, 88, "3d1be0483a9b5000", "e99100f8f46e6200", "n1153"],
+        ["n1155", "onde-estou", 442, 8248, 11, 13, "c3951a4eb4ed5e00", "d7551b081adc1c00", "n1154"],
+        ["n1156", "os-sete-eixos", 8248, 9532, 24, 12, "00a4eb3c6cea0200", "120c4ce40f60fc00", "n1154"],
+        ["n1157", "o-mapa-do-motor-em-cinco-linhas", 9532, 10477, 36, 12, "fef2a4f026f43a00", "b0d1ba46f3be8000", "n1154"],
+        ["n1158", "os-documentos-que-mais-se-consulta", 10477, 12562, 48, 19, "8f437238ec9aa800", "1d1dc5788fc11000", "n1154"],
+        ["n1159", "os-outros-documentos", 12562, 13950, 67, 16, "64d35eac63761200", "35cfc74863da0e40", "n1154"],
+        ["n1160", "vocabulário-do-projeto", 13950, 14298, 83, 6, "b895f5b69b891000", "f6cb060882a72600", "n1154"]
       ]
     },
     ".guidelines/.shortcuts/regency.json": {
@@ -5137,8 +5144,8 @@
     },
     ".guidelines/.sources/GLOSSARY.md": {
       "nodes": [
-        ["n1224", "", 0, 33691, 1, 479, "cda39cd26c9e9000", "", ""],
-        ["n1225", "glyphs-and-hieroglyphs--normative-glossary-v471009", 0, 33691, 1, 479, "cda39cd26c9e9000", "4471d21ae49b3400", "n1224"],
+        ["n1224", "", 0, 33750, 1, 479, "9182d2e22fef0800", "", ""],
+        ["n1225", "glyphs-and-hieroglyphs--normative-glossary-v471009", 0, 33750, 1, 479, "9182d2e22fef0800", "2189db50d2f92e00", "n1224"],
         ["n1226", "versioning--appfrontrulescontent", 792, 1171, 17, 13, "cb7751ea4bc99c80", "b2d94cbc891d9000", "n1225"],
         ["n1227", "0-legend--the-species", 1171, 1871, 30, 16, "2d44739296a2f000", "c12b5f2832c21b00", "n1225"],
         ["n1228", "01-formula-notation--normative", 1871, 3042, 46, 31, "11e7b814caa23ba0", "af58cbd0e65c8700", "n1225"],
@@ -5155,11 +5162,11 @@
         ["n1239", "the-hgml-emitter", 19424, 21062, 354, 34, "98efa7fe1c0ec400", "1d992a208a6332c0", "n1238"],
         ["n1240", "self-describing-output", 21062, 21712, 388, 15, "d60030665d962400", "534c3060187aac80", "n1238"],
         ["n1241", "what-remains", 21712, 22240, 403, 9, "c597c12eb7459900", "d96907f4b5e00200", "n1238"],
-        ["n1242", "8-project-vocabulary--the-terms-outside-the-language", 22240, 33691, 412, 68, "a7148d2e60098900", "01d6a078e250b800", "n1225"],
+        ["n1242", "8-project-vocabulary--the-terms-outside-the-language", 22240, 33750, 412, 68, "c945721af8393000", "cdfc1df2f1303c00", "n1225"],
         ["n1243", "who-decides", 22785, 23841, 423, 10, "b083a7f6253f6080", "1c670e7619031600", "n1242"],
-        ["n1244", "how-work-is-ordered", 23841, 30592, 433, 24, "82cce5b0db165d80", "cb76c228970ac600", "n1242"],
-        ["n1245", "the-rust-app", 30592, 32002, 457, 12, "4545d04674403e00", "092d4c886dd66b80", "n1242"],
-        ["n1246", "the-names-the-regent-ratified", 32002, 33691, 469, 11, "3dadca70f1b7ee00", "ed52496a7bf02a00", "n1242"]
+        ["n1244", "how-work-is-ordered", 23841, 30651, 433, 24, "fe7411d6fe31d200", "c5719af0386c3040", "n1242"],
+        ["n1245", "the-rust-app", 30651, 32061, 457, 12, "4545d04674403e00", "092d4c886dd66b80", "n1242"],
+        ["n1246", "the-names-the-regent-ratified", 32061, 33750, 469, 11, "3dadca70f1b7ee00", "ed52496a7bf02a00", "n1242"]
       ]
     },
     ".guidelines/.sources/HGML_CONVERGENCE.md": {

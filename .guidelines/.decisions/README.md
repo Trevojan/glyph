@@ -13,6 +13,47 @@
 
 ---
 
+## 2026-12-09
+
+The Regent's answers to the frontend batch (FE, SC, [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §4),
+the rule of several open Orders and the categories (OR, ST,
+[`INTAKE-ORDER-STATES.md`](../.orders/INTAKE-ORDER-STATES.md) §3 and §4), the spans' version
+(VER-1, [`INTAKE-DIAG-SPANS.md`](../.orders/INTAKE-DIAG-SPANS.md) §6), the claim, the
+`deprecated` kind and the repair queue (CL, CO-4, RQ,
+[`INTAKE-ORDER-COHERENCE.md`](../.orders/INTAKE-ORDER-COHERENCE.md) §13 and §14) and the PIN
+(PN, [`INTAKE-PIN-TRAFFIC.md`](../.orders/INTAKE-PIN-TRAFFIC.md) §9), given in the cloud run of
+the same day. In force. SC-2 is unanswered, ST-4 is asked again in clearer words, and the
+name of the fourth category, *on-hold*, is the Regent's and is set against the conventions
+in the same intake.
+
+| decision | reason |
+|---|---|
+| **The frontend batch is F1 to F7, the PIN selector of step 7, and `DIAG-SPANS`** (FE-1 b) | *"FE-1:b"* |
+| **The batch is a series of its own, `EMS-004`, *The Explorer*, with an `EMS.json` for the interface's conventions; `ORD-0006` stays in `EMS-003`** (FE-2 b) | *"FE-2:b"* |
+| **F2 and F3 are built first, F1 beside them** (FE-3 a) | *"FE-3:a"* |
+| **The frontend digit moves with each Order that moves it; the version every Order of the batch lands on may be computed at once, before the first is built** (FE-4 b) | *"FE-4:b (you may calculate the new version all at once, but "b" is my point)"* |
+| **The screens follow the engine's moulds — *flow*, *decision*, *loop* and *fix* — and no *Review* mould is wired** (SC-1 a) | *"SC-1:a"* |
+| **The page shows the engine's `def` of REV whole** (SC-3 a) | *"SC-3:a"* |
+| **The Explorer takes the palette of the conventions — black with cyan, purple, dark-green and light-blue text, nothing greyish — and the screens' greys go** (SC-4 a) | *"SC-4:a"* |
+| **Several open Orders, and the intake rule goes with the count: what arrives may enter an open Order that has not started** (OR-1 b) | *"OR-1:b"* |
+| **Two open Orders may write the same file, each its own commit, the second rebuilding on the first — once it is validated that neither rewrites a block the other writes; where one does, each Order takes a new version, or one fresh Order carries the instructions of both** (OR-2 a) | *"OR-2:a (validate if the file won't have redacted blocks, or each will need a new version, or even, if possible, a fresh new ORD that contain instructions of both)"* |
+| **A blocking question is one only the Regent can answer that changes what the Order builds, and an open question of the Order's intake also blocks; an Order behind one stays out of *open* until it is answered** (OR-3 a) | *"OR-3:a (also open questions of an intake)"* |
+| **The `minor` digit moves with the first spans Order, and the `EMS.json` of the series follow it** (VER-1 b) | *"VER-1:b"* |
+| **A claim raises a `note` of its own, `OrderClaim`, one per claim, naming what it claims, with no `<needs>` in the XML** (CL-1 a) | *"CL-1:a"* |
+| **In the Rust only, named as a known difference in the testkit** (CL-2 b) | *"CL-2:b (Rust must be focused on so we may remove JS engine finally)"* |
+| **An Order's category is a folder inside the series and inside `NEM/`, `open/` and `rework/`, the closed Orders where they are; closing an Order moves it up, and no closed Order moves** (ST-1 a) | *"ST-1:aok"* |
+| **`queued/` is *open*; `parked/` becomes *on-hold*, a category of its own beside open, closed and rework, named to fit the conventions** (ST-2 a) | *"ST-2:aok (parked becomes "on-hold", as we need a name for this rather than "open" or "closed", but also must fit the conventions)"* |
+| **A rework Order lives in `rework/`, and `glyph --check` refuses one whose claim does not replace a closed Order of its series** (ST-3 a) | *"ST-3:aok"* |
+| **The count of a series is fixed in the Rust only; features enter the Rust engine, whole** (ST-5) | *"ST-5:no (features must now enter Rust engine for full)"* |
+| **`deprecated` replaces: two Orders that deprecate each other are refused as a cycle** (CO-4 a) | *"CO-4:a"* |
+| **`repair` leaves a closed Order in the queue until the categories exist, then refuses to move or remove it and offers *rework*; a closed Order that a repair modified recovers to the state its `EMS.json` declares, or its own package for a `NEM` Order** (RQ-1 a) | *"RQ-1:a (a modified closed Order affected by "repair" will recover to the state declared in its EMS, or its own package if it's a NEM)"* |
+| **_Add to EMS_ moves a loose Order into the series the user picks: *Move to...* filtered to the series** (RQ-2 a) | *"RQ-2:a"* |
+| **`PIN` takes `pin_on`, and `pin_off` stays for the selector of step 7, a PIN that does not apply** (PN-1 a) | *"PN-1:a"* |
+| **A PIN with no form asks, `ask PinWithoutForm`, with a `<needs>` for the form** (PN-2 a) | *"PN-2:a"* |
+| **`[pin-rev,fmt]` stays a chain, and the selector of step 7 decides whether a PIN pins more than one type** (PN-3 a) | *"PN-3:a"* |
+
+---
+
 ## 2026-11-24
 
 The Regent's word on the order of the work, given in the session that measured the

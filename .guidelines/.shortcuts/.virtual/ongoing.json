@@ -1,7 +1,7 @@
 {
   "_about": "Registro do trabalho dos agentes: o primeiro relance ao voltar a este repositório. Aponta, nunca copia. O modelo é o do toolkit Regency, library/virtualpath.md §3; o detalhe de cada item mora no source.",
   "schema": 1,
-  "updated": "2026-11-24",
+  "updated": "2026-12-09",
   "items": [
     {
       "id": "PLAN-1",
@@ -108,15 +108,14 @@
     {
       "id": "DIAG-SPANS",
       "title": "um intervalo de fonte em todo diagnóstico, para o editor sublinhar onde o problema está",
-      "state": "blocked",
-      "next": "the Regent answered D1 to D5 on 2026-11-21; the first Order, T and N, opens once VER-1 is answered",
+      "state": "backlog",
+      "next": "VER-1 b on 2026-12-09: the minor digit moves with the first spans Order; inside the frontend batch, EMS-004 (FE-1 b)",
       "source": "issue #13, INTAKE-VSCODE-AUTHORING.md §7",
       "where": [
         ".guidelines/.orders/INTAKE-DIAG-SPANS.md",
         "scripts/core/parser.js",
         "rust/crates/glyph-parse/src/lib.rs"
-      ],
-      "blocked_by": "VER-1 in INTAKE-DIAG-SPANS.md §6 (2026-11-22): D5 moves the minor digit with these Orders, the batch rule once at the batch's close; the Regent decides"
+      ]
     },
     {
       "id": "ORDER-COHERENCE",
@@ -175,10 +174,10 @@
     },
     {
       "id": "ORDER-STATES",
-      "title": "several open Orders, and the three categories open, closed and rework, for the Orders of a series and of NEM and for Emissions",
+      "title": "several open Orders, and the four categories open, on-hold, rework and closed, for the Orders of a series and of NEM and for the Emissions",
       "state": "blocked",
-      "blocked_by": "OR-1 to OR-3 and ST-1 to ST-5 in INTAKE-ORDER-STATES.md (2026-11-22); the Regent decides",
-      "next": "the rules are the Regent's of 2026-11-22 and stated in the norm documents; how they are kept waits for his answers; ST-5 names a defect both engines carry today, a second ORD-0006 in EMS-003",
+      "blocked_by": "ST-4, asked again in INTAKE-ORDER-STATES.md §6 (2026-12-09); the Regent decides",
+      "next": "OR-1 b, OR-2 a, OR-3 a, ST-1 to ST-3 a and ST-5 (the Rust only) answered on 2026-12-09, with on-hold the fourth category in place of parked/ (§5); what the F5 menu reads enters EMS-004, the rest waits for the batch to close",
       "source": ".orders/INTAKE-ORDER-STATES.md",
       "where": [
         ".guidelines/.orders/INTAKE-ORDER-STATES.md"
@@ -187,10 +186,9 @@
     {
       "id": "CLAIM-DIAG",
       "title": "the diagnostic a claim raises, in place of ask UnboundReference",
-      "state": "blocked",
-      "blocked_by": "CL-1 and CL-2 in INTAKE-ORDER-COHERENCE.md §13 (2026-11-22); the Regent decides",
-      "next": "measured on 2026-11-22: no source of the suite carries a claim, so no hash moves; only ORD-0040 carries one, an act",
-      "source": ".orders/INTAKE-ORDER-COHERENCE.md §13",
+      "state": "backlog",
+      "next": "CL-1 a and CL-2 b on 2026-12-09: a note OrderClaim per claim, in the Rust only, named as a known difference in the testkit; outside the frontend cut, so it waits for EMS-004 to close",
+      "source": ".orders/INTAKE-ORDER-COHERENCE.md §15",
       "where": [
         "scripts/core/parser.js",
         "rust/crates/glyph-parse/src/lib.rs"
@@ -305,11 +303,11 @@
     },
     {
       "id": "FRONTEND-BATCH",
-      "title": "the frontend finished as one batch before any new feature: the shell, the page by the relay only, the series on the served origin, the EMS surface, the screens' points and EMS-003/ORD-0006",
-      "state": "blocked",
+      "title": "the frontend finished as one batch before any new feature: EMS-004, The Explorer — F1 to F7, the PIN selector of step 7, and DIAG-SPANS",
+      "state": "backlog",
       "who": "DV",
       "since": "2026-11-24",
-      "source": ".decisions/README.md, 2026-11-24",
+      "source": ".orders/INTAKE-FRONTEND.md §5",
       "where": [
         ".guidelines/.orders/INTAKE-FRONTEND.md",
         ".guidelines/.ux/explorer/README.md",
@@ -318,8 +316,7 @@
         "scripts/glyph-transport.js",
         "scripts/glyph-ui.js"
       ],
-      "next": "measured on 2026-11-24 at 9517ccb: the batch F1 to F7 is proposed, and it is born once the Regent answers; the first bundle into a series also needs glyph --install from this build, since the installed glyph is 4.7.10.08",
-      "blocked_by": "FE-1 to FE-4 and SC-1 to SC-4 in INTAKE-FRONTEND.md §4, and OR-1 to OR-3 in INTAKE-ORDER-STATES.md §3, which say whether Orders of the batch may share a file; the Regent decides"
+      "next": "answered on 2026-12-09 (FE-1 b, FE-2 b, FE-3 a, FE-4 b): EMS-004 is opened with its EMS.json, its versions computed at once, then F2 and F3 first with F1 beside them; F6 waits for SC-2, step 7 for its intake"
     },
     {
       "id": "PRE-GATE",

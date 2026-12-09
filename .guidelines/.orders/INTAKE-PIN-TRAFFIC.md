@@ -224,3 +224,16 @@ two files no command named; `PIN` now stands on the fallback tile
 - b. it is refused, `fix PinTypeIsOne`
 
 **The session's recommendation:** PN-1 a, PN-2 a, PN-3 a.
+
+## 10. The answers to §9 — 2026-12-09
+
+In [`.decisions/`](../.decisions/README.md), round of 2026-12-09.
+
+| | answer | what it builds |
+|---|---|---|
+| PN-1 | a | `PIN` takes `pin_on`; `pin_off` stays for the selector of step 7, a PIN that does not apply |
+| PN-2 | a | `[pin]` and `[pin[nt'x']]` ask, `ask PinWithoutForm`, with a `<needs>` for the form |
+| PN-3 | a | `[pin-rev,fmt]` stays a chain; the selector of step 7 decides whether a PIN pins more than one type |
+
+PN-2 moves the emitted, so it enters the Rust engine (ST-5 of the same round:
+*"features must now enter Rust engine for full"*).

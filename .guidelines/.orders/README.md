@@ -3,9 +3,11 @@
 > An Order is neither a plan nor a decision. A decision **authorises**, a plan **schedules**, an Order
 > **commissions**: it says what is to be done, under which constraints, and which deliverables come back.
 >
-> **An open Order is immutable except by version.** New material that arrives while an Order is open
-> becomes *intake*, never an amendment. **Several Orders may be open at once**, as many as the work allows
-> while none waits on a blocking question (the Regent, 2026-11-22; [`INTAKE-ORDER-STATES.md`](INTAKE-ORDER-STATES.md)).
+> **A started Order is immutable except by version.** New material may enter an open Order that has
+> not started; what arrives once it has started becomes *intake*, never an amendment. **Several Orders
+> may be open at once**, as many as the work allows while none waits on a blocking question — one only
+> the Regent can answer that changes what the Order builds, or an open question of its intake (the
+> Regent, 2026-11-22 and 2026-12-09; [`INTAKE-ORDER-STATES.md`](INTAKE-ORDER-STATES.md) §5).
 
 ## Numbering
 

@@ -114,3 +114,9 @@ three `EMS.json`, which `--bundle` refuses to bundle under another, and the plug
 **The session's recommendation:** a. It is the reading two rounds applied, and it moves the
 version, the hashes and the series' configuration once instead of with each Order.
 
+
+## 7. The answer to VER-1 — 2026-12-09
+
+**b**, in [`.decisions/`](../.decisions/README.md), round of 2026-12-09: the `minor` digit
+moves with the first of the two Orders, as D5 says, and the `EMS.json` of the series follow
+it. `DIAG-SPANS` is inside the frontend batch (FE-1 b of [`INTAKE-FRONTEND.md`](INTAKE-FRONTEND.md)).

@@ -87,3 +87,47 @@ are met".
 - **ST-3 a** gives rework a place and holds the place to the claim, so neither is the only source.
 - **ST-4 a** puts the state where the check already reads a series, and moves no path.
 - **ST-5 a** fixes a defect both engines carry today, while the JS still bundles.
+
+## 5. The answers — 2026-12-09
+
+In [`.decisions/`](../.decisions/README.md), round of 2026-12-09.
+
+| | answer | what it builds |
+|---|---|---|
+| OR-1 | b | the count goes and so does the intake rule: what arrives may enter an open Order that has not started; a started Order is immutable save by version |
+| OR-2 | a | two open Orders may write one file, each its own commit, the second rebuilding on the first, once it is validated that neither rewrites a block the other writes; where one does, each takes a new version, or one fresh Order carries the instructions of both |
+| OR-3 | a | a question only the Regent can answer that changes what the Order builds, **or an open question of the Order's intake**, keeps the Order out of *open* |
+| ST-1 | a | `open/` and `rework/` inside the series and inside `NEM/`; the closed Orders where they are; closing moves an Order up |
+| ST-2 | a | `queued/` is *open*; `parked/` becomes *on-hold*, a fourth category, set aside and not worked on, neither open nor closed |
+| ST-3 | a | `rework/`, held to its claim by `glyph --check` |
+| ST-4 | clarify | asked again in §6 |
+| ST-5 | the Rust | the count is fixed in the Rust only: *"features must now enter Rust engine for full"*; the JS keeps the defect until it leaves |
+
+**The name *on-hold*, against the conventions.** The terms of the system are English, in
+en-EU ([`.constraints/`](../.constraints/README.md), *Da escrita*), and the paths are lowercase
+with hyphens — `ems-schema.json`, `glyph-markup`, `queued/`. *On-hold* is both: the folder is
+`on-hold/`, the word in a register and in a field is `on-hold`, and the categories are four:
+open, on-hold, rework and closed. In the interface, which is pt-BR, the label is the
+interface's to translate; the value it reads stays `on-hold`.
+
+## 6. ST-4 asked again — 2026-12-09
+
+**What it asks.** An Emission — a whole series, `EMS-001`, `EMS-002` — has a category too:
+`EMS-001` is closed, `EMS-002` and `EMS-003` are open. Today that is written only in prose,
+in each series register and in the shortcuts index, where no program reads it. The question
+is where a program reads it from.
+
+- **a. A field in the series' `EMS.json`:** `"state": "open"`, one of the four categories,
+  required by `ems-schema.json`. No folder moves; `glyph --check` reads the field and refuses a
+  value outside the four, and the Explorer shows it beside the title. Cost: the schema gains a
+  field, and the three `EMS.json` gain a line each.
+- **b. A folder per category under `.orders/`:** `.orders/open/EMS-002/`,
+  `.orders/closed/EMS-001/`. Closing a series moves its folder, and with it every link to it:
+  945 mentions of a path `EMS-00#/` in 542 files today, generated copies and the path index
+  left out.
+- **c. As today:** prose in the register and the index, read by people only; `glyph --check`
+  and the Explorer cannot tell an open series from a closed one.
+
+**The session's recommendation:** a. It is ST-1 a's rule for an Order — the state where a
+program already reads, nothing moved — applied to the Emission, whose folder is linked
+hundreds of times.

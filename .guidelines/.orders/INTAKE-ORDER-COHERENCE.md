@@ -344,3 +344,15 @@ and the Regent's confirmation is the only guard.
 
 **The session's recommendation:** RQ-1 a, RQ-2 a. A closed Order is an act, and a rework is
 how a closed Order is corrected; and the only thing a series answers for is what lies in it.
+
+## 15. The answers to §13 and §14 — 2026-12-09
+
+In [`.decisions/`](../.decisions/README.md), round of 2026-12-09.
+
+| | answer | what it builds |
+|---|---|---|
+| CL-1 | a | a claim raises a `note` of its own, `OrderClaim`, one per claim, naming what it claims — the series, a loose Order, or an Order of its own directory — and that `--bundle` and `glyph --check` answer it; no `<needs>` in the XML |
+| CL-2 | b | in the Rust only, named as a known difference in the testkit: *"Rust must be focused on so we may remove JS engine finally"* |
+| CO-4 | a | `deprecated` replaces; two Orders that deprecate each other are refused as a cycle, as built |
+| RQ-1 | a | `repair` leaves a closed Order in the queue until the categories exist, then refuses to move or remove it and offers *rework*; a closed Order that a repair modified recovers to the state its `EMS.json` declares, or its own package for a `NEM` Order |
+| RQ-2 | a | *Add to EMS* moves a loose Order into the series the user picks: *Move to...* filtered to the series |

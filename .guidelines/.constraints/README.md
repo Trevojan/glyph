@@ -26,7 +26,7 @@
 | **Um agente não ratifica norma que escreveu** | |
 | **O desnecessário de custo médio se pula, como requisito não funcional** | *"if unnecessary and mid cost, skip it like a nonfunctional requirement."* — o Regente, 2026-10-16. Desnecessário se mede: o item é desnecessário quando nada medido ou ratificado o pede. Um item necessário fica, seja qual for o custo. Cada item pulado leva uma linha de razão onde ele estava na fila |
 | **O mais simples suficiente** | antes de construir, parar no primeiro degrau que resolve, e escrever numa linha qual degrau mais simples foi recusado e por quê; o desnecessário de custo médio se pula, e validação numa fronteira de confiança, erro que perde dado, segurança e acessibilidade nunca contam como desnecessários |
-| **An open Order is immutable save by version, and several may be open at once while none waits on a blocking question** | the Regent, 2026-11-22, replacing *exactly one open*; what arrives while an Order is open becomes an *intake*, and what else the rule keeps is asked in [`INTAKE-ORDER-STATES.md`](../.orders/INTAKE-ORDER-STATES.md) §3 |
+| **An open Order is immutable save by version once it has started, and several may be open at once while none waits on a blocking question** | the Regent, 2026-11-22 and 2026-12-09 ([`.decisions/`](../.decisions/README.md)): what arrives may enter an open Order that has not started (OR-1 b); two open Orders may write one file once neither rewrites a block the other writes, and where one does, each takes a new version or one fresh Order carries both (OR-2 a); a blocking question is one only the Regent can answer that changes what the Order builds, or an open question of its intake (OR-3 a) |
 
 ## Da escrita
 
