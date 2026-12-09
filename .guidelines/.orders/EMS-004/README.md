@@ -13,7 +13,10 @@ waits for the Regent to read it, and `--bundle` carries it into every Order bund
 ## The open Order
 
 No Order of the series is bundled. The spec and the `EMS.json` are drafts of 2026-12-09, and
-each Order is bundled once the Regent confirms it.
+each Order is bundled once the Regent confirms it. The sources of `ORD-0001`, `ORD-0003` and
+`ORD-0004`, the three that stand on nothing, are drafted in [`drafts/`](drafts/), each read by
+the engine with one `ask`, the `UnboundReference` of its `[ref'EMS']`, the claim `--bundle`
+answers.
 
 ## The queue
 

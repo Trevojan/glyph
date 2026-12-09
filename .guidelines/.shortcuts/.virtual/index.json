@@ -1,7 +1,7 @@
 {
   "note": "written by glyph-vpath build, EMS-002; never edited by hand",
   "depth": 2,
-  "next": 4282,
+  "next": 4285,
   "files": {
     ".guidelines/.changelog/README.md": {
       "nodes": [
@@ -4017,12 +4017,27 @@
     },
     ".guidelines/.orders/EMS-004/README.md": {
       "nodes": [
-        ["n4275", "", 0, 2836, 1, 60, "80d116906d107620", "", ""],
-        ["n4276", "ems-004--the-explorer", 0, 2836, 1, 60, "80d116906d107620", "cca4dbfc69ba5000", "n4275"],
-        ["n4277", "the-open-order", 691, 855, 13, 5, "18bc9afe6573c200", "98b968040f446d00", "n4276"],
-        ["n4278", "the-queue", 855, 1892, 18, 17, "3d1164ae92b28200", "fe3ae1e40154ec00", "n4276"],
-        ["n4279", "the-version-computed-at-once", 1892, 2812, 35, 23, "6610ec6ec0ba6000", "6b768588beef9000", "n4276"],
-        ["n4280", "closed-orders", 2812, 2836, 58, 3, "4e1ab5a06a521e00", "867600c89167fe00", "n4276"]
+        ["n4275", "", 0, 3074, 1, 63, "870d7058fe2ca280", "", ""],
+        ["n4276", "ems-004--the-explorer", 0, 3074, 1, 63, "870d7058fe2ca280", "3ab8e41e7f82bd00", "n4275"],
+        ["n4277", "the-open-order", 691, 1093, 13, 8, "f74c6f28c86f6400", "614e77e8e33a1e00", "n4276"],
+        ["n4278", "the-queue", 1093, 2130, 21, 17, "3d1164ae92b28200", "fe3ae1e40154ec00", "n4276"],
+        ["n4279", "the-version-computed-at-once", 2130, 3050, 38, 23, "6610ec6ec0ba6000", "6b768588beef9000", "n4276"],
+        ["n4280", "closed-orders", 3050, 3074, 61, 3, "4e1ab5a06a521e00", "867600c89167fe00", "n4276"]
+      ]
+    },
+    ".guidelines/.orders/EMS-004/drafts/ORD-0001.pgml": {
+      "nodes": [
+        ["n4282", "", 0, 1137, 1, 13, "f65949da6a90a200", "", ""]
+      ]
+    },
+    ".guidelines/.orders/EMS-004/drafts/ORD-0003.pgml": {
+      "nodes": [
+        ["n4283", "", 0, 1159, 1, 14, "e90745303e99d600", "", ""]
+      ]
+    },
+    ".guidelines/.orders/EMS-004/drafts/ORD-0004.pgml": {
+      "nodes": [
+        ["n4284", "", 0, 1138, 1, 14, "0761c3b07be48a00", "", ""]
       ]
     },
     ".guidelines/.orders/GATE.json": {

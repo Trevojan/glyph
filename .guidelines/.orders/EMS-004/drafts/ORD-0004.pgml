@@ -1,0 +1,14 @@
+[block'ORD-0004-served-series'
+  [ref'EMS']
+  [ctx'the spec of EMS-004','.guidelines/.orders/EMS-004/EMS-004.pgml']
+  [ctx'the batch and the answers of the Regent','.guidelines/.orders/INTAKE-FRONTEND.md, sections 1, 2 and 5']
+  [tgt'the series on the served origin: what the command line does over the folder of Orders, the served origin answers for the page']
+  [ins'add routes to glyph serve that list the series by title and the loose ORDs, read a series, its EMS.json, register and spec, and read an ORD']
+  [ins'add routes that run bundle, check and repair over the folder the app opened']
+  [cnst'each route answers what the command line answers for the same input, byte for byte, and writes nothing the command line would not write']
+  [cnst'a route reads and writes only under the folder the app opened']
+  [cnst'the minor digit moves when this Order closes']
+  [cnst'npm run check and npm run check:rust green']
+  [val'the routes','each route against the command line over the series of this repository, the same bytes, seen failing before the code']
+  [val'the folder','a path outside the opened folder is refused by name']
+];

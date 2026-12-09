@@ -1,0 +1,14 @@
+[block'ORD-0003-window'
+  [ref'EMS']
+  [ctx'the spec of EMS-004','.guidelines/.orders/EMS-004/EMS-004.pgml']
+  [ctx'the batch and the answers of the Regent','.guidelines/.orders/INTAKE-FRONTEND.md, sections 1, 2 and 5']
+  [ctx'the signed ADR of the shell','.guidelines/.orders/INTAKE-EXPLORER.md, section 3']
+  [tgt'the window: glyph-shell opens a native window on the page the engine serves, in place of msedge in app mode']
+  [ins'build glyph-shell as a binary in a workspace of its own outside rust, on tauri at an exact version, with its Cargo.lock committed and its tree measured by O7 beside the ADR']
+  [ins'open the served page in a native window, and stop the engine when the last window closes']
+  [ins'point the launcher in app.rs at the shell']
+  [cnst'every crate of the shell passes the graded filter of .constraints, measured and written down before it is pinned']
+  [cnst'the frontend digit moves when this Order closes']
+  [cnst'npm run check and npm run check:rust green']
+  [val'the window','the installed Explorer opens in the shell, not in a browser, and no engine process outlives the last window, seen on the machine of the Regent']
+];
