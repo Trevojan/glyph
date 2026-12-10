@@ -182,4 +182,4 @@ In [`.decisions/`](../.decisions/README.md), round of 2026-12-10.
 |---|---|---|
 | SC-2 | a | a relationship saved on the plane lives in the source, as the operator its connector writes |
 | EX-1 | b | the spans Orders are the Rust's only, named as a known difference in the testkit |
-| EX-2 | a | the second spans Order moves the `minor` digit again: the batch closes at 4.13.10.13 |
+| EX-2 | a | the second spans Order moves the `minor` digit again: the batch closes at 5.13.10.13, with VER-2 a |

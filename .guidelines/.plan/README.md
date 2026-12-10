@@ -294,14 +294,13 @@ ORD que a constrói, parando no portão dele — a forma que ele ratificou em
 
 The Regent answered FE-1 to FE-4, SC-1, SC-3, SC-4, OR-1 to OR-3, ST-1 to ST-3, ST-5, VER-1,
 CL-1, CL-2, CO-4, RQ-1, RQ-2 and PN-1 to PN-3 on 2026-12-09, and NUM-1, EX-1, EX-2, SC-2, ST-4
-PS-1 to PS-9, PX-1 and PX-2 on 2026-12-10 ([`.decisions/`](../.decisions/README.md)). The frontend batch is a series of its own,
+PS-1 to PS-9, PX-1, PX-2 and VER-2 on 2026-12-10 ([`.decisions/`](../.decisions/README.md)). The frontend batch is a series of its own,
 `EMS-004`, *The Explorer*: F1 to F7, the PIN selector of step 7 and `DIAG-SPANS`
 ([`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §5), drafted in
 [`EMS-004/`](../.orders/EMS-004/README.md) where `ORD-0001` is bundled and open (2026-12-10). What waits for him:
 
 | questions | what they decide | where |
 |---|---|---|
-| **VER-2** | `ORD-0007` moves the `release` digit too, since PS-1 c and PX-2 a change the emitted and the grammar: a. it moves `release` and the frontend digit when it closes, 5.13.10.13 at the batch's close; b. it splits into an engine Order (`release`) and an interface Order (frontend), the queue growing by one; c. the engine part leaves the batch and waits for it to close, as a new feature | [`EMS-004/README.md`](../.orders/EMS-004/README.md), *The version* |
 | **`ORD-0002` and `ORD-0008`, drafted** | the page by the relay only, and the first spans Order, the Rust only (NUM-1 b, EX-1 b): each bundled once he confirms its draft, `ORD-0002` before `ORD-0003` and `ORD-0004` | [`EMS-004/drafts/`](../.orders/EMS-004/README.md) |
 
 ### Os dois itens dos caminhos virtuais

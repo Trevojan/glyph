@@ -43,8 +43,11 @@ opens after `ORD-0005`.
 ## The version, computed at once
 
 The frontend digit moves with each Order that moves the interface (FE-4 b), and the `minor`
-digit with each Order that moves the rest, the first spans Order among them (VER-1 b). In the
-order of the queue, from 4.7.10.09:
+digit with each Order that moves the rest, the first spans Order among them (VER-1 b).
+`ORD-0007` moves the `release` digit besides the frontend one: it gives any command an `id`
+and writes `ref` on `<pin>` (PS-1 c, PX-2 a), so the emitted changes form and the grammar
+gains a construct (VER-2 a, 2026-12-10). The `release` digit moves only on such a change, and
+never for the interface. In the order of the queue, from 4.7.10.09:
 
 | closes | moves | lands on |
 |---|---|---|
@@ -55,17 +58,12 @@ order of the queue, from 4.7.10.09:
 | `ORD-0005` | frontend | 4.10.10.11 |
 | `EMS-003/ORD-0006` | frontend | 4.11.10.11 |
 | `ORD-0006` | frontend | 4.12.10.11 |
-| `ORD-0007` | frontend | 4.13.10.11 |
-| `ORD-0008` | `minor` | 4.13.10.12 |
-| `ORD-0009` | `minor` | 4.13.10.13 |
+| `ORD-0007` | `release` and frontend | 5.13.10.11 |
+| `ORD-0008` | `minor` | 5.13.10.12 |
+| `ORD-0009` | `minor` | 5.13.10.13 |
 
-`ORD-0007` is counted above as the interface's only. By PS-1 c and PX-2 a (2026-12-10) it
-also gives any command an `id` and writes `ref` on `<pin>`, so the emitted changes form and
-the grammar gains a construct, which moves the `release` digit ([`.changelog/`](../../.changelog/README.md));
-VER-2 in the [`.plan`](../../.plan/README.md) asks how it moves, and the table holds until he answers.
-
-The batch closes at 4.13.10.13 whatever the order: six Orders move the frontend digit and
-four the `minor`. An Order that closes out of this order takes the next number of its digit
+The batch closes at 5.13.10.13 whatever the order: one Order moves the `release` digit, six
+the frontend digit and four the `minor`. An Order that closes out of this order takes the next number of its digit
 when it closes, and the rows below it shift.
 
 ## Closed Orders

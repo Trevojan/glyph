@@ -316,7 +316,7 @@
         "scripts/glyph-transport.js",
         "scripts/glyph-ui.js"
       ],
-      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 4.13.10.13); ORD-0001 bundled and open on 2026-12-10 by the Regent's confirmation, the next to build; ORD-0003 and 0004 confirmed, bundled after ORD-0002 (NUM-1 b); the drafts of ORD-0002 and ORD-0008 (the Rust only, EX-1 b) wait for his confirmation; SC-2 a and EX-2 a answered; step 7 answered whole, PS-1 to PS-9 and PX-1 and PX-2 (INTAKE-PIN-SELECTOR.md §5 and §7), and stands on ORD-0005 only"
+      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 5.13.10.13 by VER-2 a); ORD-0001 bundled and open on 2026-12-10 by the Regent's confirmation, the next to build; ORD-0003 and 0004 confirmed, bundled after ORD-0002 (NUM-1 b); the drafts of ORD-0002 and ORD-0008 (the Rust only, EX-1 b) wait for his confirmation; SC-2 a and EX-2 a answered; step 7 answered whole, PS-1 to PS-9 and PX-1 and PX-2 (INTAKE-PIN-SELECTOR.md §5 and §7), and stands on ORD-0005 only"
     },
     {
       "id": "PRE-GATE",

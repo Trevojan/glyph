@@ -19,14 +19,14 @@ The Regent's confirmation of three drafts of `EMS-004`, and his answers to NUM-1
 SC-2, ST-4 and PS-1 to PS-9 ([`INTAKE-PIN-SELECTOR.md`](../.orders/INTAKE-PIN-SELECTOR.md) §5,
 [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §7,
 [`INTAKE-ORDER-STATES.md`](../.orders/INTAKE-ORDER-STATES.md) §7), given in the cloud run of
-the same day, and PX-1 and PX-2, which PS-6 and PS-7 left (the selector's intake §6 and §7). In force.
+the same day, and PX-1 and PX-2, which PS-6 and PS-7 left (the selector's intake §6 and §7), and VER-2. In force.
 
 | decision | reason |
 |---|---|
 | **The drafts of `EMS-004/ORD-0001`, `ORD-0003` and `ORD-0004` are confirmed, each to be bundled as drafted** | *"i confirm drafts of ORD-0001, 0003 and 0004."* |
 | **`ORD-0002` is drafted for the Regent to confirm, and `ORD-0002` to `ORD-0004` are bundled in order, so the queue keeps its numbers** (NUM-1 b) | *"NUM-1. b"* |
 | **The spans Orders are the Rust's only, named as a known difference in the testkit** (EX-1 b) | *"EX-1. b"* |
-| **The second spans Order moves the `minor` digit again: the batch closes at 4.13.10.13** (EX-2 a) | *"EX-2. a"* |
+| **The second spans Order moves the `minor` digit again** (EX-2 a) | *"EX-2. a"* |
 | **A relationship saved on the plane lives in the source, as the operator its connector writes** (SC-2 a) | *"SC-2. a"* |
 | **An Emission's category is a `state` field of its `EMS.json`, one of the four** (ST-4 a) | *"ST-4. a"* |
 | **The PIN selector is the literal that names a binding, and any command may carry an `id`** (PS-1 c) | *"PS-1. c"* |
@@ -40,6 +40,7 @@ the same day, and PX-1 and PX-2, which PS-6 and PS-7 left (the selector's intake
 | **`pin_on` and `ask PinWithoutForm` are the selector Order's first commits, the Rust only** (PS-9 a) | *"PS-9. a"* |
 | **A level written as a placeholder, `[part'h0',[ph-h1]]`, binds its name, and only such a level is called from outside its part** (PX-1 a) | *"PX-1a"* |
 | **The `<pin>` carries `ref` to each element it pins, since the XML is the file the model reads and the model is always aware of the PINs an Order declares** (PX-2 a) | *"PX-2a, remember that the XML is the file read by the Model. the Model must always be aware of the PIN declared on the Order, which also includes the XML"* |
+| **`EMS-004/ORD-0007` moves the `release` digit and the frontend digit when it closes, and the batch closes at 5.13.10.13; the `release` digit moves only on a change of the emitted or the grammar, never for the interface** (VER-2 a) | *"VER-2a(the frontend don't change the major version number, this was reworked: "a" moves only after major BR changes)"* |
 
 ---
 
