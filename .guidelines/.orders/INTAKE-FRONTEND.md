@@ -145,7 +145,7 @@ answer, or an open question of its intake, keeps an Order out of *open*:
 | F5 | F3 and F4 |
 | F6 | F5, and SC-2 |
 | F7 | F5 |
-| step 7, the PIN selector | its intake, still to write; once written, its questions |
+| step 7, the PIN selector | the questions of its intake, PS-1 to PS-9 of [`INTAKE-PIN-SELECTOR.md`](INTAKE-PIN-SELECTOR.md) §4 |
 | `DIAG-SPANS` | nothing: VER-1 is b, the `minor` digit moves with its first Order |
 
 The installed `glyph` on the Regent's machine is 4.7.10.08 and the plugin refuses a bundle

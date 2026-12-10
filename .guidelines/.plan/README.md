@@ -188,7 +188,7 @@ passo abre como Ordem com a proposta medida do intake, e para no portão dele.
 | 4 | o `repair`: mostra a diferença e pergunta, a fila, e o mover | 3 | o mesmo §10, e o [`INTAKE-PIN-TRAFFIC`](../.orders/INTAKE-PIN-TRAFFIC.md) §3. Answered on 2026-11-22, RP-1 to RP-4 (§12 of the coherence intake): the bundle refuses and offers `repair`, a move adapts the Order and warns for the Regent to confirm, `glyph --repair` for the Harness first, and the Explorer's `-Repair-` menu; *Move to category* waits for ST-1 to ST-5. `glyph --repair` is built in the working tree on 2026-11-22 as [`EMS-002/ORD-0042`](../.orders/EMS-002/README.md) |
 | 5 | o esquema de item, `root-x` e `x-item-##`, que move os hashes de `xml` | 0 | [`INTAKE-EFFECTS`](../.orders/INTAKE-EFFECTS.md) §8 e §9; a proposta medida no §11, I1 a I4 respondidos em 2026-11-21 (§12). Built in the working tree on 2026-11-22 as [`EMS-002/ORD-0043`](../.orders/EMS-002/README.md), in both engines, with E-06 in `conformance/`; six `xml` hashes moved by decision |
 | 6 | o vocabulário do PIN: o glossário, depois o JS, depois o Rust | 0 | [`INTAKE-PIN-TRAFFIC`](../.orders/INTAKE-PIN-TRAFFIC.md) §5; a proposta medida no §6, N1 a N4 respondidos em 2026-11-21 (§8). Built in the working tree on 2026-11-22 as [`EMS-002/ORD-0044`](../.orders/EMS-002/README.md), in both engines; PN-1 to PN-3 in its intake §9 |
-| 7 | o seletor do PIN pelos rótulos do `[part]`, e o tooltip | 5, 6 | o mesmo |
+| 7 | o seletor do PIN pelos rótulos do `[part]`, e o tooltip | 5, 6 | [`INTAKE-PIN-SELECTOR`](../.orders/INTAKE-PIN-SELECTOR.md) §4, PS-1 a PS-9, à espera do Regente; inside `EMS-004` as `ORD-0007` |
 | 8 | o tráfego na `EMS.json`; o caminho que não resolve avisa e nunca bloqueia | 2 | [`INTAKE-PIN-TRAFFIC`](../.orders/INTAKE-PIN-TRAFFIC.md) §3 |
 | 9 | a `EMS-000`, *Generic*: a medição de `.scope/generics/` por frequência, que o Regente reescreve | 2, 6 | o mesmo, §5; a medição é o entregável |
 | 10 | o `<invoke>` validado pela configuração da EMS, e as skills genéricas do Explorer | 2 | [`INTAKE-INVOKE`](../.orders/INTAKE-INVOKE.md), sobre o [`.decisions/`](../.decisions/README.md) de 2026-10-15; K1 a K4 respondidos em 2026-11-21 (§3): o `source=""` no `<invoke>`, e as skills genéricas dentro do binário, imutáveis, e no bundle que as invoca |
@@ -304,7 +304,7 @@ CL-1, CL-2, CO-4, RQ-1, RQ-2 and PN-1 to PN-3 on 2026-12-09
 | **SC-2** (holds F6) | where a relationship saved on the plane lives: the source, the coherence's `relates[]`, or the `EMS.json` | [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §4 |
 | **ST-4** | where a program reads an Emission's category: a field of its `EMS.json`, a folder per category, or prose as today; asked again in clearer words | [`INTAKE-ORDER-STATES.md`](../.orders/INTAKE-ORDER-STATES.md) §6 |
 | **EX-1, EX-2** | the spans Orders of `EMS-004` in both engines or the Rust only, and whether the second moves the `minor` digit again | [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §6 |
-| the PIN selector's intake | step 7 of the trail, inside the batch; the intake is still to write, and its questions will hold the Order (OR-3 a) | [`INTAKE-PIN-TRAFFIC.md`](../.orders/INTAKE-PIN-TRAFFIC.md) |
+| **PS-1 to PS-9** (hold step 7) | the PIN selector and its tooltip: how the selector is written, what it matches, what a miss says, where the tooltip shows, and where PN-1 a and PN-2 a are built | [`INTAKE-PIN-SELECTOR.md`](../.orders/INTAKE-PIN-SELECTOR.md) §4 |
 
 ### Os dois itens dos caminhos virtuais
 

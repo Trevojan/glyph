@@ -317,7 +317,7 @@
         "scripts/glyph-transport.js",
         "scripts/glyph-ui.js"
       ],
-      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 4.13.10.13); ORD-0001, 0003, 0004 and 0008 stand on nothing and are bundled once the Regent confirms; F6 waits for SC-2, step 7 for its intake, the spans for EX-1"
+      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 4.13.10.13); ORD-0001, 0003, 0004 and 0008 stand on nothing and are bundled once the Regent confirms; F6 waits for SC-2, step 7 for PS-1 to PS-9 of INTAKE-PIN-SELECTOR.md (written 2026-12-10), the spans for EX-1"
     },
     {
       "id": "PRE-GATE",

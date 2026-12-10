@@ -28,7 +28,7 @@ answers.
 | `ORD-0004` | the series on the served origin | F4 | — | nothing |
 | `ORD-0005` | the EMS surface, step 11, and the `-Repair-` menu | F5 | 0002, 0004 | 0002, 0004 |
 | `ORD-0006` | the screens' points | F6 | 0005 | 0005, and SC-2 |
-| `ORD-0007` | the PIN selector of step 7, and its tooltip | step 7 | 0005 | 0005, and its intake, still to write |
+| `ORD-0007` | the PIN selector of step 7, and its tooltip | step 7 | 0005 | 0005, and PS-1 to PS-9 of [`INTAKE-PIN-SELECTOR.md`](../INTAKE-PIN-SELECTOR.md) |
 | `ORD-0008` | a span on every diagnostic of T and N | `DIAG-SPANS` | — | nothing |
 | `ORD-0009` | a span on every diagnostic of R, P, L and D | `DIAG-SPANS` | 0008 | 0008 |
 

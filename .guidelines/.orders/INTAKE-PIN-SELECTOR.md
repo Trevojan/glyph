@@ -1,0 +1,142 @@
+# Intake — the PIN selector and its tooltip: the measured proposal
+
+> **Not an order.** Step 7 of the trail to the final Explorer ([`.plan`](../.plan/README.md)
+> §5), inside the frontend batch as `EMS-004/ORD-0007` (FE-1 b, 2026-12-09;
+> [`EMS-004/`](EMS-004/README.md)). The design is the Regent's, in
+> [`INTAKE-PIN-TRAFFIC.md`](INTAKE-PIN-TRAFFIC.md) §1 and §5; the vocabulary it selects with
+> is built (`EMS-002/ORD-0044`), and so are the `[part]` it selects through
+> (`EMS-002/ORD-0033`) and the item scheme (`EMS-002/ORD-0043`). By OR-3 a of 2026-12-09 the
+> questions of §4 hold the Order until they are answered. Measured at `3e656c0`, engine
+> 4.7.10.09, every probe read by both engines, `scripts/glyph-cli.js` and the `glyph` binary
+> built from this tree, with the same bytes.
+
+## 1. What the design asks of the selector
+
+| | the Regent's words, and where |
+|---|---|
+| selection by type | a PIN calls the property of a parameter declared inside another command by the command's **type**, the way a CSS selector applies to every matching element (§1) |
+| the optional id | an element may carry an **optional id** for when the type is not enough (§1) |
+| the tooltip | the editor shows the match in a tooltip on hover (§1) |
+| the last input | `[pin-rev]` takes the **last input** of that type and fixes it for every PIN call of the same type (§5) |
+| what is pinned | an attribute of a declared *object*, a characteristic of a declared *subject*, or the formula of a specified *value* (§5) |
+| through the `[part]` | the grammar of the type selector comes along with *item* and *part* (§5); `[part]` slices a block, its first literal its name, `name` and `binds` (P1 a, P2 a) |
+| `pin_off` | the icon of a PIN that does not apply (PN-1 a, 2026-12-09) |
+| more than one type | the selector decides whether a PIN pins more than one type (PN-3 a, 2026-12-09) |
+
+## 2. What the engine reads today
+
+| written | emitted | what it means today |
+|---|---|---|
+| `[rev'a.txt'][pin-rev]` | `<pin type="rev"/>` | the type; nothing says which `<review>` it pins |
+| `[block'b'[part'core'[rev'x.txt']][part'side'[rev'y.txt']][pin-rev'core']]` | `<pin type="rev">` holding `<user-input ref="core">core</user-input>` | the literal already resolves to the part `core` by the binding rule every literal follows: the AST carries `ref="core"`, and the plane draws a *reference* connector from it to the part (`scripts/glyph-graph.js:130`) |
+| `[block'b'[part'core'[rev'x.txt']][pin-rev'nope']]` | `<pin type="rev">` holding `<user-input>nope</user-input>` | a name that binds nothing: no `ref`, and no diagnostic |
+| `[pin-rev#core]` | `<pin type="rev">` holding `<off>#core</off>` | `#` is no selector: the run reads as text set aside |
+| `[pin-rev,fmt]` | `<pin>` holding `<chain>`, `origin="root-review"` and `origin="review-item-01"` | the chain PN-3 a keeps, with the item scheme's origins on it |
+| `[pin]` | `<pin/>` | asks nothing: PN-2 a, `ask PinWithoutForm`, is decided and not built |
+| `[block'b'[part'h0','h1','h2']]` | `<part name="h0">` holding `<user-input>h1</user-input>` and `<user-input>h2</user-input>` | a level past the name binds nothing, so no literal resolves to it (P5 a) |
+
+**What resolves the match: nothing.** No engine computes which element a PIN pins: neither
+the last `[rev` before it, nor the `[rev` inside the part its literal names. The `ref` of the
+second row is the general binding rule, which knows nothing of the type.
+
+**The tooltip today.** The source editor's highlighter writes the gloss of a command into the
+native `title` of its span (`scripts/glyph-ui.js:142`); there is no other hover on the page,
+none on the plane, and none in the VS Code extension. `glyph-lsp` is a stub with no hover.
+After F3 the page computes nothing of its own, so whatever the tooltip shows is a call the
+relay answers.
+
+**The icons.** `pin_on` and `pin_off` are both unnamed in the icon table
+(`rust/crates/glyph-icons/tests/set.rs:32`): PN-1 a, `PIN` takes `pin_on`, is decided and not
+built.
+
+**What any answer costs.** No declared source of the snapshot, no case of `conformance/`, no
+generic of the Regent's and no Order writes `[pin` (§7 of the traffic intake; the six probes
+`PN-01` to `PN-06` of the suite do). No `xml` or `hgml` hash of the snapshot moves under any
+answer below; an answer that changes the expansions store moves every `ast` hash with its
+checksum, by decision, as `ORD-0044` did.
+
+## 3. Where the selector sits in the batch
+
+The Order depends on `ORD-0005`, the EMS surface, by the queue of `EMS-004`, and stands on
+these questions besides. The Rust is where features enter whole (ST-5, 2026-12-09), and by
+the time the Order opens the page reads the engine only through the relay (F3), so the match
+is one call of `glyph-protocol`, held by tests of its own: the JS engine has nothing to answer
+it with, and the oracle has no JS side to compare.
+
+## 4. The questions
+
+**PS-1. How the selector is written.**
+- a. **the literal after the type names a binding**, and the PIN pins that type inside it:
+  `[pin-rev'core']` pins the `[rev` inside the part `core`. It is what the engine already
+  parses, `ref` included; the optional id of §1 is the name the element already binds — a
+  part's, a block's, a section's or a placeholder's — and no new syntax enters
+- b. a mark of its own for the id, `[pin-rev#core]`, which today reads as `<off>`, so the
+  lexer changes in both directions and every way back learns it
+- c. a, and an `id` any command may carry, for an element that binds no name
+
+**PS-2. A PIN with a type and no selector, `[pin-rev]`.**
+- a. **the last input of that type before the PIN, in the order of the source**, across the
+  whole package, as §5 words it; the match is one element
+- b. the last one inside the block that holds the PIN, and the package's last when no block
+  holds it
+- c. every element of that type, as a CSS selector does (§1), and the last input only
+  decides the value when they differ
+
+**PS-3. A selector that matches nothing** — `[pin-rev'nope']`, or a part that holds no
+`[rev`.
+- a. **it asks, `ask PinMatchesNothing`, with a `<needs>` for the match**, and the plane and
+  the tooltip show it on `pin_off` (PN-1 a): a PIN that applies nowhere pins nothing, as a PIN
+  with no form asks (PN-2 a)
+- b. a `note`, and `pin_off`
+- c. nothing is said; `pin_off` only
+
+**PS-4. A selector that matches more than one** — a part holding two `[rev`.
+- a. **the last of them inside the part**, by the same rule as PS-2 a
+- b. all of them
+- c. it asks which, `ask PinMatchesMany`
+
+**PS-5. More than one type**, which PN-3 a left to this Order.
+- a. **one type per PIN**: `[pin-rev,fmt]` stays the chain it is, and since it names neither
+  a form nor one type it asks `PinWithoutForm` once PN-2 a is built; two types are two PINs
+- b. the chain pins each of its types, every match by PS-2
+
+**PS-6. Selecting through the levels of a part**, `[part'h0','h1','h2']`.
+- a. **by the part's name only**: the levels bind nothing until the item scheme resolves
+  labels (P5 a), and this Order does not make them bind
+- b. each level binds too, so `[pin-rev'h1']` resolves, and the `ast` of every part with
+  levels moves
+
+**PS-7. What the match writes in the emitted.**
+- a. **nothing new**: the XML stays as §2 shows it, and the match is computed by a call the
+  relay answers, for the tooltip and the plane; no hash moves
+- b. `<pin>` carries the match, the `origin` or the `name` of each matched element, so a
+  reader of the XML sees it without the engine; the `xml` hash of any source with a PIN moves
+
+**PS-8. Where the tooltip shows.**
+- a. **the source editor's hover on a `[pin-` span and the plane's hover on a PIN tile**, both
+  answered by one relay call, `pinMatches`, the matched elements highlighted on the plane
+- b. the source editor only
+- c. a, and the VS Code extension through `glyph-lsp`, which grows its first capability
+
+**PS-9. Where PN-1 a and PN-2 a are built**, decided on 2026-12-09 and in no Order yet.
+- a. **in this Order, as its first commits**: `pin_on` is the icon the selector sets beside
+  `pin_off`, and PS-3 a and PS-5 a read the `ask` PN-2 a adds; the Rust only, named as a known
+  difference in the testkit, as CL-2 b
+- b. in an Order of their own in `EMS-002`, now, before the batch closes, in both engines
+  as `ORD-0044` was built
+
+**The session's recommendation:** PS-1 a, PS-2 a, PS-3 a, PS-4 a, PS-5 a, PS-6 a, PS-7 a,
+PS-8 a, PS-9 a.
+- **PS-1 a** adds no syntax: the engine already resolves the name, and the plane already
+  draws the connector.
+- **PS-2 a** is the Regent's own wording of §5; **PS-4 a** is the same rule inside a part, so
+  one rule answers both.
+- **PS-3 a** follows the rule PN-2 a set for a PIN that pins nothing, and gives `pin_off` the
+  meaning PN-1 a reserved for it.
+- **PS-5 a** and **PS-6 a** keep the grammar at one type and one name until a source needs
+  more; neither forecloses the other answer later.
+- **PS-7 a** moves no hash and keeps the batch in the interface, where FE-1 put it; **PS-8 a**
+  is the hover §1 asks for, on the two surfaces the Explorer has, and the extension reopens
+  when the batch closes (2026-11-11).
+- **PS-9 a** puts the two decided points where they are read, with no Order of their own in a
+  series the batch does not touch.

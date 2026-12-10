@@ -64,6 +64,7 @@ rework — are proposed in [`INTAKE-ORDER-STATES.md`](INTAKE-ORDER-STATES.md) §
 | [`INTAKE-ORDER-COHERENCE.md`](INTAKE-ORDER-COHERENCE.md) | Preliminary intake — coherence between emitted Orders |
 | [`INTAKE-PARSER-SPLIT.md`](INTAKE-PARSER-SPLIT.md) | Preliminary intake — splitting `glyph-parser.js` into a directory |
 | [`INTAKE-PART.md`](INTAKE-PART.md) | Intake — `[part]`, restored: the measured proposal |
+| [`INTAKE-PIN-SELECTOR.md`](INTAKE-PIN-SELECTOR.md) | Intake — the PIN selector and its tooltip: the measured proposal |
 | [`INTAKE-PIN-TRAFFIC.md`](INTAKE-PIN-TRAFFIC.md) | Preliminary intake — PIN, traffic and the EMS the user drives |
 | [`INTAKE-RESTRUCTURE.md`](INTAKE-RESTRUCTURE.md) | Intake — the restructure, mapped |
 | [`INTAKE-RUST-LADDER.md`](INTAKE-RUST-LADDER.md) | Preliminary intake — the Rust ladder, audited against the engine it ports |
