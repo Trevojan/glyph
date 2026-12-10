@@ -33,7 +33,7 @@ drafts are in [`drafts/`](drafts/). The spec and the `EMS.json` are drafts of 20
 | `ORD-0004` | the series on the served origin | F4 | — | nothing |
 | `ORD-0005` | the EMS surface, step 11, and the `-Repair-` menu | F5 | 0002, 0004 | 0002, 0004 |
 | `ORD-0006` | the screens' points | F6 | 0005 | 0005 |
-| `ORD-0007` | the PIN selector of step 7, and its tooltip | step 7 | 0005 | 0005, and PX-1 and PX-2 of [`INTAKE-PIN-SELECTOR.md`](../INTAKE-PIN-SELECTOR.md) §6 |
+| `ORD-0007` | the PIN selector of step 7, and its tooltip | step 7 | 0005 | 0005 |
 | `ORD-0008` | a span on every diagnostic of T and N | `DIAG-SPANS` | — | nothing |
 | `ORD-0009` | a span on every diagnostic of R, P, L and D | `DIAG-SPANS` | 0008 | 0008 |
 
@@ -58,6 +58,11 @@ order of the queue, from 4.7.10.09:
 | `ORD-0007` | frontend | 4.13.10.11 |
 | `ORD-0008` | `minor` | 4.13.10.12 |
 | `ORD-0009` | `minor` | 4.13.10.13 |
+
+`ORD-0007` is counted above as the interface's only. By PS-1 c and PX-2 a (2026-12-10) it
+also gives any command an `id` and writes `ref` on `<pin>`, so the emitted changes form and
+the grammar gains a construct, which moves the `release` digit ([`.changelog/`](../../.changelog/README.md));
+VER-2 in the [`.plan`](../../.plan/README.md) asks how it moves, and the table holds until he answers.
 
 The batch closes at 4.13.10.13 whatever the order: six Orders move the frontend digit and
 four the `minor`. An Order that closes out of this order takes the next number of its digit

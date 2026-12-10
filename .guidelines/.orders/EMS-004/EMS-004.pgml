@@ -61,7 +61,7 @@
 
   [section'ORD-0007-pin-selector'
     [tgt'the PIN selector by the labels of the part, and its tooltip, over what the item scheme and the PIN vocabulary built']
-    [conf'the questions PS-1 to PS-9 left, PX-1 and PX-2 of INTAKE-PIN-SELECTOR.md'[hmn]]
+    [ctx'the answers of the Regent, PS-1 to PS-9, PX-1 and PX-2','.guidelines/.orders/INTAKE-PIN-SELECTOR.md, sections 5 and 7']
   ]
 
   [section'ORD-0008-spans-t-n'

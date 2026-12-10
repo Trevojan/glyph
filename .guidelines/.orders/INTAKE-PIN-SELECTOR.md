@@ -6,7 +6,7 @@
 > [`INTAKE-PIN-TRAFFIC.md`](INTAKE-PIN-TRAFFIC.md) §1 and §5; the vocabulary it selects with
 > is built (`EMS-002/ORD-0044`), and so are the `[part]` it selects through
 > (`EMS-002/ORD-0033`) and the item scheme (`EMS-002/ORD-0043`). The Regent answered §4 on
-> 2026-12-10 (§5), and by OR-3 a of 2026-12-09 the two questions of §6 hold the Order. Measured at `3e656c0`, engine
+> 2026-12-10 (§5) and the two questions §5 left the same day (§7); none holds the Order. Measured at `3e656c0`, engine
 > 4.7.10.09, every probe read by both engines, `scripts/glyph-cli.js` and the `glyph` binary
 > built from this tree, with the same bytes.
 
@@ -152,8 +152,8 @@ In [`.decisions/`](../.decisions/README.md), round of 2026-12-10.
 | PS-3 | a | a selector that matches nothing asks, `ask PinMatchesNothing`, with a `<needs>`, on `pin_off` |
 | PS-4 | a, with an id or a limit | the last match inside the part, and the PIN may name an id or a limit — the last block, the last section — to choose another; with no id and no limit it is a |
 | PS-5 | b | a chain pins each of its types, so `[pin-rev,fmt]` reaches every `[fmt[rev]]`; the user is told so, where the PIN is written |
-| PS-6 | — | a level is not selectable; a level that has a name may be called from outside its part, as a TypeScript `export` at the end of a file is: the rest is asked in §6 |
-| PS-7 | — | a PIN is a *remember this happened*, triggered when its command or its case is called (`[pin-part'x']`); it does not always write the meaning, and it helps the model map what is linked to where: the rest is asked in §6 |
+| PS-6 | — | a level is not selectable; a level that has a name may be called from outside its part, as a TypeScript `export` at the end of a file is; how it gets its name is PX-1, answered in §7 |
+| PS-7 | — | a PIN is a *remember this happened*, triggered when its command or its case is called (`[pin-part'x']`); it does not always write the meaning, and it helps the model map what is linked to where; what the emitted carries is PX-2, answered in §7 |
 | PS-8 | c | the hover on a `[pin-` span in the source editor and on a PIN tile on the plane, one relay call, and the VS Code extension through `glyph-lsp` |
 | PS-9 | a | `pin_on` and `ask PinWithoutForm` are the Order's first commits, the Rust only, a known difference in the testkit |
 
@@ -179,3 +179,14 @@ nothing.
 **The session's recommendation:** PX-1 a, PX-2 b. PX-1 a gives a level a name with the syntax a
 name already has; PX-2 b carries the link where the model and the plane already read the
 links, and keeps the XML as PS-7 says, not always writing the meaning.
+
+## 7. The answers to §6 — 2026-12-10
+
+In [`.decisions/`](../.decisions/README.md), round of 2026-12-10.
+
+| | answer | what the Order builds |
+|---|---|---|
+| PX-1 | a | a level written as a placeholder, `[part'h0',[ph-h1]]`, binds its name, and only such a level is called from outside its part |
+| PX-2 | a | the `<pin>` carries `ref` to each element it pins: the XML is the file the model reads, and the model is always aware of the PINs an Order declares; the `xml` hash of a source with a resolved PIN moves, by decision |
+
+The session had recommended PX-2 b, the link in the envelope only.

@@ -19,7 +19,7 @@ The Regent's confirmation of three drafts of `EMS-004`, and his answers to NUM-1
 SC-2, ST-4 and PS-1 to PS-9 ([`INTAKE-PIN-SELECTOR.md`](../.orders/INTAKE-PIN-SELECTOR.md) §5,
 [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §7,
 [`INTAKE-ORDER-STATES.md`](../.orders/INTAKE-ORDER-STATES.md) §7), given in the cloud run of
-the same day. In force. PS-6 and PS-7 leave PX-1 and PX-2, asked in the selector's intake §6.
+the same day, and PX-1 and PX-2, which PS-6 and PS-7 left (the selector's intake §6 and §7). In force.
 
 | decision | reason |
 |---|---|
@@ -38,6 +38,8 @@ the same day. In force. PS-6 and PS-7 leave PX-1 and PX-2, asked in the selector
 | **A PIN is a *remember this happened*, triggered when its command or case is called; it does not always write the meaning, and it helps the model map what is linked to where** (PS-7) | *"PS-7. good question... a PIN is a "remember this happened" to be triggered when that [cmd] or specific case is called (for when the user calls a [pin-part'x'] or sort of), so it won't always need to write the meaning, but help the Model map what is linked to where"* |
 | **The tooltip shows on the source editor, on the plane, and in the VS Code extension through `glyph-lsp`** (PS-8 c) | *"PS-8. **c** is great!"* |
 | **`pin_on` and `ask PinWithoutForm` are the selector Order's first commits, the Rust only** (PS-9 a) | *"PS-9. a"* |
+| **A level written as a placeholder, `[part'h0',[ph-h1]]`, binds its name, and only such a level is called from outside its part** (PX-1 a) | *"PX-1a"* |
+| **The `<pin>` carries `ref` to each element it pins, since the XML is the file the model reads and the model is always aware of the PINs an Order declares** (PX-2 a) | *"PX-2a, remember that the XML is the file read by the Model. the Model must always be aware of the PIN declared on the Order, which also includes the XML"* |
 
 ---
 
