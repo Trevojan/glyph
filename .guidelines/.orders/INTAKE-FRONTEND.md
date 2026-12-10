@@ -131,7 +131,7 @@ In [`.decisions/`](../.decisions/README.md), round of 2026-12-09.
 | FE-3 | a | F2 and F3 first, F1 beside them |
 | FE-4 | b | the frontend digit moves with each Order that moves it; the version each Order lands on is computed once, when the series is opened |
 | SC-1 | a | the screens follow the engine's moulds; no *Review* mould |
-| SC-2 | — | **open**: where a relationship saved on the plane lives, a, b or c of §4 |
+| SC-2 | — | answered on 2026-12-10, §7 |
 | SC-3 | a | the page shows the engine's `def` of REV whole |
 | SC-4 | a | the conventions' palette; the screens' greys go |
 
@@ -173,3 +173,13 @@ first of the two.
 
 **The session's recommendation:** EX-1 b, EX-2 a. EX-1 b is the round's own word for what is
 new, and the spans are new; the draft's table computes EX-2 a.
+
+## 7. The answers — 2026-12-10
+
+In [`.decisions/`](../.decisions/README.md), round of 2026-12-10.
+
+| | answer | what it builds |
+|---|---|---|
+| SC-2 | a | a relationship saved on the plane lives in the source, as the operator its connector writes |
+| EX-1 | b | the spans Orders are the Rust's only, named as a known difference in the testkit |
+| EX-2 | a | the second spans Order moves the `minor` digit again: the batch closes at 4.13.10.13 |

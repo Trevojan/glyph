@@ -175,9 +175,8 @@
     {
       "id": "ORDER-STATES",
       "title": "several open Orders, and the four categories open, on-hold, rework and closed, for the Orders of a series and of NEM and for the Emissions",
-      "state": "blocked",
-      "blocked_by": "ST-4, asked again in INTAKE-ORDER-STATES.md §6 (2026-12-09); the Regent decides",
-      "next": "OR-1 b, OR-2 a, OR-3 a, ST-1 to ST-3 a and ST-5 (the Rust only) answered on 2026-12-09, with on-hold the fourth category in place of parked/ (§5); what the F5 menu reads enters EMS-004, the rest waits for the batch to close",
+      "state": "backlog",
+      "next": "OR-1 b, OR-2 a, OR-3 a, ST-1 to ST-3 a and ST-5 (the Rust only) answered on 2026-12-09, and ST-4 a on 2026-12-10, an Emission's category a state field of its EMS.json (§7); what the F5 menu reads enters EMS-004, the rest waits for the batch to close",
       "source": ".orders/INTAKE-ORDER-STATES.md",
       "where": [
         ".guidelines/.orders/INTAKE-ORDER-STATES.md"
@@ -317,7 +316,7 @@
         "scripts/glyph-transport.js",
         "scripts/glyph-ui.js"
       ],
-      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 4.13.10.13); ORD-0001 bundled and open on 2026-12-10 by the Regent's confirmation, the next to build; ORD-0003 and 0004 confirmed and waiting for NUM-1, their numbers; ORD-0008 stands on nothing and is bundled once the Regent confirms; F6 waits for SC-2, step 7 for PS-1 to PS-9 of INTAKE-PIN-SELECTOR.md (written 2026-12-10), the spans for EX-1"
+      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 4.13.10.13); ORD-0001 bundled and open on 2026-12-10 by the Regent's confirmation, the next to build; ORD-0003 and 0004 confirmed, bundled after ORD-0002 (NUM-1 b); the drafts of ORD-0002 and ORD-0008 (the Rust only, EX-1 b) wait for his confirmation; SC-2 a and EX-2 a answered; step 7 waits for PX-1 and PX-2 of INTAKE-PIN-SELECTOR.md §6"
     },
     {
       "id": "PRE-GATE",

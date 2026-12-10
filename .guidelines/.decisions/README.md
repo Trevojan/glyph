@@ -15,12 +15,29 @@
 
 ## 2026-12-10
 
-The Regent's confirmation of three drafts of `EMS-004`, given in the cloud run of the same
-day. In force.
+The Regent's confirmation of three drafts of `EMS-004`, and his answers to NUM-1, EX-1, EX-2,
+SC-2, ST-4 and PS-1 to PS-9 ([`INTAKE-PIN-SELECTOR.md`](../.orders/INTAKE-PIN-SELECTOR.md) §5,
+[`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §7,
+[`INTAKE-ORDER-STATES.md`](../.orders/INTAKE-ORDER-STATES.md) §7), given in the cloud run of
+the same day. In force. PS-6 and PS-7 leave PX-1 and PX-2, asked in the selector's intake §6.
 
 | decision | reason |
 |---|---|
 | **The drafts of `EMS-004/ORD-0001`, `ORD-0003` and `ORD-0004` are confirmed, each to be bundled as drafted** | *"i confirm drafts of ORD-0001, 0003 and 0004."* |
+| **`ORD-0002` is drafted for the Regent to confirm, and `ORD-0002` to `ORD-0004` are bundled in order, so the queue keeps its numbers** (NUM-1 b) | *"NUM-1. b"* |
+| **The spans Orders are the Rust's only, named as a known difference in the testkit** (EX-1 b) | *"EX-1. b"* |
+| **The second spans Order moves the `minor` digit again: the batch closes at 4.13.10.13** (EX-2 a) | *"EX-2. a"* |
+| **A relationship saved on the plane lives in the source, as the operator its connector writes** (SC-2 a) | *"SC-2. a"* |
+| **An Emission's category is a `state` field of its `EMS.json`, one of the four** (ST-4 a) | *"ST-4. a"* |
+| **The PIN selector is the literal that names a binding, and any command may carry an `id`** (PS-1 c) | *"PS-1. c"* |
+| **`[pin-rev]` pins the last `[rev` before it; where none stands before it, every `[rev`** (PS-2 a, c before the type is cast) | *"PS-2. a (before the [cmd] is cast in the document, act as **c**)"* |
+| **A selector that matches nothing asks, `PinMatchesNothing`, on `pin_off`** (PS-3 a) | *"PS-3. a"* |
+| **Several matches: the last inside the part; an id or a limit — the last block, the last section — chooses another** (PS-4 a) | *"PS-4. a (plus it must allow an ID or a limit, so to apply to "last block", "last section" or no parameter of ID to act as **a**)"* |
+| **A chain pins each of its types, reaching every `[fmt[rev]]`, and the user is told so** (PS-5 b) | *"PS-5. b (it will actually apply to every `[fmt[rev]]`, so this must be noted to the final user)"* |
+| **A level is not selectable; a named level may be called from outside its part, as an `export`** (PS-6) | *"PS-6. the levels aren't selectable, but if a level has a name, it may be called out of the loop, much like a Typescript "export" function at the end of file. this allows bigger flexibility and manipulation of results"* |
+| **A PIN is a *remember this happened*, triggered when its command or case is called; it does not always write the meaning, and it helps the model map what is linked to where** (PS-7) | *"PS-7. good question... a PIN is a "remember this happened" to be triggered when that [cmd] or specific case is called (for when the user calls a [pin-part'x'] or sort of), so it won't always need to write the meaning, but help the Model map what is linked to where"* |
+| **The tooltip shows on the source editor, on the plane, and in the VS Code extension through `glyph-lsp`** (PS-8 c) | *"PS-8. **c** is great!"* |
+| **`pin_on` and `ask PinWithoutForm` are the selector Order's first commits, the Rust only** (PS-9 a) | *"PS-9. a"* |
 
 ---
 

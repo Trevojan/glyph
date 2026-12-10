@@ -56,21 +56,21 @@
 
   [section'ORD-0006-screens'
     [tgt'the open points of the screens, as the Regent answered them: the moulds of the engine, the def of REV whole, and the palette of the conventions']
-    [conf'where a relationship saved on the plane lives, SC-2 of the intake'[hmn]]
+    [cnst'a relationship saved on the plane lives in the source, as the operator its connector writes']
   ]
 
   [section'ORD-0007-pin-selector'
     [tgt'the PIN selector by the labels of the part, and its tooltip, over what the item scheme and the PIN vocabulary built']
-    [conf'the questions of its intake, PS-1 to PS-9 of INTAKE-PIN-SELECTOR.md'[hmn]]
+    [conf'the questions PS-1 to PS-9 left, PX-1 and PX-2 of INTAKE-PIN-SELECTOR.md'[hmn]]
   ]
 
   [section'ORD-0008-spans-t-n'
-    [tgt'a span on every diagnostic of the groups T and N, so the editor underlines where the problem is']
+    [tgt'a span on every diagnostic of the groups T and N in the Rust engine, so the editor underlines where the problem is']
     [val'the spans','no diagnostic of T and N lacks a span over the declared sources, each code seen failing before it counts']
   ]
 
   [section'ORD-0009-spans-r-p-l-d'
-    [tgt'a span on every diagnostic of the groups R, P, L and D, the pair on the second node, the expanded body on the invocation, and the document on its culprit']
+    [tgt'a span on every diagnostic of the groups R, P, L and D in the Rust engine, the pair on the second node, the expanded body on the invocation, and the document on its culprit']
     [val'the spans','no diagnostic of the corpus lacks a span']
   ]
 

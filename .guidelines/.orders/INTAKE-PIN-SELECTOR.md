@@ -5,8 +5,8 @@
 > [`EMS-004/`](EMS-004/README.md)). The design is the Regent's, in
 > [`INTAKE-PIN-TRAFFIC.md`](INTAKE-PIN-TRAFFIC.md) §1 and §5; the vocabulary it selects with
 > is built (`EMS-002/ORD-0044`), and so are the `[part]` it selects through
-> (`EMS-002/ORD-0033`) and the item scheme (`EMS-002/ORD-0043`). By OR-3 a of 2026-12-09 the
-> questions of §4 hold the Order until they are answered. Measured at `3e656c0`, engine
+> (`EMS-002/ORD-0033`) and the item scheme (`EMS-002/ORD-0043`). The Regent answered §4 on
+> 2026-12-10 (§5), and by OR-3 a of 2026-12-09 the two questions of §6 hold the Order. Measured at `3e656c0`, engine
 > 4.7.10.09, every probe read by both engines, `scripts/glyph-cli.js` and the `glyph` binary
 > built from this tree, with the same bytes.
 
@@ -140,3 +140,42 @@ PS-8 a, PS-9 a.
   when the batch closes (2026-11-11).
 - **PS-9 a** puts the two decided points where they are read, with no Order of their own in a
   series the batch does not touch.
+
+## 5. The answers — 2026-12-10
+
+In [`.decisions/`](../.decisions/README.md), round of 2026-12-10.
+
+| | answer | what the Order builds |
+|---|---|---|
+| PS-1 | c | the literal after the type names a binding, as `[pin-rev'core']` reads today, and any command may carry an `id` for an element that binds no name |
+| PS-2 | a, and c before the type is cast | `[pin-rev]` pins the last `[rev` before it in the source; where no `[rev` stands before the PIN, it pins every `[rev` of the package |
+| PS-3 | a | a selector that matches nothing asks, `ask PinMatchesNothing`, with a `<needs>`, on `pin_off` |
+| PS-4 | a, with an id or a limit | the last match inside the part, and the PIN may name an id or a limit — the last block, the last section — to choose another; with no id and no limit it is a |
+| PS-5 | b | a chain pins each of its types, so `[pin-rev,fmt]` reaches every `[fmt[rev]]`; the user is told so, where the PIN is written |
+| PS-6 | — | a level is not selectable; a level that has a name may be called from outside its part, as a TypeScript `export` at the end of a file is: the rest is asked in §6 |
+| PS-7 | — | a PIN is a *remember this happened*, triggered when its command or its case is called (`[pin-part'x']`); it does not always write the meaning, and it helps the model map what is linked to where: the rest is asked in §6 |
+| PS-8 | c | the hover on a `[pin-` span in the source editor and on a PIN tile on the plane, one relay call, and the VS Code extension through `glyph-lsp` |
+| PS-9 | a | `pin_on` and `ask PinWithoutForm` are the Order's first commits, the Rust only, a known difference in the testkit |
+
+The session had recommended PS-1 a, PS-5 a and PS-8 a.
+
+## 6. What the answers of §5 leave — 2026-12-10
+
+**PX-1. How a level gets its name** (PS-6). A level is a literal, `[part'h0','h1','h2']`, and binds
+nothing.
+- a. a level written as a placeholder, `[part'h0',[ph-h1]]`, binds its name, and only such a
+  level is called from outside the part
+- b. a level that names a binding of the package, an *export* made by writing the level's
+  name with a mark of its own at the end of the source
+- c. another form, in the Regent's words
+
+**PX-2. What the emitted carries of the match** (PS-7).
+- a. the link only: the `<pin>` carries `ref` to each element it pins, so the model maps what
+  is linked to where, and no meaning is written; the `xml` hash of a source with a resolved
+  PIN moves
+- b. nothing in the XML; the link lives in the envelope, beside `binds` and `ref`, where the
+  plane reads it, and no `xml` hash moves
+
+**The session's recommendation:** PX-1 a, PX-2 b. PX-1 a gives a level a name with the syntax a
+name already has; PX-2 b carries the link where the model and the plane already read the
+links, and keeps the XML as PS-7 says, not always writing the meaning.

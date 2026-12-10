@@ -18,9 +18,10 @@ confirmed its draft on 2026-12-10, and the Rust `--bundle` wrote it from
 the `UnboundReference` of its `[ref'EMS']`, the claim the manifest answers in `relates`.
 
 The drafts of `ORD-0003` and `ORD-0004` are confirmed the same day and not bundled: the bundle
-numbers an Order by the next free number of the series, so bundled now they would land as
-`ORD-0002` and `ORD-0003`. NUM-1 asks how they take their numbers. The spec and the `EMS.json`
-are drafts of 2026-12-09, and every other Order is bundled once the Regent confirms it.
+numbers an Order by the next free number of the series, so they are bundled after `ORD-0002`,
+whose draft waits for the Regent to confirm it, the three in order (NUM-1 b). The draft of
+`ORD-0008`, the first spans Order, the Rust only (EX-1 b), waits for him the same way. All the
+drafts are in [`drafts/`](drafts/). The spec and the `EMS.json` are drafts of 2026-12-09.
 
 ## The queue
 
@@ -31,8 +32,8 @@ are drafts of 2026-12-09, and every other Order is bundled once the Regent confi
 | `ORD-0003` | the window: `glyph-shell` on `tauri` | F1 | — | nothing |
 | `ORD-0004` | the series on the served origin | F4 | — | nothing |
 | `ORD-0005` | the EMS surface, step 11, and the `-Repair-` menu | F5 | 0002, 0004 | 0002, 0004 |
-| `ORD-0006` | the screens' points | F6 | 0005 | 0005, and SC-2 |
-| `ORD-0007` | the PIN selector of step 7, and its tooltip | step 7 | 0005 | 0005, and PS-1 to PS-9 of [`INTAKE-PIN-SELECTOR.md`](../INTAKE-PIN-SELECTOR.md) |
+| `ORD-0006` | the screens' points | F6 | 0005 | 0005 |
+| `ORD-0007` | the PIN selector of step 7, and its tooltip | step 7 | 0005 | 0005, and PX-1 and PX-2 of [`INTAKE-PIN-SELECTOR.md`](../INTAKE-PIN-SELECTOR.md) §6 |
 | `ORD-0008` | a span on every diagnostic of T and N | `DIAG-SPANS` | — | nothing |
 | `ORD-0009` | a span on every diagnostic of R, P, L and D | `DIAG-SPANS` | 0008 | 0008 |
 

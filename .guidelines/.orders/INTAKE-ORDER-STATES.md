@@ -131,3 +131,10 @@ is where a program reads it from.
 **The session's recommendation:** a. It is ST-1 a's rule for an Order — the state where a
 program already reads, nothing moved — applied to the Emission, whose folder is linked
 hundreds of times.
+
+## 7. The answer to §6 — 2026-12-10
+
+In [`.decisions/`](../.decisions/README.md), round of 2026-12-10: **ST-4 a**. An Emission's
+category is a field of its `EMS.json`, `"state"`, one of the four, required by
+`ems-schema.json`; `glyph --check` refuses a value outside the four, and the Explorer shows it
+beside the title. No folder moves.

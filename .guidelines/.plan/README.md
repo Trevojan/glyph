@@ -290,22 +290,19 @@ não mora aqui: mora no §5 e nos intakes, e cada peça abre como proposta medid
 ORD que a constrói, parando no portão dele — a forma que ele ratificou em
 2026-09-27.
 
-### Open after the answers of 2026-12-09
+### Open after the answers of 2026-12-10
 
 The Regent answered FE-1 to FE-4, SC-1, SC-3, SC-4, OR-1 to OR-3, ST-1 to ST-3, ST-5, VER-1,
-CL-1, CL-2, CO-4, RQ-1, RQ-2 and PN-1 to PN-3 on 2026-12-09
-([`.decisions/`](../.decisions/README.md)). The frontend batch is a series of its own,
+CL-1, CL-2, CO-4, RQ-1, RQ-2 and PN-1 to PN-3 on 2026-12-09, and NUM-1, EX-1, EX-2, SC-2, ST-4
+and PS-1 to PS-9 on 2026-12-10 ([`.decisions/`](../.decisions/README.md)). The frontend batch is a series of its own,
 `EMS-004`, *The Explorer*: F1 to F7, the PIN selector of step 7 and `DIAG-SPANS`
 ([`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §5), drafted in
 [`EMS-004/`](../.orders/EMS-004/README.md) where `ORD-0001` is bundled and open (2026-12-10). What waits for him:
 
 | questions | what they decide | where |
 |---|---|---|
-| **SC-2** (holds F6) | where a relationship saved on the plane lives: the source, the coherence's `relates[]`, or the `EMS.json` | [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §4 |
-| **ST-4** | where a program reads an Emission's category: a field of its `EMS.json`, a folder per category, or prose as today; asked again in clearer words | [`INTAKE-ORDER-STATES.md`](../.orders/INTAKE-ORDER-STATES.md) §6 |
-| **EX-1, EX-2** | the spans Orders of `EMS-004` in both engines or the Rust only, and whether the second moves the `minor` digit again | [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §6 |
-| **NUM-1** (holds `ORD-0003` and `ORD-0004`) | how the two confirmed drafts take their numbers, since the bundle numbers in sequence | [`EMS-004/README.md`](../.orders/EMS-004/README.md), *The open Order* |
-| **PS-1 to PS-9** (hold step 7) | the PIN selector and its tooltip: how the selector is written, what it matches, what a miss says, where the tooltip shows, and where PN-1 a and PN-2 a are built | [`INTAKE-PIN-SELECTOR.md`](../.orders/INTAKE-PIN-SELECTOR.md) §4 |
+| **`ORD-0002` and `ORD-0008`, drafted** | the page by the relay only, and the first spans Order, the Rust only (NUM-1 b, EX-1 b): each bundled once he confirms its draft, `ORD-0002` before `ORD-0003` and `ORD-0004` | [`EMS-004/drafts/`](../.orders/EMS-004/README.md) |
+| **PX-1, PX-2** (hold step 7) | how a level gets the name by which it is called from outside its part, and what the emitted carries of a PIN's match | [`INTAKE-PIN-SELECTOR.md`](../.orders/INTAKE-PIN-SELECTOR.md) §6 |
 
 ### Os dois itens dos caminhos virtuais
 
