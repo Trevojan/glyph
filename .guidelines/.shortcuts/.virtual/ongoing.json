@@ -1,7 +1,7 @@
 {
   "_about": "Registro do trabalho dos agentes: o primeiro relance ao voltar a este repositório. Aponta, nunca copia. O modelo é o do toolkit Regency, library/virtualpath.md §3; o detalhe de cada item mora no source.",
   "schema": 1,
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "items": [
     {
       "id": "PLAN-1",
@@ -317,7 +317,7 @@
         "scripts/glyph-transport.js",
         "scripts/glyph-ui.js"
       ],
-      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 4.13.10.13); ORD-0001, 0003, 0004 and 0008 stand on nothing and are bundled once the Regent confirms; F6 waits for SC-2, step 7 for PS-1 to PS-9 of INTAKE-PIN-SELECTOR.md (written 2026-12-10), the spans for EX-1"
+      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 4.13.10.13); ORD-0001 bundled and open on 2026-12-10 by the Regent's confirmation, the next to build; ORD-0003 and 0004 confirmed and waiting for NUM-1, their numbers; ORD-0008 stands on nothing and is bundled once the Regent confirms; F6 waits for SC-2, step 7 for PS-1 to PS-9 of INTAKE-PIN-SELECTOR.md (written 2026-12-10), the spans for EX-1"
     },
     {
       "id": "PRE-GATE",

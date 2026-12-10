@@ -1,0 +1,27 @@
+{
+  "order": "ORD-0001",
+  "engine": "4.7.10.09",
+  "emitted": "2026-12-10T14:31:17.306Z",
+  "files": [
+    "ORD-0001.pgml",
+    "ORD-0001.xml",
+    "ORD-0001.json",
+    "ORD-0001.hgml"
+  ],
+  "source": ".guidelines/.orders/EMS-004/drafts/ORD-0001.pgml",
+  "relates": [
+    {
+      "order": "EMS",
+      "kind": "reference",
+      "reason": ""
+    }
+  ],
+  "configuration": {
+    "of": "EMS-004",
+    "digest": "9849aeb0c9b0c200"
+  },
+  "diagnostics": {
+    "fix": 0,
+    "total": 1
+  }
+}

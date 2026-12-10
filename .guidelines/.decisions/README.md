@@ -13,6 +13,17 @@
 
 ---
 
+## 2026-12-10
+
+The Regent's confirmation of three drafts of `EMS-004`, given in the cloud run of the same
+day. In force.
+
+| decision | reason |
+|---|---|
+| **The drafts of `EMS-004/ORD-0001`, `ORD-0003` and `ORD-0004` are confirmed, each to be bundled as drafted** | *"i confirm drafts of ORD-0001, 0003 and 0004."* |
+
+---
+
 ## 2026-12-09
 
 The Regent's answers to the frontend batch (FE, SC, [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §4),

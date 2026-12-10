@@ -1,0 +1,82 @@
+[block
+  'ORD-0001-way-back'
+  [ref
+    'EMS'
+  [/ref]
+  [ctx
+    'the spec of EMS-004'
+    '.guidelines/.orders/EMS-004/EMS-004.pgml'
+  [/ctx]
+  [ctx
+    'the batch and the answers of the Regent'
+    '.guidelines/.orders/INTAKE-FRONTEND.md, sections 1, 2 and 5'
+  [/ctx]
+  [tgt
+    'the way back through the relay: fromAST enters glyph-protocol, and an edit on the plane behind the relay writes the source with no JS'
+  [/tgt]
+  [ins
+    'add fromAST to the calls glyph-protocol answers, beside the thirteen it answers today, reading the envelope and writing the source the JS writes for it'
+  [/ins]
+  [ins
+    'swap fromAST in glyph-transport.js with the other calls, so the relay answers it'
+  [/ins]
+  [cnst
+    'the oracle holds the Rust to the JS over every declared source, and no engine byte the JS emits moves'
+  [/cnst]
+  [cnst
+    'the minor digit moves when this Order closes, to 4.7.10.10'
+  [/cnst]
+  [cnst
+    'npm run check and npm run check:rust green'
+  [/cnst]
+  [cmp
+    'the way back'
+    'over every declared source, the relay writes from the envelope the bytes the JS writes, seen failing before the code'
+    [ctx[/ctx]
+    [cnst[/cnst]
+  [/cmp]
+  [sub
+    [eq
+      [cmp
+        [ctx[/ctx]
+      [/cmp]
+    [/eq]
+  [/sub]
+  [elab
+    [eq[/eq]
+    [sub[/sub]
+    [rsn[/rsn]
+  [/elab]
+  [ref
+    [cnst[/cnst]
+  [/ref]
+  [ctx[/ctx]
+  [core[/core]
+  [core[/core]
+  [elab[/elab]
+  [cmp
+    'the plane'
+    'an edit made on the plane behind the relay writes the source it writes through the JS, and no call of the JS core is made'
+    [ctx[/ctx]
+    [cnst[/cnst]
+  [/cmp]
+  [sub
+    [eq
+      [cmp
+        [ctx[/ctx]
+      [/cmp]
+    [/eq]
+  [/sub]
+  [elab
+    [eq[/eq]
+    [sub[/sub]
+    [rsn[/rsn]
+  [/elab]
+  [ref
+    [cnst[/cnst]
+  [/ref]
+  [ctx[/ctx]
+  [core[/core]
+  [core[/core]
+  [elab[/elab]
+[/block]

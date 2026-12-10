@@ -1,0 +1,75 @@
+<glyph-package engine="4.7.10.09">
+  <schema>
+    <declares kind="block" name="ORD-0001-way-back"/>
+  </schema>
+  <configuration of="EMS-004" digest="9849aeb0c9b0c200" engine="4.7.10.09">{
+  "id": "EMS-004",
+  "title": "the Explorer",
+  "xsd": [
+    {
+      "kind": "block",
+      "name": "ORD-####-…"
+    }
+  ],
+  "engine": "4.7.10.09",
+  "conventions": [
+    "the interface is a black background with cyan, purple, dark-green and light-blue text, nothing greyish (SC-4 a, 2026-12-09)",
+    "the screens follow the engine's moulds, flow, decision, loop and fix; no mould is wired for a screen (SC-1 a)",
+    "a value the page shows is the engine's: the def of a command whole (SC-3 a)",
+    "the interface is pt-BR and its technical terms English: template, mould, sample, Order Matrix, snippet, layout",
+    "the engine on the page is the Rust one, through the relay"
+  ],
+  "rules": [],
+  "exceptions": [],
+  "pins": [],
+  "traffic": {},
+  "invoke": {
+    "skills": [],
+    "actions": []
+  }
+}</configuration>
+  <block once="true">
+    <block name="ORD-0001-way-back" binds="ORD-0001-way-back">
+      <reference>
+        <user-input>EMS</user-input>
+        <needs var="EMS">referenciado e nunca ligado</needs>
+      </reference>
+      <context>
+        <user-input>the spec of EMS-004</user-input>
+        <user-input>.guidelines/.orders/EMS-004/EMS-004.pgml</user-input>
+      </context>
+      <context>
+        <user-input>the batch and the answers of the Regent</user-input>
+        <user-input>.guidelines/.orders/INTAKE-FRONTEND.md, sections 1, 2 and 5</user-input>
+      </context>
+      <target>
+        <user-input>the way back through the relay: fromAST enters glyph-protocol, and an edit on the plane behind the relay writes the source with no JS</user-input>
+      </target>
+      <instruction>
+        <user-input>add fromAST to the calls glyph-protocol answers, beside the thirteen it answers today, reading the envelope and writing the source the JS writes for it</user-input>
+      </instruction>
+      <instruction>
+        <user-input>swap fromAST in glyph-transport.js with the other calls, so the relay answers it</user-input>
+      </instruction>
+      <constraint>
+        <user-input>the oracle holds the Rust to the JS over every declared source, and no engine byte the JS emits moves</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the minor digit moves when this Order closes, to 4.7.10.10</user-input>
+      </constraint>
+      <constraint>
+        <user-input>npm run check and npm run check:rust green</user-input>
+      </constraint>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the way back</user-input>
+        <user-input>over every declared source, the relay writes from the envelope the bytes the JS writes, seen failing before the code</user-input>
+      </validate>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the plane</user-input>
+        <user-input>an edit made on the plane behind the relay writes the source it writes through the JS, and no call of the JS core is made</user-input>
+      </validate>
+    </block>
+  </block>
+</glyph-package>

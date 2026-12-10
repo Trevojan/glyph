@@ -66,6 +66,7 @@
     ".guidelines/.orders/EMS-003/ORD-0004/ORD-0004.xml": "emitted before the gate",
     ".guidelines/.orders/EMS-003/ORD-0005/ORD-0005.xml": "emitted before the gate",
     ".guidelines/.orders/EMS-003/queued/ORD-0006/ORD-0006.xml": "emitted before the gate",
+    ".guidelines/.orders/EMS-004/ORD-0001/ORD-0001.xml": "agrees, 1 declared, configuration of EMS-004",
     ".guidelines/.orders/ORD-2026-08-30-01.xml": "not a glyph-package",
     ".guidelines/.orders/parked/restructure-glyph-repo/ORD-0011.xml": "emitted before the gate"
   }

@@ -12,11 +12,15 @@ waits for the Regent to read it, and `--bundle` carries it into every Order bund
 
 ## The open Order
 
-No Order of the series is bundled. The spec and the `EMS.json` are drafts of 2026-12-09, and
-each Order is bundled once the Regent confirms it. The sources of `ORD-0001`, `ORD-0003` and
-`ORD-0004`, the three that stand on nothing, are drafted in [`drafts/`](drafts/), each read by
-the engine with one `ask`, the `UnboundReference` of its `[ref'EMS']`, the claim `--bundle`
-answers.
+[`ORD-0001`](ORD-0001/ORD-0001.xml), the way back through the relay, is open: the Regent
+confirmed its draft on 2026-12-10, and the Rust `--bundle` wrote it from
+[`drafts/ORD-0001.pgml`](drafts/ORD-0001.pgml) with the series' `EMS.json` inside, one `ask`,
+the `UnboundReference` of its `[ref'EMS']`, the claim the manifest answers in `relates`.
+
+The drafts of `ORD-0003` and `ORD-0004` are confirmed the same day and not bundled: the bundle
+numbers an Order by the next free number of the series, so bundled now they would land as
+`ORD-0002` and `ORD-0003`. NUM-1 asks how they take their numbers. The spec and the `EMS.json`
+are drafts of 2026-12-09, and every other Order is bundled once the Regent confirms it.
 
 ## The queue
 
