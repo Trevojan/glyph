@@ -213,6 +213,7 @@ and where it stops, is [`EMS-001`](.guidelines/.orders/EMS-001/README.md).
 
 ```bash
 rust/target/release/glyph --serve        # serves the app at http://127.0.0.1:8732 and opens its window
+rust/target/release/glyph --serve --orders .guidelines/.orders   # and the series of that folder under /orders
 rust/target/release/glyph --install      # installs itself for this Windows user
 rust/target/release/glyph --uninstall    # takes the install back; the stores and the window's profile stay
 ```
@@ -229,6 +230,17 @@ basic templates without overwriting the ones a user keeps, writes a Start-menu
 shortcut, and writes an uninstall entry for *Apps*. Double-clicking `glyph.exe`
 does the install and opens the app. `--port N` and `--no-open` adjust `--serve`,
 and `--no-register` leaves the registry alone.
+
+`--orders <folder>` opens a folder of Orders for the page (`EMS-004/ORD-0004`):
+`GET /orders` lists its series by title and its loose Orders, `GET /orders/EMS-###`
+reads a series — its `EMS.json`, register and spec, and the Orders it holds — and
+`GET /orders/EMS-###/ORD-####`, or `GET /orders/ORD-…`, an Order's files.
+`POST /orders/check`, `/orders/repair` and `/orders/bundle`, sent as
+`application/json`, run `--check`, `--repair` and `--bundle` over that folder and
+answer `{"code","out","err"}`, what the command line answers for the same input,
+byte for byte. A path outside the folder is refused as `OutsideFolder`, a request
+from another origin as `ForeignOrigin`, and with no folder opened every route
+answers `NoFolder`.
 
 ---
 

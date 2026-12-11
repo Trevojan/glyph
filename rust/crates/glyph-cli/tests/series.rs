@@ -1,0 +1,404 @@
+//! EMS-004 ORD-0004, F4: the series on the served origin. Each route against
+//! the command line over the series of this repository — a copy of
+//! `.guidelines/.orders`, so nothing of the repository is written — the same
+//! bytes; and a path outside the opened folder refused by name.
+
+use glyph_json::{Json, parse};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpStream;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+
+const EPOCH: &str = "1765000000";
+
+fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
+
+fn copy_tree(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).expect("a folder of the copy");
+    for e in std::fs::read_dir(from).expect("the folder reads").flatten() {
+        let (f, t) = (e.path(), to.join(e.file_name()));
+        if e.file_type().expect("a type").is_dir() {
+            copy_tree(&f, &t);
+        } else {
+            std::fs::copy(&f, &t).expect("a file of the copy");
+        }
+    }
+}
+
+/// The series of this repository, copied fresh to one place.
+fn orders(name: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("glyph-series-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    copy_tree(&repo().join(".guidelines/.orders"), &d);
+    d
+}
+
+/// Every file under a folder, with its bytes, by its path under it.
+fn tree(root: &Path) -> Vec<(String, Vec<u8>)> {
+    fn walk(root: &Path, at: &Path, out: &mut Vec<(String, Vec<u8>)>) {
+        let mut es: Vec<_> = std::fs::read_dir(at).expect("reads").flatten().collect();
+        es.sort_by_key(|e| e.file_name());
+        for e in es {
+            let p = e.path();
+            if p.is_dir() {
+                walk(root, &p, out);
+            } else {
+                let rel = p.strip_prefix(root).expect("under").display().to_string();
+                out.push((rel, std::fs::read(&p).expect("a file")));
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(root, root, &mut out);
+    out
+}
+
+fn glyph(scratch: &Path) -> Command {
+    let mut c = Command::new(env!("CARGO_BIN_EXE_glyph"));
+    c.env("APPDATA", scratch.join("Roaming"))
+        .env("LOCALAPPDATA", scratch.join("Local"))
+        .env("SOURCE_DATE_EPOCH", EPOCH);
+    c
+}
+
+struct Server {
+    child: Child,
+    port: u16,
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+fn serve(scratch: &Path, folder: Option<&Path>) -> Server {
+    let mut c = glyph(scratch);
+    c.args(["--serve", "--port", "0", "--no-open"]);
+    if let Some(f) = folder {
+        c.arg("--orders").arg(f);
+    }
+    let mut child = c
+        .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
+        .spawn()
+        .expect("the app runs");
+    let mut line = String::new();
+    BufReader::new(child.stdout.take().expect("stdout"))
+        .read_line(&mut line)
+        .expect("the first line");
+    let port = line
+        .split("127.0.0.1:")
+        .nth(1)
+        .and_then(|r| r.split('/').next())
+        .and_then(|p| p.parse().ok())
+        .unwrap_or_else(|| panic!("no port in {line:?}"));
+    Server { child, port }
+}
+
+/// One request, with the headers given; the status line and the body.
+fn http(port: u16, method: &str, path: &str, headers: &[&str], body: &str) -> (String, String) {
+    let mut s = TcpStream::connect(("127.0.0.1", port)).expect("the app listens");
+    let mut req = format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n");
+    for h in headers {
+        req.push_str(h);
+        req.push_str("\r\n");
+    }
+    req.push_str(&format!(
+        "Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    ));
+    s.write_all(req.as_bytes()).expect("the request");
+    let mut r = BufReader::new(s);
+    let mut status = String::new();
+    r.read_line(&mut status).expect("the status");
+    let mut len = 0;
+    loop {
+        let mut h = String::new();
+        r.read_line(&mut h).expect("a header");
+        if h.trim_end().is_empty() {
+            break;
+        }
+        if let Some(v) = h.to_ascii_lowercase().strip_prefix("content-length:") {
+            len = v.trim().parse().unwrap_or(0);
+        }
+    }
+    let mut bytes = vec![0; len];
+    r.read_exact(&mut bytes).expect("the body");
+    (
+        status.trim_end().to_string(),
+        String::from_utf8(bytes).expect("utf-8"),
+    )
+}
+
+fn get(port: u16, path: &str) -> (String, Json) {
+    let (st, body) = http(port, "GET", path, &[], "");
+    (
+        st,
+        parse(&body).unwrap_or_else(|e| panic!("{path}: {e}: {body}")),
+    )
+}
+
+fn post(port: u16, what: &str, q: &str) -> Json {
+    let (st, body) = http(
+        port,
+        "POST",
+        &format!("/orders/{what}"),
+        &["Content-Type: application/json"],
+        q,
+    );
+    assert_eq!(st, "HTTP/1.1 200 OK", "{what}: {body}");
+    parse(&body).expect("a JSON answer")
+}
+
+/// What the command line answers: its code, its standard output and error.
+fn cli(scratch: &Path, args: &[&str]) -> Json {
+    let out = glyph(scratch).args(args).output().expect("the CLI runs");
+    Json::Obj(vec![
+        (
+            "code".into(),
+            Json::Num(out.status.code().unwrap_or(-1) as f64),
+        ),
+        (
+            "out".into(),
+            Json::Str(String::from_utf8_lossy(&out.stdout).into_owned()),
+        ),
+        (
+            "err".into(),
+            Json::Str(String::from_utf8_lossy(&out.stderr).into_owned()),
+        ),
+    ])
+}
+
+fn text(p: &Path) -> Json {
+    Json::Str(std::fs::read_to_string(p).expect("a text file"))
+}
+
+#[test]
+fn the_reads_answer_the_folder_as_it_is_on_disk() {
+    let scratch = orders("reads-home");
+    let folder = orders("reads");
+    let app = serve(&scratch, Some(&folder));
+
+    let (st, all) = get(app.port, "/orders");
+    assert_eq!(st, "HTTP/1.1 200 OK");
+    let ids: Vec<&str> = all
+        .get("series")
+        .and_then(Json::arr)
+        .expect("series")
+        .iter()
+        .map(|s| s.get("id").and_then(Json::str).expect("an id"))
+        .collect();
+    assert_eq!(ids, ["EMS-001", "EMS-002", "EMS-003", "EMS-004"]);
+    let explorer = &all.get("series").and_then(Json::arr).expect("series")[3];
+    assert_eq!(
+        explorer.get("title").and_then(Json::str),
+        Some("the Explorer")
+    );
+    let loose: Vec<&str> = all
+        .get("loose")
+        .and_then(Json::arr)
+        .expect("loose")
+        .iter()
+        .filter_map(Json::str)
+        .collect();
+    assert_eq!(loose, ["ORD-2026-08-30-01"]);
+
+    let (_, s4) = get(app.port, "/orders/EMS-004");
+    let dir = folder.join("EMS-004");
+    assert_eq!(s4.get("ems"), Some(&text(&dir.join("EMS.json"))));
+    assert_eq!(s4.get("register"), Some(&text(&dir.join("README.md"))));
+    assert_eq!(s4.get("spec"), Some(&text(&dir.join("EMS-004.pgml"))));
+    let held: Vec<&str> = s4
+        .get("orders")
+        .and_then(Json::arr)
+        .expect("orders")
+        .iter()
+        .filter_map(Json::str)
+        .collect();
+    assert_eq!(held, ["ORD-0001"]);
+
+    let (_, o1) = get(app.port, "/orders/EMS-004/ORD-0001");
+    let files = o1.get("files").expect("files");
+    let on_disk = tree(&dir.join("ORD-0001"));
+    assert!(!on_disk.is_empty());
+    for (name, bytes) in &on_disk {
+        assert_eq!(
+            files.get(name).and_then(Json::str).map(str::as_bytes),
+            Some(bytes.as_slice()),
+            "{name}"
+        );
+    }
+
+    let (_, lo) = get(app.port, "/orders/ORD-2026-08-30-01");
+    let names: Vec<String> = match lo.get("files") {
+        Some(Json::Obj(kv)) => kv.iter().map(|(k, _)| k.clone()).collect(),
+        _ => panic!("no files: {lo:?}"),
+    };
+    assert_eq!(
+        names,
+        [
+            "ORD-2026-08-30-01.dispatch.json",
+            "ORD-2026-08-30-01.hgml",
+            "ORD-2026-08-30-01.pgml",
+            "ORD-2026-08-30-01.xml"
+        ]
+    );
+    drop(app);
+    let _ = std::fs::remove_dir_all(&folder);
+    let _ = std::fs::remove_dir_all(&scratch);
+}
+
+/// A run through the route and through the command line, each over a fresh
+/// copy at the same place: the same answer, and the same folder after it.
+fn both(name: &str, what: &str, q: &str, args: impl Fn(&str) -> Vec<String>) -> (Json, usize) {
+    let scratch =
+        std::env::temp_dir().join(format!("glyph-series-{name}-home-{}", std::process::id()));
+    let folder = orders(name);
+    let spelled = folder.display().to_string();
+    let app = serve(&scratch, Some(&folder));
+    let routed = post(app.port, what, q);
+    drop(app);
+    let after_route = tree(&folder);
+
+    let folder = orders(name);
+    let a = args(&spelled);
+    let direct = cli(&scratch, &a.iter().map(String::as_str).collect::<Vec<_>>());
+    let after_cli = tree(&folder);
+    assert_eq!(routed, direct, "{what}: the route and the command line");
+    assert!(
+        after_route == after_cli,
+        "{what}: the route wrote another folder than the command line"
+    );
+    let written = after_cli.len() - tree(&repo().join(".guidelines/.orders")).len();
+    let _ = std::fs::remove_dir_all(&folder);
+    let _ = std::fs::remove_dir_all(&scratch);
+    (routed, written)
+}
+
+#[test]
+fn check_answers_what_the_command_line_answers() {
+    let (said, _) = both("check", "check", "{}", |f| vec!["--check".into(), f.into()]);
+    assert!(
+        said.get("out")
+            .and_then(Json::str)
+            .is_some_and(|o| o.contains("glyph --check"))
+    );
+}
+
+#[test]
+fn repair_answers_what_the_command_line_answers() {
+    both("repair", "repair", "{}", |f| {
+        vec!["--repair".into(), f.into()]
+    });
+}
+
+#[test]
+fn bundle_answers_what_the_command_line_answers() {
+    /* the draft that numbers as the next Order is written; the one that would
+    take its number is refused by its pattern, and writes nothing */
+    for (draft, code, files) in [("ORD-0002", 0.0, 5), ("ORD-0003", 2.0, 0)] {
+        let src = std::fs::read_to_string(
+            repo().join(format!(".guidelines/.orders/EMS-004/drafts/{draft}.pgml")),
+        )
+        .expect("the draft");
+        let q = glyph_json::stringify(&Json::Obj(vec![
+            ("src".into(), Json::Str(src.clone())),
+            ("into".into(), Json::Str("EMS-004".into())),
+        ]));
+        let (said, written) = both(&format!("bundle-{draft}"), "bundle", &q, |f| {
+            vec![
+                "--bundle".into(),
+                "--out".into(),
+                format!("{f}/EMS-004"),
+                src.clone(),
+            ]
+        });
+        assert_eq!(
+            said.get("code").and_then(Json::num),
+            Some(code),
+            "{draft}: {said:?}"
+        );
+        assert_eq!(written, files, "{draft}: {said:?}");
+    }
+}
+
+#[test]
+fn a_path_outside_the_opened_folder_is_refused_by_name() {
+    let scratch = orders("outside-home");
+    let folder = orders("outside");
+    let app = serve(&scratch, Some(&folder));
+    let refused = |st: &str, body: &str| {
+        assert_eq!(st, "HTTP/1.1 403 Forbidden", "{body}");
+        assert!(body.contains("OutsideFolder"), "{body}");
+    };
+    for path in [
+        "/orders/..",
+        "/orders/../.orders",
+        "/orders/EMS-004/../../x",
+        "/orders//etc",
+    ] {
+        let (st, body) = http(app.port, "GET", path, &[], "");
+        refused(&st, &body);
+    }
+    for q in [
+        r#"{"src":"[nt'a']","into":"../"}"#,
+        r#"{"src":"[nt'a']","into":"/tmp"}"#,
+    ] {
+        let (st, body) = http(
+            app.port,
+            "POST",
+            "/orders/bundle",
+            &["Content-Type: application/json"],
+            q,
+        );
+        refused(&st, &body);
+    }
+    let (st, body) = http(
+        app.port,
+        "POST",
+        "/orders/repair",
+        &["Content-Type: application/json"],
+        r#"{"to":"../elsewhere"}"#,
+    );
+    refused(&st, &body);
+    /* nothing was written by a refused request */
+    assert!(!folder.join("../elsewhere").exists());
+    let before = tree(&folder);
+
+    /* a page of another site, and a run that is not JSON, are refused too */
+    let (st, body) = http(
+        app.port,
+        "POST",
+        "/orders/check",
+        &[
+            "Content-Type: application/json",
+            "Origin: http://example.com",
+        ],
+        "{}",
+    );
+    assert!(
+        st.contains("403") && body.contains("ForeignOrigin"),
+        "{body}"
+    );
+    let (st, body) = http(
+        app.port,
+        "POST",
+        "/orders/bundle",
+        &["Content-Type: text/plain"],
+        r#"{"src":"[nt'a']"}"#,
+    );
+    assert!(st.contains("400") && body.contains("NotJson"), "{body}");
+    assert!(before == tree(&folder), "a refused request wrote");
+    drop(app);
+
+    let bare = serve(&scratch, None);
+    let (st, body) = http(bare.port, "GET", "/orders", &[], "");
+    assert!(st.contains("409") && body.contains("NoFolder"), "{body}");
+    drop(bare);
+    let _ = std::fs::remove_dir_all(&folder);
+    let _ = std::fs::remove_dir_all(&scratch);
+}

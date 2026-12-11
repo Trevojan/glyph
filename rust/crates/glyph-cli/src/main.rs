@@ -55,6 +55,7 @@ impl Out {
 mod app;
 mod coherence;
 mod repair;
+mod series;
 
 fn main() {
     let argv: Vec<String> = std::env::args_os()

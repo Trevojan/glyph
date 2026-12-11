@@ -6,7 +6,8 @@
 //! anywhere. The port is fixed, 8732, because the page keeps the user's moulds
 //! in the browser's storage, and that storage belongs to an origin, port
 //! included. `--port N` moves it, and `--port 0` takes any free port and prints
-//! it, for the tests.
+//! it, for the tests. `--orders <folder>` opens a folder of Orders, and
+//! `/orders` answers its series for the page (EMS-004 ORD-0004, `series.rs`).
 //!
 //! The engine answers with the stores of the user's machine,
 //! `%APPDATA%\Glyph\stores\`, when they are there, and with the repository's
@@ -34,6 +35,7 @@
 //! Run with no argument from a console, as a double-click does, the binary
 //! installs itself when it is not the installed copy, and the installed copy serves.
 
+use crate::series::{self, Opened};
 use glyph_json::Json;
 use glyph_stores::Context;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -151,7 +153,7 @@ fn respond(out: &mut TcpStream, status: &str, ctype: &str, body: &[u8]) -> std::
     out.write_all(&whole)
 }
 
-fn connection(stream: TcpStream, ctx: Arc<Context>) {
+fn connection(stream: TcpStream, ctx: Arc<Context>, opened: Arc<Option<Opened>>, port: u16) {
     let Ok(read_half) = stream.try_clone() else {
         return;
     };
@@ -167,6 +169,7 @@ fn connection(stream: TcpStream, ctx: Arc<Context>) {
         let (method, target) = (parts.next().unwrap_or(""), parts.next().unwrap_or("/"));
         let mut len = 0;
         let mut closing = false;
+        let (mut host, mut origin, mut json) = (None::<String>, None::<String>, false);
         loop {
             let mut h = String::new();
             if reader.read_line(&mut h).unwrap_or(0) == 0 || h.trim_end().is_empty() {
@@ -178,6 +181,16 @@ fn connection(stream: TcpStream, ctx: Arc<Context>) {
                 }
                 closing |=
                     k.eq_ignore_ascii_case("connection") && v.trim().eq_ignore_ascii_case("close");
+                if k.eq_ignore_ascii_case("host") {
+                    host = Some(v.trim().to_string());
+                }
+                if k.eq_ignore_ascii_case("origin") {
+                    origin = Some(v.trim().to_string());
+                }
+                json |= k.eq_ignore_ascii_case("content-type")
+                    && v.trim()
+                        .to_ascii_lowercase()
+                        .starts_with("application/json");
             }
         }
         let mut body = vec![0; len];
@@ -185,6 +198,31 @@ fn connection(stream: TcpStream, ctx: Arc<Context>) {
             break;
         }
         let path = target.split(['?', '#']).next().unwrap_or("/");
+        /* the series on the served origin (EMS-004 ORD-0004) */
+        let routed = series::answer(
+            opened.as_ref().as_ref(),
+            &series::Sent {
+                method,
+                path,
+                host: host.as_deref(),
+                origin: origin.as_deref(),
+                json,
+                body: &body,
+                port,
+            },
+        );
+        if let Some((status, answer)) = routed {
+            let sent = respond(
+                &mut out,
+                status,
+                "application/json; charset=utf-8",
+                answer.as_bytes(),
+            );
+            if sent.is_err() || closing {
+                break;
+            }
+            continue;
+        }
         let sent = match (method, path) {
             ("POST", "/engine") => {
                 let a = glyph_protocol::answer_in(&ctx, &String::from_utf8_lossy(&body));
@@ -302,7 +340,14 @@ fn already_serving(port: u16) -> bool {
         && got.contains("\"ok\"")
 }
 
-pub fn serve(port: u16, open: bool) -> i32 {
+pub fn serve(port: u16, open: bool, orders: Option<&str>) -> i32 {
+    let opened = match orders.map(Opened::new).transpose() {
+        Ok(o) => Arc::new(o),
+        Err(e) => {
+            eprintln!("--orders: {e}");
+            return 2;
+        }
+    };
     let ctx = match machine_context() {
         Ok(c) => Arc::new(c),
         Err(e) => {
@@ -358,11 +403,12 @@ pub fn serve(port: u16, open: bool) -> i32 {
     }
     for stream in listener.incoming().flatten() {
         let ctx = Arc::clone(&ctx);
+        let opened = Arc::clone(&opened);
         /* a browser holds up to six connections to one origin; each thread
         gets the main thread's stack, which the engine runs on */
         let _ = std::thread::Builder::new()
             .stack_size(8 << 20)
-            .spawn(move || connection(stream, ctx));
+            .spawn(move || connection(stream, ctx, opened, bound));
     }
     0
 }
@@ -632,7 +678,17 @@ pub fn route(argv: &[String]) -> Option<i32> {
                 return Some(2);
             }
         };
-        return Some(serve(port, open));
+        let orders = match argv.iter().position(|a| a == "--orders") {
+            None => None,
+            Some(i) => match argv.get(i + 1) {
+                Some(d) => Some(d.as_str()),
+                None => {
+                    eprintln!("--orders without a folder");
+                    return Some(2);
+                }
+            },
+        };
+        return Some(serve(port, open, orders));
     }
     None
 }
@@ -641,7 +697,7 @@ pub fn route(argv: &[String]) -> Option<i32> {
 /// over to it, and ends, its console with it.
 pub fn double_click() -> i32 {
     if is_installed_copy() {
-        return serve(PORT, true);
+        return serve(PORT, true, None);
     }
     match install(true) {
         Ok(p) => {
