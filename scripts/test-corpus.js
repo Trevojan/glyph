@@ -4856,7 +4856,7 @@ const rOC = runOracleCoverage();
 
 /* ------------------------------------------------------------------
  * EMS-001 ORD-0010, ADR B: the engine on stdio, relayed by serve-dev.js.
- * The twelve calls go through `POST /engine` to the engine process and come
+ * The calls go through `POST /engine` to the engine process and come
  * back as the bytes glyph-protocol.js answers in this process; a GET still
  * serves the page's files, and a request the engine refuses is answered.
  * ------------------------------------------------------------------ */
@@ -4915,6 +4915,12 @@ async function runRelay() {
     ok("RL-15", "parse counts every command, past the envelope's depth",
        live !== 260 ? "the probe is not deep enough: " + live + " commands"
          : deep.commands !== live ? "answered " + deep.commands + " for " + live : null);
+    /* the way back through the relay (EMS-004 ORD-0001) */
+    const full = line => JSON.stringify({ call: "fromAST", ast: JSON.parse(PROTOCOL.answer(JSON.stringify({ call: "toAST", src: SRC }))).ok });
+    const back = await send("POST", "/engine", full());
+    ok("RL-23", "fromAST through the relay",
+       back.status !== 200 ? "status " + back.status : back.text !== PROTOCOL.answer(full()) ? "the relay answered other bytes than the engine: " + back.text.slice(0, 120)
+         : JSON.parse(back.text).ok.src !== G.fromAST(G.toAST(SRC, { templates: TPL.templates, rules: RULESTORE })).src ? "another source than the JS writes" : null);
   } finally {
     server.kill();
   }
@@ -4929,8 +4935,8 @@ async function runRelay() {
   const core = TRANSPORT.relayCore(tables);
   const swapped = Object.keys(core).sort();
   const asked = PROTOCOL.CALLS.filter(c => c !== "tables").map(c => c === "toXML" ? "buildXml" : c === "toAST" ? "serializeAST" : c)
-    .concat("useTemplates").sort();
-  ok("RL-16", "the transport swaps every call the page makes, classify and useTemplates among them",
+    .concat("useTemplates", "toAST").sort();
+  ok("RL-16", "the transport swaps every call the page makes, classify, useTemplates and the plane's toAST among them",
      JSON.stringify(swapped) === JSON.stringify(asked) ? null
        : "swaps " + swapped.join(",") + " — the page asks " + asked.join(","));
 
@@ -5008,6 +5014,34 @@ async function runRelay() {
   const after = answered({ call: "toXML", src: USE }).ok;
   ok("RL-22", "what a request brought is gone by the next one",
      after !== G.toXML(USE, { templates: TPL.templates, ...repo }) ? "the next request read another store" : null);
+
+  /* an edit on the plane behind the relay (EMS-004 ORD-0001): the page swaps
+     its core's toAST and fromAST for the relay's, so each edit asks the engine
+     once each way and writes the source the JS core writes */
+  const PLANE = [
+    ["[rwk][ctx]", "connect", { from: "n1", to: "n2", type: "nest" }], ["[ins][rwk]", "connect", { from: "n1", to: "n2", type: "chain" }],
+    ["[rwk[ctx]]", "retype", { connector: 0, type: "item" }], ["[rwk[ctx][fmt]]", "move", { connector: 0, node: "n3" }],
+    ["[rwk[ctx]]", "cut", { connector: 0 }], ["[rwk]", "place", { canonical: "ctx", parent: "n1" }],
+    ["[rwk[ctx]]", "remove", { node: "n1", how: "lift" }], ["[rwk][fmt]", "reorder", { node: "n2", by: -1 }],
+    ["[rwk]", "operand", { node: "n1", text: "the draft" }], ["[rwk][fmt]", "wrap", { nodes: ["n1", "n2"], kind: "block", name: "core" }],
+    ["[rwk[ctx]]", "connect", { from: "n2", to: "n1", type: "nest" }]
+  ];
+  const asks = [];
+  const relayed = TRANSPORT.relayCore(tables, q => { asks.push(q.call); return answered(q).ok; });
+  const PAGE = { lang: "pt" }, JSO = { templates: TPL.templates, ...repo, lang: "pt" };
+  const planeOff = PLANE.filter(([src, op, args]) => {
+    asks.length = 0;
+    const env = G.toAST(src, JSO);
+    let r;
+    try { r = editApply(JSON.parse(JSON.stringify(env)), op, args, { toAST: relayed.toAST, fromAST: relayed.fromAST, opts: PAGE }); }
+    catch (e) { return true; }
+    const j = editApply(JSON.parse(JSON.stringify(env)), op, args, { toAST: G.toAST, fromAST: G.fromAST, opts: JSO });
+    const same = JSON.stringify([r.refused || null, r.src || null]) === JSON.stringify([j.refused || null, j.src || null]);
+    const wanted = op === "connect" && args.from === "n2" ? 0 : 2;     /* a cycle is refused before the way back */
+    return !same || asks.length !== wanted || asks.some(c => c !== "fromAST" && c !== "toAST");
+  });
+  ok("RL-24", "an edit on the plane behind the relay writes the source the JS writes, asking the engine for both ways — " + PLANE.length + " edits",
+     planeOff.length ? planeOff.length + " differ, the first " + JSON.stringify(planeOff[0]) : null);
   return D.length;
 }
 const rRL = await runRelay();
@@ -5061,7 +5095,7 @@ console.log(" PIN          " + String(rPN).padStart(4) + "/6");
 console.log(" global store " + rGS + "/3");
 console.log(" context      " + rCX + "/3");
 console.log(" coverage     " + String(rOC).padStart(4) + "/" + ORACLE_COVERAGE.length);
-console.log(" engine relay " + String(rRL).padStart(4) + "/22");
+console.log(" engine relay " + String(rRL).padStart(4) + "/24");
 console.log("=================================================");
 
 if (EXPORT_ORACLE) {
@@ -5105,6 +5139,12 @@ if (EXPORT_ORACLE) {
     ask({ call: "toHGML", src: src });
     const xml = JSON.parse(PROTOCOL.answer(JSON.stringify({ call: "toXML", src: src }))).ok;
     if (typeof xml === "string") ask({ call: "fromXML", xml: xml });
+    /* the way back the plane writes by (EMS-004 ORD-0001): the full envelope, and
+       the panel one, which is refused by name */
+    ["full", "panel"].forEach(projection => {
+      const env = JSON.parse(PROTOCOL.answer(JSON.stringify({ call: "toAST", src: src, projection: projection }))).ok;
+      if (env && typeof env === "object") ask({ call: "fromAST", ast: env });
+    });
     G.tokenize(src).forEach(t => {
       if (t.k === "open" || t.k === "bareTag") {
         ask({ call: "suggest", name: t.v });
@@ -5136,7 +5176,8 @@ if (EXPORT_ORACLE) {
   ["", "nope", "null", "[]", "7", "{}", "{\"call\":\"zz\"}", "{\"call\":\"tokenize\"}", "{\"call\":\"toXML\",\"src\":7}",
    "{\"call\":\"classify\",\"name\":\"CX\",\"lang\":\"xx\"}", "{\"call\":\"elName\",\"canonical\":\"CRIT\"}",
    "{\"call\":\"parseLogic\",\"name\":\"a\",\"body\":\"x = 1\\ny > x\"}", "{\"call\":\"expandExpr\",\"raw\":\"a && !b || c >= 2\"}",
-   "{\"call\":\"fromXML\",\"xml\":\"<glyph>\"}", "{\"call\":\"suggest\",\"name\":\"crti\"}", "{\"call\":\"suggest\",\"name\":\"constructor\"}",
+   "{\"call\":\"fromXML\",\"xml\":\"<glyph>\"}", "{\"call\":\"fromAST\"}", "{\"call\":\"fromAST\",\"ast\":\"[crit]\"}",
+   "{\"call\":\"fromAST\",\"ast\":{\"type\":\"GlyphAST\",\"projection\":7}}", "{\"call\":\"fromAST\",\"ast\":{\"type\":\"Other\"}}", "{\"call\":\"suggest\",\"name\":\"crti\"}", "{\"call\":\"suggest\",\"name\":\"constructor\"}",
    "{\"call\":\"classify\",\"name\":\"toString\"}"].forEach(ask);
   /* the tables, and what a request brings over the engine's templates (EMS-002
      ORD-0032): one that is new, one that overrides, one named `templates`, keys the

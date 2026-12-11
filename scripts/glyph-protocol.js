@@ -9,7 +9,7 @@
  *
  *   node scripts/glyph-protocol.js < requests.jsonl
  *
- * The twelve calls `glyph-ui.js` makes, by the name the request carries, and
+ * The thirteen calls `glyph-ui.js` makes, by the name the request carries, and
  * `tables`, what the page asks once, at load (EMS-002 ORD-0032):
  *
  *   {"call":"tables"}                      VERSION, the tables the page reads,
@@ -32,10 +32,13 @@
  *   {"call":"toAST","src":S,"projection":"panel"?}   for serializeAST
  *   {"call":"toHGML","src":S}
  *   {"call":"fromXML","xml":X}
+ *   {"call":"fromAST","ast":E}             the way back the plane writes the
+ *                                          source by (EMS-004 ORD-0001): E is
+ *                                          the envelope itself, not its text
  *
  * Any request may carry "lang": "pt" or "en", and "session": false, which the
  * page's template bodies parse with. A field that is not a string
- * reads as "". The answer is {"ok": value}, or {"thrown": message} where the
+ * reads as "", and an `ast` that is not an envelope reads as one that is not. The answer is {"ok": value}, or {"thrown": message} where the
  * engine throws; a line that is not a JSON object answers
  * {"thrown":"bad request"}, and an unknown call {"thrown":"no such call"}.
  *
@@ -65,7 +68,7 @@ export const STORES = {
 };
 
 export const CALLS = ["tables", "tokenize", "classify", "suggest", "elName", "parseLogic", "expandExpr", "freeVars",
-                      "parse", "toXML", "toAST", "toHGML", "fromXML"];
+                      "parse", "toXML", "toAST", "toHGML", "fromXML", "fromAST"];
 
 const BAD = JSON.stringify({ thrown: "bad request" });
 
@@ -112,6 +115,7 @@ function run(q) {
     case "toAST":      return G.toAST(str("src"), q.projection === "panel" ? { ...o, projection: "panel" } : o);
     case "toHGML":     return G.toHGML(str("src"), o);
     case "fromXML":    return G.fromXML(str("xml"), o);
+    case "fromAST":    return G.fromAST(q.ast, o);
     default:           throw new Error("no such call");
   }
 }

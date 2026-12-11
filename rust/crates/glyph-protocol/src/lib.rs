@@ -6,7 +6,7 @@
 
 use glyph_burn::{BurnOpts, to_hgml};
 use glyph_envelope::{AstOpts, ck, to_ast};
-use glyph_inverse::from_xml;
+use glyph_inverse::{from_ast, from_xml};
 use glyph_json::{Json, parse as parse_json, set, stringify};
 use glyph_lex::{Token, classify, suggest, tokenize};
 use glyph_logic::{expand_expr, free_vars, parse_logic};
@@ -460,6 +460,9 @@ fn run(stores: &Context, req: &Json) -> Result<Json, String> {
             let back = from_xml(&xml).map_err(|Thrown(e)| e)?;
             Ok(back_json(&back))
         }
+        // the way back the plane writes by (EMS-004 ORD-0001): the envelope
+        // travels as itself, and an absent one reads as one that is not
+        "fromAST" => Ok(back_json(&from_ast(req.get("ast").unwrap_or(&Json::Null)))),
         _ => Err("no such call".to_string()),
     }
 }

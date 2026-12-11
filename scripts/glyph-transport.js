@@ -20,7 +20,8 @@
  * of commands travels beside them, since the envelope stops at
  * LIMITS.astDepth and the tree it rebuilds stops there too; the source
  * they came from is remembered, so `buildXml` and `serializeAST` ask `toXML`
- * and `toAST` of that source.
+ * and `toAST` of that source. The plane edits by `fromAST` and `toAST`, both
+ * asked by their own names (EMS-004 ORD-0001).
  *
  * The engine answers with the stores of its machine. `useTemplates` asks nothing:
  * it remembers the templates the page merged that differ from the engine's, and a
@@ -132,7 +133,13 @@ export function relayCore(given, send) {
       return a;
     },
     toHGML: (src, o) => request(stores({ call: "toHGML", src: src, lang: lang(o) })),
-    fromXML: (xml, o) => request({ call: "fromXML", xml: xml, lang: lang(o) })
+    fromXML: (xml, o) => request({ call: "fromXML", xml: xml, lang: lang(o) }),
+    /* the plane's way back (EMS-004 ORD-0001): an edit writes the source by
+       fromAST and reads it again by toAST, both the engine's, so an edit behind
+       the relay makes no call of the JS core */
+    toAST: (src, o) => request(stores({ call: "toAST", src: String(src == null ? "" : src), lang: lang(o), ...session(o),
+                                        ...(o && o.projection === "panel" ? { projection: "panel" } : {}) })),
+    fromAST: (env, o) => request({ call: "fromAST", ast: env, lang: lang(o) })
   };
 }
 
