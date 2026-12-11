@@ -297,10 +297,13 @@ CL-1, CL-2, CO-4, RQ-1, RQ-2 and PN-1 to PN-3 on 2026-12-09, and NUM-1, EX-1, EX
 PS-1 to PS-9, PX-1, PX-2 and VER-2 on 2026-12-10 ([`.decisions/`](../.decisions/README.md)). The frontend batch is a series of its own,
 `EMS-004`, *The Explorer*: F1 to F7, the PIN selector of step 7 and `DIAG-SPANS`
 ([`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §5), drafted in
-[`EMS-004/`](../.orders/EMS-004/README.md) where `ORD-0001` is bundled and open (2026-12-10). What waits for him:
+[`EMS-004/`](../.orders/EMS-004/README.md) where `ORD-0001` is bundled and open (2026-12-10), and built,
+and `ORD-0004` built ahead of its bundle (2026-12-11). What waits for him:
 
 | questions | what they decide | where |
 |---|---|---|
+| **`ORD-0001` and `ORD-0004`, built** | his review of `37bd4fb` and `199215e`; `ORD-0001` closes on it and moves the `minor` digit to 4.7.10.10 | [`EMS-004/`](../.orders/EMS-004/README.md) |
+| **`ORD-0003`, the window** | confirmed, and its val is seen on his machine: the shell on `tauri`, each crate measured and graded before it is pinned | [`EMS-004/drafts/`](../.orders/EMS-004/README.md) |
 | **`ORD-0002` and `ORD-0008`, drafted** | the page by the relay only, and the first spans Order, the Rust only (NUM-1 b, EX-1 b): each bundled once he confirms its draft, `ORD-0002` before `ORD-0003` and `ORD-0004` | [`EMS-004/drafts/`](../.orders/EMS-004/README.md) |
 
 ### Os dois itens dos caminhos virtuais

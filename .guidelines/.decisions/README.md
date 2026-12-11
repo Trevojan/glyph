@@ -13,6 +13,15 @@
 
 ---
 
+## 2026-12-11
+
+The Regent's order in the cloud run of the same day. In force.
+
+| decision | reason |
+|---|---|
+| **An exception for testing: in this run the units are committed on their own tests, each seen failing before the code, and `npm run check` and `npm run check:rust` run once over the batch, before the review packet, in place of once per commit** | *"i order you to open an exception for testing at this repo and proceed development of the next Modules."* |
+| **The development goes on to the next Orders of `EMS-004` that need no answer of his: `ORD-0001`, open, and `ORD-0004`, confirmed, built ahead of its bundle, which stays after `ORD-0002` (NUM-1 b)** | the same order |
+
 ## 2026-12-10
 
 The Regent's confirmation of three drafts of `EMS-004`, and his answers to NUM-1, EX-1, EX-2,

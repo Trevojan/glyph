@@ -16,6 +16,18 @@ waits for the Regent to read it, and `--bundle` carries it into every Order bund
 confirmed its draft on 2026-12-10, and the Rust `--bundle` wrote it from
 [`drafts/ORD-0001.pgml`](drafts/ORD-0001.pgml) with the series' `EMS.json` inside, one `ask`,
 the `UnboundReference` of its `[ref'EMS']`, the claim the manifest answers in `relates`.
+It is built and committed as `37bd4fb` (2026-12-11) and waits for the Regent's review: both
+protocols answer `fromAST`, `protocol.json` records 8 119 requests, 232 of them `fromAST`,
+seen failing in the Rust before the code, and the transport swaps `toAST` and `fromAST`, so
+an edit on the plane behind the relay calls nothing of the JS core (`RL-23`, `RL-24`). The
+`minor` digit moves to 4.7.10.10 when it closes.
+
+[`ORD-0004`](drafts/ORD-0004.pgml), the series on the served origin, is built ahead of its
+bundle and committed as `199215e` (2026-12-11, the Regent's order of the same day): `glyph
+--serve --orders <folder>` answers `/orders`, the reads and the three runs, each run what the
+command line answers, and a path outside the folder refused as `OutsideFolder`
+(`rust/crates/glyph-cli/tests/series.rs`, 5 of 5 seen failing before the code). It is bundled
+after `ORD-0002` (NUM-1 b), and waits for the Regent's review.
 
 The drafts of `ORD-0003` and `ORD-0004` are confirmed the same day and not bundled: the bundle
 numbers an Order by the next free number of the series, so they are bundled after `ORD-0002`,
