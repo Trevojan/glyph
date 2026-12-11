@@ -302,7 +302,7 @@ and `ORD-0004` built ahead of its bundle (2026-12-11). What waits for him:
 
 | questions | what they decide | where |
 |---|---|---|
-| **`ORD-0001` and `ORD-0004`, built** | his review of `37bd4fb` and `199215e`; `ORD-0001` closes on it and moves the `minor` digit to 4.7.10.10 | [`EMS-004/`](../.orders/EMS-004/README.md) |
+| **VER-3, the engine of a series whose Orders move the version** | `ORD-0001` and `ORD-0004` are ratified (2026-12-11), and `ORD-0001` closes on the `minor` digit, 4.7.10.10. The series' `EMS.json` names one `engine`, 4.7.10.09, and `--bundle` refuses a series whose `engine` is not the binary's, while `glyph --check` holds every Order to that `engine` (`ClaimEmsEngine`). Moving the number moves the `EMS.json`, and `ORD-0001`, bundled at 4.7.10.09, is then refused by the check. a. the `engine` of `EMS.json` moves with each close, and an Order bundled before is held to the engine it was bundled with; b. the `engine` of `EMS.json` moves, and each closed Order is bundled again at the new number; c. the version of the batch moves once, at 5.13.10.13, when the series closes, and the table of the series computes only where it lands | [`EMS-004/`](../.orders/EMS-004/README.md) |
 | **`ORD-0003`, the window** | confirmed, and its val is seen on his machine: the shell on `tauri`, each crate measured and graded before it is pinned | [`EMS-004/drafts/`](../.orders/EMS-004/README.md) |
 | **`ORD-0002` and `ORD-0008`, drafted** | the page by the relay only, and the first spans Order, the Rust only (NUM-1 b, EX-1 b): each bundled once he confirms its draft, `ORD-0002` before `ORD-0003` and `ORD-0004` | [`EMS-004/drafts/`](../.orders/EMS-004/README.md) |
 

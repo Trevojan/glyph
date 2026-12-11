@@ -21,6 +21,9 @@ The Regent's order in the cloud run of the same day. In force.
 |---|---|
 | **An exception for testing: in this run the units are committed on their own tests, each seen failing before the code, and `npm run check` and `npm run check:rust` run once over the batch, before the review packet, in place of once per commit** | *"i order you to open an exception for testing at this repo and proceed development of the next Modules."* |
 | **The development goes on to the next Orders of `EMS-004` that need no answer of his: `ORD-0001`, open, and `ORD-0004`, confirmed, built ahead of its bundle, which stays after `ORD-0002` (NUM-1 b)** | the same order |
+| **The work of the run is ratified: `37bd4fb` (`ORD-0001`) and `199215e` (`ORD-0004`), and the registers** | *"i ratify your changes and also ratify your proposals. proceed."* |
+| **The session's two proposals are ratified: the app opens a folder of Orders by `glyph --serve --orders <folder>`, and the routes of `/orders` answer only the app's own origin (`ForeignOrigin`) and take a run only as `application/json` (`NotJson`), so no page of another site writes through them** | the same answer |
+| **`cloud` is pushed to origin** | the same answer, to *"Push `cloud` to origin?"* |
 
 ## 2026-12-10
 
