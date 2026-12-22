@@ -30,6 +30,17 @@ command line answers, and a path outside the folder refused as `OutsideFolder`
 (`rust/crates/glyph-cli/tests/series.rs`, 5 of 5 seen failing before the code). It is bundled
 after `ORD-0002` (NUM-1 b); the Regent ratified it, and its two proposals, on 2026-12-11.
 
+[`ORD-0003`](drafts/ORD-0003.pgml), the window, is built ahead of its bundle (2026-12-22):
+`glyph-shell` stands in [`shell/`](../../../shell/Cargo.toml), a workspace of its own on
+`tauri =2.13.1` with its `Cargo.lock`, builds into `rust/target` beside `glyph`, opens one
+native window on the engine's `127.0.0.1` page and refuses any other address. `glyph --serve`
+opens it ahead of Edge and stops when it ends; `--install` copies it beside the installed
+copy, and `--uninstall` takes it back. Its tree, 212 crates at depth 17 on Windows, grades
+`fix`, and the ADR admits it ([`INTAKE-EXPLORER.md`](../INTAKE-EXPLORER.md) §3.1). Its val,
+the installed Explorer in the shell and no engine left after the last window, waits for the
+Regent's machine, and SH-1 for his answer: the moulds saved in the Edge window stay in Edge's
+profile, and the shell keeps its own storage.
+
 The drafts of `ORD-0003` and `ORD-0004` are confirmed the same day and not bundled: the bundle
 numbers an Order by the next free number of the series, so they are bundled after `ORD-0002`,
 whose draft waits for the Regent to confirm it, the three in order (NUM-1 b). The draft of

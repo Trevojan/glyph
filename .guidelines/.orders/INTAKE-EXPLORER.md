@@ -58,6 +58,23 @@ signed ADR"*.
 > exact version, with its `Cargo.lock` committed. A new version, or any other use of a
 > webview crate, needs an ADR of its own.
 
+### 3.1 The shell's tree, measured by O7
+
+`glyph-shell` stands in [`shell/`](../../shell/Cargo.toml), a workspace of its own, on
+`tauri =2.13.1` with `default-features = false` and the features `wry` and
+`common-controls-v6`, and `tauri-build =2.8.1`; its `Cargo.lock` is committed. Measured on
+2026-12-22 as `crate-weight.js --tree` measures a tree, `cargo tree -e normal,build --prefix
+depth`:
+
+| target | crates | depth | grade |
+|---|---|---|---|
+| `x86_64-pc-windows-msvc`, the one the Explorer ships on | 212 | 17 | `fix` |
+| every target the lock resolves | 362 | 15 | `fix` |
+
+The grade is `fix`, and the ADR admits the shell with it: the shell links no crate of the
+engine, and `crate-graph.js` and `crate-weight.js --check` hold the engine's crates only. A
+new `tauri` version moves this table with its own ADR.
+
 ## 4. The page
 
 The page's route out of the JS was left open on 2026-11-11, and a Rust desktop app is
