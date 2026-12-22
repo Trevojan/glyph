@@ -1,0 +1,27 @@
+# glyph-shell, the Explorer's window (EMS-004 ORD-0003), by the ADR signed on
+# 2026-11-21 (INTAKE-EXPLORER.md §3): a binary in a Cargo workspace of its own,
+# outside rust/, that links no crate of the engine and that the engine links
+# none of. It enters with tauri at an exact version, and its Cargo.lock is
+# committed; its tree is measured by O7 and recorded beside the ADR (§3.1).
+[workspace]
+resolver = "3"
+
+[package]
+name = "glyph-shell"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "glyph-shell"
+path = "src/main.rs"
+
+[dependencies]
+tauri = { version = "=2.13.1", default-features = false, features = ["wry", "common-controls-v6"] }
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", default-features = false }
+
+[profile.release]
+strip = true

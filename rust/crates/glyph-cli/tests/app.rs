@@ -404,6 +404,85 @@ fn where_edge_is_missing_the_engine_stays_up_for_the_default_browser() {
     let _ = std::fs::remove_dir_all(&home);
 }
 
+/// EMS-004 ORD-0003: `glyph-shell` beside the binary is the window, ahead of Edge;
+/// the stand-in ends at once, as a closed window does, and the engine ends with it.
+#[cfg(unix)]
+#[test]
+fn the_window_is_the_shell_beside_the_binary() {
+    let home = scratch("shell");
+    let bin = home.join("bin");
+    std::fs::create_dir_all(&bin).unwrap();
+    std::fs::copy(env!("CARGO_BIN_EXE_glyph"), bin.join("glyph")).unwrap();
+    std::fs::copy("/bin/true", bin.join("glyph-shell")).unwrap();
+    let child = Command::new(bin.join("glyph"))
+        .env("APPDATA", home.join("Roaming"))
+        .env("LOCALAPPDATA", home.join("Local"))
+        .args(["--serve", "--port", "0"])
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("the app runs");
+    let mut app = Server { child, port: 0 };
+    let mut line = String::new();
+    BufReader::new(app.child.stdout.take().expect("stdout"))
+        .read_line(&mut line)
+        .expect("the first line");
+    assert!(line.contains("close its window"), "{line:?}");
+    let started = std::time::Instant::now();
+    let status = loop {
+        if let Some(status) = app.child.try_wait().unwrap() {
+            break status;
+        }
+        assert!(
+            started.elapsed().as_secs() < 15,
+            "the shell closed and the engine is still running"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    };
+    assert!(status.success(), "{status}");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&home);
+}
+
+/// The shell is the window even where the Edge profile is held: no `lockfile`
+/// is waited on for it.
+#[cfg(windows)]
+#[test]
+fn the_shell_beside_the_binary_is_the_window_ahead_of_edge() {
+    let home = scratch("shell");
+    let lock = home
+        .join("Local")
+        .join("Glyph")
+        .join("window")
+        .join("lockfile");
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, "").unwrap();
+    let mut cmd = staged(&home, true);
+    let stand_in = Path::new(&std::env::var_os("SystemRoot").unwrap())
+        .join("System32")
+        .join("whoami.exe");
+    std::fs::copy(&stand_in, home.join("bin").join("glyph-shell.exe")).unwrap();
+    let child = cmd
+        .args(["--serve", "--port", "0"])
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("the app runs");
+    let mut app = Server { child, port: 0 };
+    let started = std::time::Instant::now();
+    let status = loop {
+        if let Some(status) = app.child.try_wait().unwrap() {
+            break status;
+        }
+        assert!(
+            started.elapsed().as_secs() < 15,
+            "the shell closed and the engine waits on Edge's profile"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    };
+    assert!(status.success(), "{status}");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&home);
+}
+
 #[cfg(windows)]
 #[test]
 fn the_binary_installs_itself_and_takes_itself_back() {

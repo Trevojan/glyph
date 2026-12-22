@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The window reads the engine's page and calls no command of the shell",
+  "windows": [],
+  "permissions": []
+}

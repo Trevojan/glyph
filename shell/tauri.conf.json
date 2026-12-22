@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Glyph",
+  "identifier": "app.glyph.explorer",
+  "app": {
+    "withGlobalTauri": false,
+    "windows": []
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["../.scope/asset/favicon.ico"]
+  }
+}
