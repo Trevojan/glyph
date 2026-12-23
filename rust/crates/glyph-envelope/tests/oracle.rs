@@ -90,10 +90,10 @@ fn the_ast_digest_of_every_case_equals_the_snapshot() {
             en: true,
             ..Opts::new(&ctx)
         };
-        let env = without_version(
-            to_ast(case.s("src"), &o, &AstOpts::default())
+        let env = without_version(oracle::known::spans_envelope(
+            &to_ast(case.s("src"), &o, &AstOpts::default())
                 .unwrap_or_else(|e| panic!("{id}: {e:?}")),
-        );
+        ));
         assert_eq!(env, *case.get("ast").expect("ast"), "{id}: the envelope");
         assert_eq!(
             &sha256(stringify(&env).as_bytes())[..16],
@@ -161,9 +161,9 @@ fn every_envelope_equals_the_js() {
                             "{id} {k}: the JS throws something else"
                         );
                         assert_eq!(
-                            got.unwrap_or_else(|e| panic!(
+                            oracle::known::spans_envelope(&got.unwrap_or_else(|e| panic!(
                                 "{id} {k}: the port throws a named source: {e:?}"
-                            )),
+                            ))),
                             decided,
                             "{id} {k}: the envelope"
                         );
@@ -197,7 +197,9 @@ fn every_envelope_equals_the_js() {
                         None => want.clone(),
                     };
                     assert_eq!(
-                        got.unwrap_or_else(|e| panic!("{id} {k}: {e:?}")),
+                        oracle::known::spans_envelope(
+                            &got.unwrap_or_else(|e| panic!("{id} {k}: {e:?}"))
+                        ),
                         want,
                         "{id} {k}: the envelope"
                     );

@@ -168,6 +168,23 @@ impl<X: Clone> Tree<X> {
 
     /// Another tree's nodes moved into this arena: the roots of its segments,
     /// concatenated, as they now stand here.
+    /// Where a node stands in the source the author wrote: its token, or,
+    /// inside an expanded template body, the outermost call that expanded
+    /// it — a body's offsets are offsets in the body, not in the source
+    /// (D3 a of `INTAKE-DIAG-SPANS.md`).
+    pub fn source_at(&self, id: Id) -> Option<(usize, usize)> {
+        let mut at = self.nodes[id].tok.as_ref().map(|t| (t.s, t.e));
+        let mut p = self.nodes[id].parent;
+        while let Some(pid) = p {
+            let up = &self.nodes[pid];
+            if up.expanded == Some(true) {
+                at = up.tok.as_ref().map(|t| (t.s, t.e));
+            }
+            p = up.parent;
+        }
+        at
+    }
+
     pub fn graft(&mut self, other: Tree<X>) -> Vec<Id> {
         let base = self.nodes.len();
         for mut nd in other.nodes {
@@ -294,7 +311,43 @@ impl Diag {
         self.en_msg = Some(msg);
         self
     }
+    /// The source span the diagnostic points at, when it has none yet
+    /// (EMS-004 ORD-0008: a span on every diagnostic of T and N).
+    pub fn at(mut self, at: Option<(usize, usize)>) -> Diag {
+        if self.at.is_none() {
+            self.at = at;
+        }
+        self
+    }
 }
+
+/// The codes of the groups T and N, which carry a span in the Rust and none
+/// in the JS (EMS-004 ORD-0008, the Rust only by EX-1 b): the token loop's
+/// and the passes over nodes'.
+pub const SPANNED_T_N: &[&str] = &[
+    "UnknownCommand",
+    "EmptyCommandName",
+    "FormerElementName",
+    "UnclosedRaw",
+    "UnclosedLogic",
+    "UnmatchedCloseBracket",
+    "UnmatchedCloseTag",
+    "DanglingChain",
+    "UnfilledSlot",
+    "PlaceholderPending",
+    "MissingStructName",
+    "MissingOperand",
+    "PartOutsideBlock",
+    "DeepInference",
+    "SingletonList",
+    "UnboundReference",
+    "EmptyTemplateDefinition",
+    "UndefinedTemplate",
+    "UnclosedOffMode",
+    "LooseKeyword",
+    "LooseCommandWord",
+    "LooseDots",
+];
 
 /// What the JS throws, by its message as V8 words it. Where a pass of the JS
 /// stops on a TypeError, the port stops at the same point and carries the

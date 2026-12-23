@@ -149,6 +149,15 @@ impl State<'_, '_> {
     fn g(&mut self, d: Diag) {
         self.diags.push(d);
     }
+    /// The span of the diagnostic just raised, when it has none: the token
+    /// that raised it (EMS-004 ORD-0008, group T).
+    fn mark(&mut self, tk: &Token) {
+        if let Some(d) = self.diags.last_mut()
+            && d.at.is_none()
+        {
+            d.at = Some((tk.s, tk.e));
+        }
+    }
     fn fix(&mut self, lab: &str, msg: String, code: &str, en_lab: &str, en: String) {
         self.g(Diag::new("fix", lab, msg, code).en(en_lab, en));
     }
@@ -249,6 +258,7 @@ impl State<'_, '_> {
                 "no name",
                 "<code>[</code> with no name. One <code>[</code> is one command.".into(),
             );
+            self.mark(tk);
         }
         /* `[ph-alvo`: the `-` straight after `[ph` binds the hole's one name;
         any other bare tag in the hole is a chain link (ORD-0026, ORD-0025) */
@@ -344,6 +354,7 @@ impl State<'_, '_> {
                 "does not exist",
                 format!("<code>[{}</code> is outside the vocabulary.{en}", esc(v)),
             );
+            self.mark(tk);
         }
         /* a retired element name is read, and named */
         if let Some(was) = former_element(v)
@@ -357,6 +368,7 @@ impl State<'_, '_> {
                              format!("<code>[{}</code> é a grafia antiga de <code>[{was}</code>, e é lido como <code>[{now}</code>.", esc(v)),
                              "FormerElementName")
                 .en("former spelling", format!("<code>[{}</code> is the former spelling of <code>[{was}</code>, and reads as <code>[{now}</code>.", esc(v))));
+            self.mark(tk);
         }
         let id = self.add(nd);
         self.attach(id);
@@ -619,6 +631,7 @@ impl State<'_, '_> {
             self.g(Diag::new("note", "palavra solta",
                              format!("<code>{}</code> solto. Lógica: <code>[if</code> <code>[unls</code> <code>[logic]</code>.", esc(&v)), "LooseKeyword")
                 .en("loose word", format!("<code>{}</code> on its own. Logic: <code>[if</code> <code>[unls</code> <code>[logic]</code>.", esc(&v))));
+            self.mark(tk);
         } else if v.chars().next().is_some_and(|c| c.is_ascii_alphabetic()) && v.chars().all(word) {
             let (uw, lw) = (v.to_uppercase(), v.to_lowercase());
             let known = has_text(INSTR, &uw)
@@ -634,12 +647,14 @@ impl State<'_, '_> {
                     .en("loose command", format!("<code>{}</code> is in the vocabulary but was written without <code>[</code> — \
                                                   it became prose (<code>&lt;off&gt;</code>), not a command. Did you mean <code>[{}</code>?",
                                                  esc(&v), esc(&lw))));
+                self.mark(tk);
             }
         }
         if v.chars().all(|c| c == '.') {
             self.g(Diag::new("note", "ponto solto",
                              "<code>.</code> sem função. Separadores: <code>,</code> <code>;</code> <code>;;</code>.".into(), "LooseDots")
                 .en("loose dot", "<code>.</code> has no function here. Separators: <code>,</code> <code>;</code> <code>;;</code>.".into()));
+            self.mark(tk);
         }
     }
 
@@ -665,6 +680,7 @@ impl State<'_, '_> {
                         "not closed",
                         "<code>[raw]</code> without <code>[/raw]</code>.".into(),
                     );
+                    self.mark(tk);
                 }
                 self.pending = None;
             }
@@ -710,6 +726,7 @@ impl State<'_, '_> {
                         "not closed",
                         "<code>[logic]</code> without <code>[/logic]</code>.".into(),
                     );
+                    self.mark(tk);
                 }
                 self.pending = None;
             }
@@ -739,6 +756,7 @@ impl State<'_, '_> {
                         "spare",
                         "<code>]</code> with no command open.".into(),
                     );
+                    self.mark(tk);
                 }
                 self.pending = None;
             }
@@ -759,6 +777,7 @@ impl State<'_, '_> {
                             "spare",
                             format!("<code>[/{v}]</code> closes a command that never opened."),
                         );
+                        self.mark(tk);
                     }
                 }
             }
@@ -780,6 +799,7 @@ impl State<'_, '_> {
                         "dangling",
                         "<code>-</code> with no chain. E.g. <code>[rw-cr</code>.".into(),
                     );
+                    self.mark(tk);
                 }
             }
             "badslash" => {
@@ -833,16 +853,29 @@ impl State<'_, '_> {
                     self.seg.pending_mode = Some(None);
                 }
             }
-            "modeUnclosed" => self.g(Diag::new(
-                "note",
-                "modo texto",
-                "<code>[off]</code> sem <code>[on]</code>. Resto lido como prosa.".into(),
-                "UnclosedOffMode",
-            )
-            .en(
-                "text mode",
-                "<code>[off]</code> without <code>[on]</code>. The rest is read as prose.".into(),
-            )),
+            "modeUnclosed" => {
+                self.g(Diag::new(
+                    "note",
+                    "modo texto",
+                    "<code>[off]</code> sem <code>[on]</code>. Resto lido como prosa.".into(),
+                    "UnclosedOffMode",
+                )
+                .en(
+                    "text mode",
+                    "<code>[off]</code> without <code>[on]</code>. The rest is read as prose."
+                        .into(),
+                ));
+                /* the lexer writes the token at the end, empty: the span runs
+                from the `[off]` left open to the end of the source */
+                let from = self.tokens[..i]
+                    .iter()
+                    .rev()
+                    .find(|t| t.k == "mode" && t.v.as_deref() == Some("OFF"))
+                    .map_or(tk.s, |t| t.s);
+                if let Some(d) = self.diags.last_mut() {
+                    d.at = Some((from, tk.e));
+                }
+            }
             "raw" => {
                 let id = self.add(Node {
                     literal: Some(true),
@@ -976,11 +1009,23 @@ pub fn check_references<X: Clone>(tree: &Tree<X>, binds: &[String], g: &mut dyn 
         .flat_map(|sg| tree.walk(&sg.children))
         .collect::<Vec<_>>()
     {
+        /* the literal that writes the name, in the source; inside an
+        expanded body, the call */
+        let own = tree.nodes[id].tok.as_ref().map(|t| (t.s, t.e));
+        let call = tree.source_at(id);
         for v in unbound_refs(tree, id, binds) {
+            let lit = tree.nodes[id]
+                .children
+                .iter()
+                .map(|&c| &tree.nodes[c])
+                .find(|c| c.is_literal() && js_trim(c.v.as_deref().unwrap_or("")) == v)
+                .and_then(|c| c.tok.as_ref().map(|t| (t.s, t.e)));
+            let at = if call == own { lit.or(own) } else { call };
             g(Diag::new("ask", "referência solta",
                         format!("<code>{}</code> é referenciado e nunca ligado. Entrada externa, ou falta a ligação?", esc(&v)),
                         "UnboundReference")
-                .en("unbound reference", format!("<code>{}</code> is referenced and never bound. External input, or a missing binding?", esc(&v))));
+                .en("unbound reference", format!("<code>{}</code> is referenced and never bound. External input, or a missing binding?", esc(&v)))
+                .at(at));
         }
     }
 }
@@ -1151,7 +1196,8 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
         .en(
             "empty field",
             format!("{name}{}", q.unwrap_or_else(|| "no answer".into())),
-        ));
+        )
+        .at(tree.source_at(id)));
     }
 
     /* deep nesting in a long block */
@@ -1221,7 +1267,8 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
             let c = esc(&lower(&nd.canonical));
             g(Diag::new("fix", "sem nome",
                         format!("<code>[{c}</code> exige um nome literal como primeiro slot. Ex.: <code>[{c}'nome',…</code>."), "MissingStructName")
-                .en("no name", format!("<code>[{c}</code> needs a literal name as its first slot. E.g. <code>[{c}'name',…</code>.")));
+                .en("no name", format!("<code>[{c}</code> needs a literal name as its first slot. E.g. <code>[{c}'name',…</code>."))
+                .at(tree.source_at(id)));
         }
     }
 
@@ -1238,7 +1285,8 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
         g(Diag::new("ask", "parte solta",
                     "<code>[pt</code> fatia um bloco, e nenhum <code>[block</code> a contém: <strong>the block it slices</strong>?".to_string(),
                     "PartOutsideBlock")
-            .en("loose part", "<code>[pt</code> slices a block, and no <code>[block</code> holds it: <strong>the block it slices</strong>?".to_string()));
+            .en("loose part", "<code>[pt</code> slices a block, and no <code>[block</code> holds it: <strong>the block it slices</strong>?".to_string())
+            .at(tree.source_at(id)));
     }
 
     /* valency */
@@ -1271,7 +1319,8 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
                     let l = len.unwrap_or(0);
                     g(Diag::new("ask", "falta operando",
                                 format!("<code>[{c}</code> exige {l} termos, recebeu {got}. Falta <strong>{slot}</strong>."), "MissingOperand")
-                        .en("operand missing", format!("<code>[{c}</code> takes {l} terms, got {got}. Missing <strong>{slot}</strong>.")));
+                        .en("operand missing", format!("<code>[{c}</code> takes {l} terms, got {got}. Missing <strong>{slot}</strong>."))
+                        .at(tree.source_at(id)));
                 }
                 continue;
             }
@@ -1286,7 +1335,8 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
                     let deep = number(deep);
                     g(Diag::new("ask", "inferência profunda",
                                 format!("<code>[{c}</code>{pt} expande {deep} níveis: <strong>the subject</strong>?"), "DeepInference")
-                        .en("deep inference", format!("<code>[{c}</code>{en} expands {deep} levels: <strong>the subject</strong>?")));
+                        .en("deep inference", format!("<code>[{c}</code>{en} expands {deep} levels: <strong>the subject</strong>?"))
+                        .at(tree.source_at(id)));
                 }
                 continue;
             };
@@ -1308,7 +1358,8 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
                 .en(
                     "no target",
                     format!("<code>[{c}</code>{en}: <strong>{w}</strong>?"),
-                ));
+                )
+                .at(tree.source_at(id)));
             } else if want.ends_with('*') && got == 1 {
                 g(Diag::new(
                     "note",
@@ -1323,7 +1374,8 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
                     format!(
                         "<code>[{c}</code> takes n items, got 1. List them with <code>,</code>."
                     ),
-                ));
+                )
+                .at(tree.source_at(id)));
             }
         }
     }
@@ -1355,7 +1407,7 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
 
     /* templates: a definition with no body, an invocation of nothing known */
     let mut defined: Vec<String> = Vec::new();
-    let mut invoked: Vec<String> = Vec::new();
+    let mut invoked: Vec<(String, Id)> = Vec::new();
     for id in tree
         .segments
         .iter()
@@ -1376,10 +1428,11 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
                     format!("<code>[--{t}=</code> sem corpo."),
                     "EmptyTemplateDefinition",
                 )
-                .en("empty tpl", format!("<code>[--{t}=</code> has no body.")));
+                .en("empty tpl", format!("<code>[--{t}=</code> has no body."))
+                .at(tree.source_at(id)));
             }
         } else {
-            invoked.push(name);
+            invoked.push((name, id));
         }
     }
     /* the registry of a body holds what the calling source defined */
@@ -1390,7 +1443,7 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
                 None => inherited(k),
             }
     };
-    for name in invoked {
+    for (name, id) in invoked {
         let low = name.to_lowercase();
         if defined.contains(&low) || inherited(&low) || known(&low) || known(&name) {
             continue;
@@ -1399,7 +1452,8 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
         g(Diag::new("note", "tpl indefinido",
                     format!("<code>[--{t}</code> não definido aqui. TPL não persiste entre sessões. Redefina: <code>[--{t}=…</code>."), "UndefinedTemplate")
             .en("tpl undefined", format!("<code>[--{t}</code> is not defined here. TPL does not persist between sessions. \
-                                          Redefine it: <code>[--{t}=…</code>.")));
+                                          Redefine it: <code>[--{t}=…</code>."))
+            .at(tree.source_at(id)));
     }
 
     let rank = |s: &str| {

@@ -113,7 +113,7 @@ fn every_round_trip_the_suite_runs_equals_the_js() {
                                 let env =
                                     to_ast(src, &o, &a).unwrap_or_else(|e| panic!("#{n}: {e:?}"));
                                 assert_eq!(
-                                    env,
+                                    oracle::known::spans_envelope(&env),
                                     *t.get("input").expect("input"),
                                     "#{n}: the envelope the suite made"
                                 );

@@ -11,7 +11,7 @@ mod oracle;
 use glyph_json::Json;
 use glyph_parse::*;
 use glyph_stores::Context;
-use glyph_util::tree::Thrown;
+use glyph_util::tree::{SPANNED_T_N, Thrown};
 use oracle::{Must, dump_of, module};
 use std::sync::Arc;
 
@@ -92,7 +92,7 @@ fn every_tree_and_diagnostic_equals_the_js() {
         runs.len(),
         oracle::WRITE_IT
     );
-    let (mut nodes, mut gaps, mut thrown, mut named, mut moods) = (0, 0, 0, 0, 0);
+    let (mut nodes, mut gaps, mut thrown, mut named, mut moods, mut spanned) = (0, 0, 0, 0, 0, 0);
     for run in runs {
         let ctx = context(run);
         let (id, src) = (run.s("id"), run.s("src"));
@@ -132,7 +132,7 @@ fn every_tree_and_diagnostic_equals_the_js() {
                         );
                     }
                     assert_eq!(
-                        Json::Arr(p.gaps.iter().map(gap_json).collect()),
+                        oracle::known::spans(&Json::Arr(p.gaps.iter().map(gap_json).collect())),
                         decided,
                         "{id} {lang}: the diagnostics"
                     );
@@ -171,8 +171,25 @@ fn every_tree_and_diagnostic_equals_the_js() {
                 }
                 None => want.clone(),
             };
+            /* EMS-004 ORD-0008: no diagnostic of T and N lacks a span, and
+            each span lies inside the source */
+            let units = src.encode_utf16().count();
+            for g in p
+                .gaps
+                .iter()
+                .filter(|g| SPANNED_T_N.contains(&g.code.as_str()))
+            {
+                let at =
+                    g.at.unwrap_or_else(|| panic!("{id} {lang}: {} has no span", g.code));
+                assert!(
+                    at.0 <= at.1 && at.1 <= units,
+                    "{id} {lang}: the span {at:?} of {} lies outside the source",
+                    g.code
+                );
+                spanned += 1;
+            }
             assert_eq!(
-                Json::Arr(p.gaps.iter().map(gap_json).collect()),
+                oracle::known::spans(&Json::Arr(p.gaps.iter().map(gap_json).collect())),
                 want,
                 "{id} {lang}: the diagnostics"
             );
@@ -190,7 +207,7 @@ fn every_tree_and_diagnostic_equals_the_js() {
         "a source named for the template mood is not in parse.json"
     );
     println!(
-        "{} runs, {nodes} nodes, {gaps} diagnostics in both languages, {thrown} throws",
+        "{} runs, {nodes} nodes, {gaps} diagnostics in both languages, {spanned} of T and N with a span, {thrown} throws",
         runs.len()
     );
 }

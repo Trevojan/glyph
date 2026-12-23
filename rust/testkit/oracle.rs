@@ -649,6 +649,47 @@ pub mod known {
     use std::fs;
     use std::sync::OnceLock;
 
+    /// EMS-004 ORD-0008, the Rust only (EX-1 b): every diagnostic of the
+    /// groups T and N carries a span, and the JS's carries none. The undo:
+    /// `at` back to `null` on any object of such a code, wherever it sits in
+    /// the value, so every other byte is still held.
+    pub fn spans(rust: &Json) -> Json {
+        undo_spans(rust, false)
+    }
+
+    /// `spans` over an envelope, whose diagnostics the JS writes with no
+    /// `at` at all.
+    pub fn spans_envelope(rust: &Json) -> Json {
+        undo_spans(rust, true)
+    }
+
+    /// The same undo where the JS leaves `at` out, as `JSON.stringify` drops
+    /// an `undefined`: the key goes with it.
+    fn undo_spans(rust: &Json, drop: bool) -> Json {
+        match rust {
+            Json::Arr(a) => Json::Arr(a.iter().map(|v| undo_spans(v, drop)).collect()),
+            Json::Obj(o) => {
+                let spanned = o.iter().any(|(k, v)| {
+                    k == "code"
+                        && matches!(v, Json::Str(c) if glyph_util::tree::SPANNED_T_N.contains(&c.as_str()))
+                });
+                Json::Obj(
+                    o.iter()
+                        .filter(|(k, _)| !(drop && spanned && k == "at"))
+                        .map(|(k, v)| {
+                            if spanned && k == "at" {
+                                (k.clone(), Json::Null)
+                            } else {
+                                (k.clone(), undo_spans(v, drop))
+                            }
+                        })
+                        .collect(),
+                )
+            }
+            v => v.clone(),
+        }
+    }
+
     /// O4, residual 1: the burn writes `;;` between two blocks where the JS
     /// writes the blank line. No other `.hgml` line is `;;` — a literal is
     /// quoted and a comment opens with `#` — so the undo reaches nothing else.
@@ -861,6 +902,40 @@ pub mod known {
             }
             stores(data, &plain)
         })
+    }
+
+    /// `spans` over a JSON text the Rust wrote, compact or indented by two,
+    /// and over every string in it that is itself such a text (an envelope
+    /// a protocol answer carries). A text that is not JSON comes back as it
+    /// is.
+    pub fn spans_text(rust: &str) -> String {
+        fn undo_str(s: &str) -> Option<String> {
+            let body = s.trim_end_matches('\n');
+            if !body.starts_with('{') && !body.starts_with('[') {
+                return None;
+            }
+            let parsed = glyph_json::parse(body).ok()?;
+            let v = walk(undo_spans(&parsed, true));
+            /* nothing undone: the text stays as the Rust wrote it */
+            if v == parsed {
+                return None;
+            }
+            let out = if body.contains("\n  ") {
+                glyph_json::stringify_indent(&v, "  ")
+            } else {
+                glyph_json::stringify(&v)
+            };
+            Some(format!("{out}{}", &s[body.len()..]))
+        }
+        fn walk(v: Json) -> Json {
+            match v {
+                Json::Str(s) => Json::Str(undo_str(&s).unwrap_or(s)),
+                Json::Arr(a) => Json::Arr(a.into_iter().map(walk).collect()),
+                Json::Obj(kv) => Json::Obj(kv.into_iter().map(|(k, v)| (k, walk(v))).collect()),
+                v => v,
+            }
+        }
+        undo_str(rust).unwrap_or_else(|| rust.to_string())
     }
 
     /// The burn's two undos, `semicolons` and `fences`, over every string of

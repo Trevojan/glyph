@@ -784,12 +784,19 @@ impl<X: Clone + Default> Expander<'_, '_, X> {
                 over the expanded tree and do not raise them again; `ask`
                 and `note` do */
                 for d in sub.gaps.iter().filter(|d| d.sev == "fix") {
-                    (self.g)(Diag::new(
-                        &d.sev,
-                        &d.lab,
-                        format!("no corpo de <code>[--{tpl}</code>: {}", d.msg),
-                        &d.code,
-                    ));
+                    /* raised in the body, it points at the call (D3 a) */
+                    let at = (glyph_util::tree::SPANNED_T_N.contains(&d.code.as_str()))
+                        .then(|| tree.source_at(inv))
+                        .flatten();
+                    (self.g)(
+                        Diag::new(
+                            &d.sev,
+                            &d.lab,
+                            format!("no corpo de <code>[--{tpl}</code>: {}", d.msg),
+                            &d.code,
+                        )
+                        .at(at),
+                    );
                 }
                 let body = tree.graft(sub.tree);
                 let raw_params = def.get("params").and_then(Json::arr).unwrap_or(&[]);

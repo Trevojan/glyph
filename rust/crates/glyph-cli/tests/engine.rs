@@ -45,7 +45,7 @@ fn the_engine_answers_every_recorded_request_in_order() {
         let got = if burn {
             oracle::known::burn_json(got)
         } else {
-            got.to_string()
+            oracle::known::spans_text(got)
         };
         assert_eq!(
             got,

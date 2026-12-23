@@ -182,7 +182,7 @@ fn every_recorded_run_answers_the_same_bytes() {
             } else if (if args.contains(&"--hgml") {
                 oracle::known::fences(&oracle::known::semicolons(&said(&out.stdout)))
             } else {
-                said(&out.stdout)
+                oracle::known::spans_text(&said(&out.stdout))
             }) != r.s("stdout")
             {
                 failures.push(format!(

@@ -55,7 +55,7 @@ fn every_request_answers_the_bytes_the_js_answered() {
         let got = if call.as_deref() == Some("toHGML") {
             oracle::known::burn_json(&got)
         } else {
-            got
+            oracle::known::spans_text(&got)
         };
         if got != a {
             let at = got
