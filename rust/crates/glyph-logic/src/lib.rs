@@ -42,6 +42,9 @@ pub struct Gap {
     pub lab: &'static str,
     pub code: &'static str,
     pub msg: String,
+    /// The line it points at, trimmed, in UTF-16 units from the start of the
+    /// body (EMS-004 ORD-0009). The JS writes none.
+    pub at: (usize, usize),
 }
 
 /* ---------------------------------------------------------------- *
@@ -73,6 +76,10 @@ fn terminator(c: char) -> bool {
 }
 fn trim(s: &str) -> String {
     s.trim_matches(space).to_string()
+}
+/// Its length in UTF-16 units, as the lexer counts.
+fn units(s: &str) -> usize {
+    s.encode_utf16().count()
 }
 fn st(c: &[char]) -> String {
     c.iter().collect()
@@ -470,12 +477,19 @@ pub fn parse_logic(name: &str, body: &str) -> Logic {
     let (mut rules, mut gaps): (Vec<Rule>, Vec<Gap>) = (Vec::new(), Vec::new());
     let mut defined: Vec<String> = Vec::new();
     let mut cap_noted = false;
+    /* the span of each rule's line, and where the next line starts */
+    let mut lines: Vec<(usize, usize)> = Vec::new();
+    let mut next = 0;
     /* `defined` is a plain object: Object.prototype has these two already */
     let is_defined =
         |d: &[String], n: &str| d.iter().any(|x| x == n) || n == "constructor" || n == "__proto__";
     for (ln, raw) in body.split('\n').enumerate() {
+        let start = next;
+        next += units(raw) + 1;
         let raw = raw.strip_suffix('\r').unwrap_or(raw);
         let line = trim(raw);
+        let from = start + units(raw) - units(raw.trim_start_matches(space));
+        let at = (from, from + units(&line));
         if line.is_empty() || line.starts_with('#') || line.starts_with("//") {
             continue;
         }
@@ -500,6 +514,7 @@ pub fn parse_logic(name: &str, body: &str) -> Logic {
                     lab: "conflito",
                     code: "DuplicateBinding",
                     msg: format!("<code>{}</code> definido 2x. Qual vale?", esc(&n)),
+                    at,
                 });
             }
             defined.push(n.clone());
@@ -526,6 +541,7 @@ pub fn parse_logic(name: &str, body: &str) -> Logic {
                     "<code>{}</code>: consequência? Use <code>-&gt;</code>.",
                     esc(&line)
                 ),
+                at,
             });
         } else {
             rule.expr = line.clone();
@@ -536,6 +552,7 @@ pub fn parse_logic(name: &str, body: &str) -> Logic {
                 lab: "vazio",
                 code: "EmptyLogicLine",
                 msg: format!("linha {} sem expressão.", rule.line),
+                at,
             });
             continue;
         }
@@ -554,8 +571,9 @@ pub fn parse_logic(name: &str, body: &str) -> Logic {
             gaps.push(Gap { sev: "note", lab: "read as", code: "CapFloorNotice",
                             msg: format!("<code>{}</code> in postfix reads as a cap or a floor, not a comparison. \
                                           To compare, write <code>&lt;=</code> or <code>&gt;=</code>.",
-                                         if capped(&rule.expr, "<") { "&lt;" } else { "&gt;" }) });
+                                         if capped(&rule.expr, "<") { "&lt;" } else { "&gt;" }), at });
         }
+        lines.push(at);
         rules.push(rule);
     }
     let mut missing: Vec<String> = Vec::new();
@@ -577,6 +595,12 @@ pub fn parse_logic(name: &str, body: &str) -> Logic {
                 "{} used and never defined. External input, or a missing line?",
                 names.join(", ")
             ),
+            /* one diagnostic for every missing name: the line that first
+            reads one */
+            at: rules
+                .iter()
+                .position(|r| r.uses.contains(&missing[0]))
+                .map_or((0, 0), |i| lines[i]),
         });
     }
     Logic {

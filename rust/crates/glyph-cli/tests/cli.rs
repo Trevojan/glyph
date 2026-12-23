@@ -53,9 +53,22 @@ fn tree(dir: &Path, rel: &str, out: &mut Vec<(String, Option<Vec<u8>>)>) {
     }
 }
 
-/// The burn's known fence difference (EMS-002 ORD-0045) in what a bundle
-/// run wrote: each `.hgml` it holds undone, a zip rebuilt from the undone
-/// files at the run's moment, and the byte count each line printed redone.
+/// One file of a bundle as the JS writes it: the burn's fences (EMS-002
+/// ORD-0045) and the envelope's spans (EMS-004 ORD-0008 and ORD-0009) undone.
+fn undo_file(name: &str, bytes: Vec<u8>) -> Vec<u8> {
+    let text = String::from_utf8_lossy(&bytes);
+    if name.ends_with(".hgml") {
+        oracle::known::fences(&text).into_bytes()
+    } else if name.ends_with(".json") {
+        oracle::known::spans_text(&text).into_bytes()
+    } else {
+        bytes
+    }
+}
+
+/// The known differences in what a bundle run wrote: each file it holds
+/// undone (`undo_file`), a zip rebuilt from the undone files at the run's
+/// moment, and the byte count each line printed redone.
 /// The JS writes these bytes; everything else of the run stays as the Rust
 /// wrote it.
 fn undo_bundle(dir: &Path, stdout: &str, epoch: Option<&str>) -> String {
@@ -73,13 +86,10 @@ fn undo_bundle(dir: &Path, stdout: &str, epoch: Option<&str>) -> String {
             let size = if at.is_dir() {
                 let mut total = 0;
                 for e in fs::read_dir(&at).expect("the folder").flatten() {
-                    let mut text = fs::read(e.path()).expect("a file");
-                    if e.path().extension().is_some_and(|x| x == "hgml") {
-                        let back = oracle::known::fences(&String::from_utf8_lossy(&text));
-                        fs::write(e.path(), &back).expect("the undone burn");
-                        text = back.into_bytes();
-                    }
-                    total += text.len();
+                    let wrote = fs::read(e.path()).expect("a file");
+                    let back = undo_file(&e.file_name().to_string_lossy(), wrote);
+                    fs::write(e.path(), &back).expect("the undone file");
+                    total += back.len();
                 }
                 total
             } else if let (true, Some(ms)) = (at.is_file(), ms) {
@@ -90,12 +100,8 @@ fn undo_bundle(dir: &Path, stdout: &str, epoch: Option<&str>) -> String {
                 let undone: Vec<(String, Vec<u8>)> = entries
                     .into_iter()
                     .map(|(n, b)| {
-                        if n.ends_with(".hgml") {
-                            let back = oracle::known::fences(&String::from_utf8_lossy(&b));
-                            (n, back.into_bytes())
-                        } else {
-                            (n, b)
-                        }
+                        let back = undo_file(&n, b);
+                        (n, back)
                     })
                     .collect();
                 let pairs: Vec<(&str, &[u8])> = undone

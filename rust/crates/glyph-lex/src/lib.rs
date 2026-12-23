@@ -32,6 +32,8 @@ pub struct Token {
     pub delim: Option<&'static str>,
     /// `[logic:calc]`: where the retired colon stands, for the parser to ask.
     pub colon: Option<usize>,
+    /// A `[logic]` fence: where its body starts, for the spans of its lines.
+    pub body_at: Option<usize>,
 }
 
 fn tok(k: &'static str, v: String, s: usize, e: usize) -> Token {
@@ -336,6 +338,7 @@ pub fn tokenize(src: &str) -> Vec<Token> {
                         e,
                         closed: Some(close.is_some()),
                         colon: h.colon,
+                        body_at: Some(h.end),
                         ..Token::default()
                     });
                     i = e;

@@ -202,6 +202,8 @@ impl State<'_, '_> {
 
     fn close_seg(&mut self, cause: &str) {
         let mut names: Vec<String> = Vec::new();
+        /* the outermost command left open: every other one fell inside it */
+        let outermost = self.stack.first().and_then(|&id| self.tree.source_at(id));
         while let Some(closing) = self.stack.pop() {
             let nd = &mut self.tree.nodes[closing];
             nd.auto_closed = Some(true);
@@ -226,7 +228,8 @@ impl State<'_, '_> {
                 format!("<code>;</code> fechou {n} comandos de uma vez ({list}…). Em bloco longo isso costuma fechar mais do \
                          que se pretendia — feche com <code>]</code> o que for parcial."), "MassAutoClose")
                 .en("closed everything", format!("<code>;</code> closed {n} commands at once ({list}…). In a long block that \
-                                                  usually closes more than intended — close what is partial with <code>]</code>.")));
+                                                  usually closes more than intended — close what is partial with <code>]</code>."))
+                .at(outermost));
         }
         self.seg.cause = Some(cause.to_string());
         let seg = std::mem::take(&mut self.seg);
@@ -535,6 +538,7 @@ impl State<'_, '_> {
         }
         let id = self.add(lit);
         self.push_loose(id);
+        let raised = self.diags.len();
         match tk.closed_by {
             Some(by @ ("bracket" | "semi")) => {
                 let ch = if by == "bracket" { "]" } else { ";" };
@@ -567,6 +571,10 @@ impl State<'_, '_> {
                 "<code>'</code> never closed.".into(),
             ),
             _ => {}
+        }
+        /* from its quote to where it ends (D4 a) */
+        if self.diags.len() > raised {
+            self.mark(tk);
         }
         self.pending = None;
     }
@@ -695,6 +703,7 @@ impl State<'_, '_> {
                     .iter()
                     .map(|g| Diag {
                         code_first: true,
+                        at: tk.body_at.map(|b| (b + g.at.0, b + g.at.1)),
                         ..Diag::new(g.sev, g.lab, g.msg.clone(), g.code)
                     })
                     .collect();
@@ -1009,25 +1018,30 @@ pub fn check_references<X: Clone>(tree: &Tree<X>, binds: &[String], g: &mut dyn 
         .flat_map(|sg| tree.walk(&sg.children))
         .collect::<Vec<_>>()
     {
-        /* the literal that writes the name, in the source; inside an
-        expanded body, the call */
-        let own = tree.nodes[id].tok.as_ref().map(|t| (t.s, t.e));
-        let call = tree.source_at(id);
         for v in unbound_refs(tree, id, binds) {
-            let lit = tree.nodes[id]
-                .children
-                .iter()
-                .map(|&c| &tree.nodes[c])
-                .find(|c| c.is_literal() && js_trim(c.v.as_deref().unwrap_or("")) == v)
-                .and_then(|c| c.tok.as_ref().map(|t| (t.s, t.e)));
-            let at = if call == own { lit.or(own) } else { call };
             g(Diag::new("ask", "referência solta",
                         format!("<code>{}</code> é referenciado e nunca ligado. Entrada externa, ou falta a ligação?", esc(&v)),
                         "UnboundReference")
                 .en("unbound reference", format!("<code>{}</code> is referenced and never bound. External input, or a missing binding?", esc(&v)))
-                .at(at));
+                .at(literal_at(tree, id, &v)));
         }
     }
+}
+
+/// The literal that writes `name` under a command, in the source; inside an
+/// expanded body, the call.
+fn literal_at<X: Clone>(tree: &Tree<X>, id: Id, name: &str) -> Option<(usize, usize)> {
+    let at = tree.source_at(id);
+    if tree.in_body(id) {
+        return at;
+    }
+    tree.nodes[id]
+        .children
+        .iter()
+        .map(|&c| &tree.nodes[c])
+        .find(|c| c.is_literal() && js_trim(c.v.as_deref().unwrap_or("")) == name)
+        .and_then(|c| c.tok.as_ref().map(|t| (t.s, t.e)))
+        .or(at)
 }
 
 /// `insideDefinitions`: what a definition `[--name=…]` holds. The body
@@ -1067,7 +1081,9 @@ pub fn collect_bindings<X: Clone>(tree: &mut Tree<X>, g: &mut dyn FnMut(Diag)) -
             g(Diag::new("fix", "nome repetido",
                         format!("<code>{}</code> nomeia mais de um resultado — uma referência não pode dizer qual.", esc(&name)),
                         "DuplicateBinding")
-                .en("name bound twice", format!("<code>{}</code> names more than one result — a reference cannot say which.", esc(&name))));
+                .en("name bound twice", format!("<code>{}</code> names more than one result — a reference cannot say which.", esc(&name)))
+                /* the second naming, where the conflict is written (D2 a) */
+                .at(literal_at(tree, id, &name)));
         } else {
             order.push(name);
         }
@@ -1242,7 +1258,8 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
                              se a intenção era sequência e não escopo, feche com <code>]</code> ou separe com <code>,</code>."), "DeepNesting")
             .en("very deep", format!("{levels} levels of nesting (…{path}). Every <code>[</code> without <code>]</code> goes inside the \
                                       previous one — if you meant a sequence and not a scope, close it with <code>]</code> or separate \
-                                      with <code>,</code>.")));
+                                      with <code>,</code>."))
+            .at(tree.source_at(dn)));
     }
 
     /* a SECTION, a BLOCK or a PT is named by a literal first */

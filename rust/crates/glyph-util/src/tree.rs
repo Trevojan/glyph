@@ -166,8 +166,6 @@ impl<X: Clone> Tree<X> {
         out
     }
 
-    /// Another tree's nodes moved into this arena: the roots of its segments,
-    /// concatenated, as they now stand here.
     /// Where a node stands in the source the author wrote: its token, or,
     /// inside an expanded template body, the outermost call that expanded
     /// it — a body's offsets are offsets in the body, not in the source
@@ -185,6 +183,21 @@ impl<X: Clone> Tree<X> {
         at
     }
 
+    /// Whether an expanded template call holds the node: its token's offsets
+    /// may be offsets in the body.
+    pub fn in_body(&self, id: Id) -> bool {
+        let mut p = self.nodes[id].parent;
+        while let Some(pid) = p {
+            if self.nodes[pid].expanded == Some(true) {
+                return true;
+            }
+            p = self.nodes[pid].parent;
+        }
+        false
+    }
+
+    /// Another tree's nodes moved into this arena: the roots of its segments,
+    /// concatenated, as they now stand here.
     pub fn graft(&mut self, other: Tree<X>) -> Vec<Id> {
         let base = self.nodes.len();
         for mut nd in other.nodes {
@@ -312,7 +325,7 @@ impl Diag {
         self
     }
     /// The source span the diagnostic points at, when it has none yet
-    /// (EMS-004 ORD-0008: a span on every diagnostic of T and N).
+    /// (EMS-004 ORD-0008 and ORD-0009: a span on every diagnostic).
     pub fn at(mut self, at: Option<(usize, usize)>) -> Diag {
         if self.at.is_none() {
             self.at = at;
@@ -348,6 +361,40 @@ pub const SPANNED_T_N: &[&str] = &[
     "LooseCommandWord",
     "LooseDots",
 ];
+
+/// The codes of the groups R, P, L and D, which carry a span in the Rust and
+/// none in the JS (EMS-004 ORD-0009, the Rust only by EX-1 b): the rules', the
+/// templates', a logic block's and the document's. A code that ends in `:` is
+/// a family, one member a rule of the store.
+pub const SPANNED_R_P_L_D: &[&str] = &[
+    "Rule:",
+    "TemplateCycle",
+    "TemplateParamNotLiteral",
+    "TemplateUnknownParam",
+    "TemplateDefinedTwice",
+    "TemplateConstraint:",
+    "UndefinedVariable",
+    "MissingConsequent",
+    "CapFloorNotice",
+    "EmptyLogicLine",
+    "DuplicateBinding",
+    "TruncatedLiteral",
+    "UnterminatedLiteral",
+    "MassAutoClose",
+    "DeepNesting",
+];
+
+/// Whether a diagnostic of this code carries a span the JS does not write.
+pub fn spanned(code: &str) -> bool {
+    SPANNED_T_N.contains(&code)
+        || SPANNED_R_P_L_D
+            .iter()
+            .any(|c| *c == code || (c.ends_with(':') && code.starts_with(c)))
+}
+
+/// What opens the message of a diagnostic a template's body raised: it points
+/// at the call (D3 a), whatever its code, and the JS gives it no span.
+pub const IN_BODY: &str = "no corpo de ";
 
 /// What the JS throws, by its message as V8 words it. Where a pass of the JS
 /// stops on a TypeError, the port stops at the same point and carries the

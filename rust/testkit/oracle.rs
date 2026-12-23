@@ -649,10 +649,12 @@ pub mod known {
     use std::fs;
     use std::sync::OnceLock;
 
-    /// EMS-004 ORD-0008, the Rust only (EX-1 b): every diagnostic of the
-    /// groups T and N carries a span, and the JS's carries none. The undo:
-    /// `at` back to `null` on any object of such a code, wherever it sits in
-    /// the value, so every other byte is still held.
+    /// EMS-004 ORD-0008 and ORD-0009, the Rust only (EX-1 b): every
+    /// diagnostic carries a span, and the JS's carries one for five codes
+    /// alone, never inside a template's body. The undo: `at` back to `null`
+    /// on any object of a code the JS leaves without one, or that a body
+    /// raised, wherever it sits in the value, so every other byte is still
+    /// held.
     pub fn spans(rust: &Json) -> Json {
         undo_spans(rust, false)
     }
@@ -669,9 +671,10 @@ pub mod known {
         match rust {
             Json::Arr(a) => Json::Arr(a.iter().map(|v| undo_spans(v, drop)).collect()),
             Json::Obj(o) => {
-                let spanned = o.iter().any(|(k, v)| {
-                    k == "code"
-                        && matches!(v, Json::Str(c) if glyph_util::tree::SPANNED_T_N.contains(&c.as_str()))
+                let spanned = o.iter().any(|(k, v)| match (k.as_str(), v) {
+                    ("code", Json::Str(c)) => glyph_util::tree::spanned(c),
+                    ("msg" | "message", Json::Str(m)) => m.starts_with(glyph_util::tree::IN_BODY),
+                    _ => false,
                 });
                 Json::Obj(
                     o.iter()

@@ -18,7 +18,7 @@
 use glyph_json::Json;
 use glyph_json::number;
 use glyph_stores::Context;
-use glyph_util::tree::{Diag, Id, Node, Thrown, Tree};
+use glyph_util::tree::{Diag, IN_BODY, Id, Node, Thrown, Tree};
 use glyph_util::{esc, inherited, inherited_text, js_trim};
 use std::sync::Arc;
 
@@ -706,6 +706,7 @@ impl<X: Clone + Default> Expander<'_, '_, X> {
         tree: &mut Tree<X>,
         body: &[Id],
         chain: &[String],
+        call: Option<(usize, usize)>,
     ) -> Result<(), Thrown> {
         let inner: Vec<Id> = tree
             .walk(body)
@@ -716,12 +717,20 @@ impl<X: Clone + Default> Expander<'_, '_, X> {
             })
             .collect();
         for x in inner {
-            self.expand_one(tree, x, chain)?;
+            self.expand_one(tree, x, chain, call)?;
         }
         Ok(())
     }
 
-    fn expand_one(&mut self, tree: &mut Tree<X>, inv: Id, chain: &[String]) -> Result<(), Thrown> {
+    /// `call`: the call the author wrote, which every diagnostic raised while
+    /// it expands points at, at any depth of it (D3 a).
+    fn expand_one(
+        &mut self,
+        tree: &mut Tree<X>,
+        inv: Id,
+        chain: &[String],
+        call: Option<(usize, usize)>,
+    ) -> Result<(), Thrown> {
         if tree.nodes[inv].expanded == Some(true) {
             return Ok(());
         }
@@ -747,7 +756,8 @@ impl<X: Clone + Default> Expander<'_, '_, X> {
             let shown = esc(&[chain, &[key]].concat().join(" → "));
             (self.g)(Diag::new("fix", "ciclo",
                                format!("<code>[--{tpl}</code> se expande dentro de si mesmo ({shown}). Expansão interrompida."), "TemplateCycle")
-                .en("cycle", format!("<code>[--{tpl}</code> expands inside itself ({shown}). Expansion stopped.")));
+                .en("cycle", format!("<code>[--{tpl}</code> expands inside itself ({shown}). Expansion stopped."))
+                .at(call));
             return Ok(());
         }
         let next = [chain, &[key]].concat();
@@ -758,12 +768,12 @@ impl<X: Clone + Default> Expander<'_, '_, X> {
             Def::Own(i) => {
                 let list = tree.nodes[self.sources[i].node].children.clone();
                 let body = tree.copy_nodes(&list);
-                self.expand_inside(tree, &body, &next)?;
+                self.expand_inside(tree, &body, &next, call)?;
                 (body, self.sources[i].params.clone(), None, String::new())
             }
             Def::Inherited(i) => {
                 let body = tree.graft(self.inherited[i].tree.clone());
-                self.expand_inside(tree, &body, &next)?;
+                self.expand_inside(tree, &body, &next, call)?;
                 (body, self.inherited[i].params.clone(), None, String::new())
             }
             Def::Store(def, body) => {
@@ -784,18 +794,14 @@ impl<X: Clone + Default> Expander<'_, '_, X> {
                 over the expanded tree and do not raise them again; `ask`
                 and `note` do */
                 for d in sub.gaps.iter().filter(|d| d.sev == "fix") {
-                    /* raised in the body, it points at the call (D3 a) */
-                    let at = (glyph_util::tree::SPANNED_T_N.contains(&d.code.as_str()))
-                        .then(|| tree.source_at(inv))
-                        .flatten();
                     (self.g)(
                         Diag::new(
                             &d.sev,
                             &d.lab,
-                            format!("no corpo de <code>[--{tpl}</code>: {}", d.msg),
+                            format!("{IN_BODY}<code>[--{tpl}</code>: {}", d.msg),
                             &d.code,
                         )
-                        .at(at),
+                        .at(call),
                     );
                 }
                 let body = tree.graft(sub.tree);
@@ -857,7 +863,8 @@ impl<X: Clone + Default> Expander<'_, '_, X> {
                                         Parâmetro de template é sempre literal: <code>[--{tpl}{form}]</code>."), "TemplateParamNotLiteral")
                 .en("parameter is not a literal",
                     format!("argument {at} of <code>[--{tpl}</code> got <code>{word}</code>. \
-                             A template parameter is always a literal: <code>[--{tpl}{form}]</code>.")));
+                             A template parameter is always a literal: <code>[--{tpl}{form}]</code>."))
+                .at(call));
         }
         for &(node, at) in fills
             .slid
@@ -875,7 +882,8 @@ impl<X: Clone + Default> Expander<'_, '_, X> {
                                         Parâmetro de template é sempre literal: <code>[--{tpl}{shown}]</code>."), "TemplateParamNotLiteral")
                 .en("parameter is not a literal",
                     format!("argument {at} of <code>[--{tpl}</code> got <code>[{what}</code>. \
-                             A template parameter is always a literal: <code>[--{tpl}{shown}]</code>.")));
+                             A template parameter is always a literal: <code>[--{tpl}{shown}]</code>."))
+                .at(call));
         }
 
         let mut children = bind_holes(tree, &body, &mut fills, &params, repeat.as_ref())?;
@@ -894,7 +902,8 @@ impl<X: Clone + Default> Expander<'_, '_, X> {
                                         O que ele traz segue depois do corpo."), "TemplateUnknownParam")
                 .en("unknown parameter",
                     format!("<code>[ph-{ph}</code> names no hole of <code>[--{tpl}</code> (<code>{shown}</code>). \
-                             What it holds follows the body.")));
+                             What it holds follows the body."))
+                .at(call));
         }
         tree.reparent(&children, inv);
         let node = &mut tree.nodes[inv];
@@ -951,7 +960,9 @@ pub fn expand_invocations<X: Clone + Default>(
                         format!("<code>[--{t}=</code> é definido mais de uma vez — uma chamada não pode dizer qual. Vale a primeira."),
                         "TemplateDefinedTwice")
                 .en("tpl defined twice",
-                    format!("<code>[--{t}=</code> is defined more than once — a call cannot say which. The first one holds.")));
+                    format!("<code>[--{t}=</code> is defined more than once — a call cannot say which. The first one holds."))
+                /* the second definition, where the conflict is written (D2 a) */
+                .at(tree.source_at(d)));
             continue;
         }
         let params = holes_of(tree, &tree.nodes[d].children);
@@ -974,7 +985,9 @@ pub fn expand_invocations<X: Clone + Default>(
         parse,
     };
     for inv in invocations {
-        x.expand_one(tree, inv, expanding)?;
+        /* gathered before any expansion, so its token is the author's */
+        let call = tree.nodes[inv].tok.as_ref().map(|t| (t.s, t.e));
+        x.expand_one(tree, inv, expanding, call)?;
     }
     Ok(())
 }
@@ -1099,7 +1112,8 @@ pub fn check_template_constraints<X: Clone>(
                         esc(n(inv).template.as_deref().unwrap_or_default())
                     ),
                     &format!("TemplateConstraint:{}", js_string(c.get("id"))),
-                ));
+                )
+                .at(tree.source_at(inv)));
             }
         }
     }

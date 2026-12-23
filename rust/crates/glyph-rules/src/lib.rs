@@ -244,28 +244,31 @@ pub fn check_rules<X: Clone>(
         false
     };
     let mut seen: HashSet<String> = HashSet::new();
-    let mut fire = |r: &Json, id: String, msg: String, en: String, g: &mut dyn FnMut(Diag)| {
-        if !seen.insert(id) {
-            return;
-        }
-        let (pt, us) = match truthy(r.get("suggest")) {
-            Some(s) => (
-                format!(" <em>Sugestão: {}</em>", esc_v(Some(s))),
-                format!(" <em>Suggestion: {}</em>", esc_v(Some(s))),
-            ),
-            None => (String::new(), String::new()),
+    type At = Option<(usize, usize)>;
+    let mut fire =
+        |r: &Json, id: String, msg: String, en: String, at: At, g: &mut dyn FnMut(Diag)| {
+            if !seen.insert(id) {
+                return;
+            }
+            let (pt, us) = match truthy(r.get("suggest")) {
+                Some(s) => (
+                    format!(" <em>Sugestão: {}</em>", esc_v(Some(s))),
+                    format!(" <em>Suggestion: {}</em>", esc_v(Some(s))),
+                ),
+                None => (String::new(), String::new()),
+            };
+            let label = truthy(r.get("label")).map(|l| js_string(Some(l)));
+            let sev = truthy(r.get("severity")).map_or("ask".into(), |s| js_string(Some(s)));
+            g(Diag::new(
+                &sev,
+                label.as_deref().unwrap_or("regra"),
+                msg + &pt,
+                &format!("Rule:{}", js_string(r.get("id"))),
+            )
+            .en(label.as_deref().unwrap_or("rule"), en + &us)
+            .at(at));
         };
-        let label = truthy(r.get("label")).map(|l| js_string(Some(l)));
-        let sev = truthy(r.get("severity")).map_or("ask".into(), |s| js_string(Some(s)));
-        g(Diag::new(
-            &sev,
-            label.as_deref().unwrap_or("regra"),
-            msg + &pt,
-            &format!("Rule:{}", js_string(r.get("id"))),
-        )
-        .en(label.as_deref().unwrap_or("rule"), en + &us));
-    };
-    let report_pair = |x: Id, y: Id, fire: &mut dyn FnMut(&Json, String, String, String)| {
+    let report_pair = |x: Id, y: Id, fire: &mut dyn FnMut(&Json, String, String, String, At)| {
         let key = pair_key(&canon(x), &canon(y));
         let Some((_, r)) = c.pairs.iter().find(|(k, _)| *k == key) else {
             return;
@@ -280,6 +283,8 @@ pub fn check_rules<X: Clone>(
             format!("{}@{}-{}", js_string(r.get("id")), uid(x), uid(y)),
             format!("{a} com {b} no mesmo alvo — {why}."),
             format!("{a} with {b} on the same target — {why}."),
+            /* the second of the two as the source writes them (D2 a) */
+            tree.source_at(x).max(tree.source_at(y)),
         );
     };
 
@@ -319,7 +324,7 @@ pub fn check_rules<X: Clone>(
                 if let (Some(a), Some(b)) =
                     (first(&js_string(r.get("a"))), first(&js_string(r.get("b"))))
                 {
-                    report_pair(a, b, &mut |r, id, m, e| fire(r, id, m, e, g));
+                    report_pair(a, b, &mut |r, id, m, e, at| fire(r, id, m, e, at, g));
                 }
             }
         }
@@ -336,7 +341,7 @@ pub fn check_rules<X: Clone>(
                     break;
                 }
                 if n(pid).is_canonical() {
-                    report_pair(id, pid, &mut |r, i, m, e| fire(r, i, m, e, g));
+                    report_pair(id, pid, &mut |r, i, m, e, at| fire(r, i, m, e, at, g));
                 }
                 p = n(pid).parent;
             }
@@ -362,6 +367,8 @@ pub fn check_rules<X: Clone>(
                     format!("{}@{}", js_string(o.rule.get("id")), uid(id)),
                     format!("{la} vem antes de {lb} — {why}."),
                     format!("{la} comes before {lb} — {why}."),
+                    /* the second of the two is the one that comes late (D2 a) */
+                    first_at.and_then(|f| tree.source_at(flat[f])),
                     g,
                 );
                 break;
@@ -387,6 +394,7 @@ pub fn check_rules<X: Clone>(
                     format!("{}@{}", js_string(p.rule.get("id")), uid(id)),
                     format!("{t} sem enquadramento antes — {why}."),
                     format!("{t} with no framing before it — {why}."),
+                    tree.source_at(id),
                     g,
                 );
             }
