@@ -30,6 +30,14 @@ command line answers, and a path outside the folder refused as `OutsideFolder`
 (`rust/crates/glyph-cli/tests/series.rs`, 5 of 5 seen failing before the code). It is bundled
 after `ORD-0002` (NUM-1 b); the Regent ratified it, and its two proposals, on 2026-12-11.
 
+[`ORD-0002`](drafts/ORD-0002.pgml), the page by the relay only, is built ahead of its
+bundle (2026-12-23) by PG-1 c of 2026-12-17: both protocols answer `ck`, the digest the page
+names what it merged by; `glyph-transport.js` builds the `GlyphCore` the interface reads from
+the relay, the engine's tables and `esc`, `xesc` and `walk` on the page's side; the JS engine
+and its data leave `PAGE` in `app.rs`, and the page opened from disk says it needs the app.
+`rust/crates/glyph-cli/tests/app.rs` holds that the served page answers no file of the JS
+engine, seen failing before the code. Its draft waits for the Regent's confirmation.
+
 [`ORD-0003`](drafts/ORD-0003.pgml), the window, is built ahead of its bundle (2026-12-22):
 `glyph-shell` stands in [`shell/`](../../../shell/Cargo.toml), a workspace of its own on
 `tauri =2.13.1` with its `Cargo.lock`, builds into `rust/target` beside `glyph`, opens one

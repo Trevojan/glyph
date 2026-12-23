@@ -13,6 +13,16 @@
 
 ---
 
+## 2026-12-17
+
+The Regent's answers in the cloud run of the same day. In force.
+
+| decision | reason |
+|---|---|
+| **The run develops every unit it can code until a question blocks it** | *"proceed what you might code until blocking questions."* |
+| **PG-1 c: the engine answers `ck`, a call of both protocols, and `esc`, `xesc` and `walk` move to the page's side, in `glyph-transport.js`; `PAGE` holds no module of the JS core** | his pick on the card of `ORD-0002`, of a. the helpers written again in `glyph-transport.js`, b. `util.js` and `emit-ast.js` kept in `PAGE`, c. the engine answers `ck` |
+| **The Explorer runs with no terminal window beside it** | *"i want to hide the terminal window. the Explorer needs to be more like a desktop app!"* |
+
 ## 2026-12-11
 
 The Regent's order in the cloud run of the same day. In force.
