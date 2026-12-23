@@ -65,6 +65,18 @@ and a body pointing at its call, was seen failing before the code, and the parse
 every diagnostic of T and N over its 485 runs to a span inside the source (538 of them). It
 is bundled once he confirms the draft, and closes on the `minor` digit.
 
+[`ORD-0009`](drafts/ORD-0009.pgml), the second spans Order, the Rust only (EX-1 b), is drafted
+and built ahead of the confirmation of its draft, committed as `d29c22e` (2026-12-23, on the
+same word): the rules, the templates, a logic block and the document carry `at` — the second of
+two nodes (D2 a), the call the author wrote at any depth of its expansion (D3 a), the line of
+the block, and the culprit of the document (D4 a). What the answers leave to the Order, the
+draft states: a name used and never defined points at the first line that reads it, and `;`
+closing many commands at the outermost one left open. A diagnostic a body raised points at the
+call whatever its code, the five codes the JS spans included. `spans.rs` holds a probe for every
+code of the four groups, seen failing before the code, and the parse oracle holds all 818
+diagnostics of its 485 runs, in both languages, to a span inside the source. It is bundled after
+`ORD-0008`, once he confirms the draft, and closes on the `minor` digit.
+
 ## The queue
 
 | ORD | what it commissions | from the batch | depends on | stands on |

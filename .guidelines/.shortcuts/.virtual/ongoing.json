@@ -109,12 +109,15 @@
       "id": "DIAG-SPANS",
       "title": "um intervalo de fonte em todo diagnóstico, para o editor sublinhar onde o problema está",
       "state": "review",
-      "next": "EMS-004 ORD-0008, T and N in the Rust only (EX-1 b), built ahead of its draft's confirmation as 52bb7ea; waits for the Regent to confirm the draft, then bundled, closing on the minor digit; ORD-0009, R, P, L and D, has no draft yet",
+      "next": "EMS-004 ORD-0008 (T and N, 52bb7ea) and ORD-0009 (R, P, L and D, d29c22e), the Rust only (EX-1 b), both built ahead of the confirmation of their drafts; waits for the Regent to confirm the two, then bundled in order, each closing on the minor digit",
       "source": "issue #13, INTAKE-VSCODE-AUTHORING.md §7",
       "where": [
         ".guidelines/.orders/INTAKE-DIAG-SPANS.md",
         "scripts/core/parser.js",
         "rust/crates/glyph-parse/src/lib.rs",
+        "rust/crates/glyph-logic/src/lib.rs",
+        "rust/crates/glyph-rules/src/lib.rs",
+        "rust/crates/glyph-templates/src/lib.rs",
         "rust/crates/glyph-parse/tests/spans.rs",
         "rust/testkit/oracle.rs"
       ],
