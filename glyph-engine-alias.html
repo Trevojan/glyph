@@ -170,16 +170,22 @@
   </footer>
 </div>
 
-<!-- The data stores stay classic: they are global-assigning IIFEs and classic
-     scripts run during parsing, so their globals exist before any module does.
-     The core and the interface are modules — the core because ESM is what
-     removed the need for a bundler when it was split (HGML_PLAN D1), and the
-     interface because modules are deferred: a classic glyph-ui.js would run
-     BEFORE the module core and find no GlyphCore at all. Modules execute in
-     document order, so the two below stay ordered. -->
-<script src="scripts/glyph-data.js"></script>
+<!-- The page holds no file of the JS engine (EMS-004 ORD-0002): the engine is
+     the app's, asked at `/engine` on the page's own origin, and
+     glyph-transport.js builds the GlyphCore the interface reads before
+     glyph-ui.js runs; modules execute in document order. The moulds and the
+     icons stay classic, global-assigning IIFEs. A browser refuses a module over
+     file://, so the classic script below says the page needs the app. -->
+<script>
+  if (location.protocol === "file:") document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML =
+      '<p style="font:14px ui-monospace,monospace;padding:2rem;line-height:1.6">' +
+      '<strong>Glyph needs the app.</strong><br>' +
+      'This page answers through the engine the app serves. Open Glyph from the Start menu, ' +
+      'or run <code>glyph --serve</code>.</p>';
+  });
+</script>
 <script src="scripts/glyph-moulds.js"></script>
 <script src="scripts/glyph-icons.js"></script>
-<script type="module" src="scripts/glyph-parser.js"></script>
 <script type="module" src="scripts/glyph-transport.js"></script>
 <script type="module" src="scripts/glyph-ui.js"></script>

@@ -87,7 +87,7 @@ fn the_app_serves_its_page_and_answers_the_engine_on_one_origin() {
     let app = serve(&home);
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
 
-    let (head, page) = http(app.port, "GET", "/glyph-engine-alias.html?engine=relay", "");
+    let (head, page) = http(app.port, "GET", "/glyph-engine-alias.html", "");
     assert!(
         head.starts_with("HTTP/1.1 200") && head.contains("text/html"),
         "{head}"
@@ -97,18 +97,35 @@ fn the_app_serves_its_page_and_answers_the_engine_on_one_origin() {
         std::fs::read(repo.join("glyph-engine-alias.html")).unwrap(),
         "the page is the repository's"
     );
-    let (head, module) = http(app.port, "GET", "/scripts/core/parser.js", "");
+    let (head, module) = http(app.port, "GET", "/scripts/glyph-transport.js", "");
     assert!(head.contains("text/javascript"), "{head}");
     assert_eq!(
         module,
-        std::fs::read(repo.join("scripts/core/parser.js")).unwrap()
+        std::fs::read(repo.join("scripts/glyph-transport.js")).unwrap()
     );
     let (head, _) = http(app.port, "GET", "/", "");
     assert!(
-        head.starts_with("HTTP/1.1 302")
-            && head.contains("Location: /glyph-engine-alias.html?engine=relay"),
+        head.starts_with("HTTP/1.1 302") && head.contains("Location: /glyph-engine-alias.html\r\n"),
         "{head}"
     );
+    /* the page by the relay only (EMS-004 ORD-0002): no file of the JS engine */
+    let mut engine = vec![
+        "scripts/glyph-parser.js".to_string(),
+        "scripts/glyph-data.js".to_string(),
+    ];
+    for f in std::fs::read_dir(repo.join("scripts/core"))
+        .unwrap()
+        .flatten()
+    {
+        engine.push(format!("scripts/core/{}", f.file_name().to_string_lossy()));
+    }
+    for f in &engine {
+        let (head, _) = http(app.port, "GET", &format!("/{f}"), "");
+        assert!(
+            head.starts_with("HTTP/1.1 404"),
+            "the page holds {f}: {head}"
+        );
+    }
     let (head, _) = http(app.port, "GET", "/Cargo.toml", "");
     assert!(
         head.starts_with("HTTP/1.1 404"),

@@ -50,7 +50,7 @@ use std::process::{Child, Command};
 use std::sync::Arc;
 
 pub const PORT: u16 = 8732;
-const ENTRY: &str = "/glyph-engine-alias.html?engine=relay";
+const ENTRY: &str = "/glyph-engine-alias.html";
 
 macro_rules! page {
     ($($path:literal),* $(,)?) => {
@@ -58,34 +58,21 @@ macro_rules! page {
     };
 }
 
-/// The page and every script it loads, as the repository holds them.
+/// The page and every script it loads, as the repository holds them: the
+/// interface only, since the engine answering `/engine` is this binary and no
+/// file of the JS engine is on the page (EMS-004 ORD-0002).
 pub const PAGE: &[(&str, &[u8])] = page!(
     "glyph-engine-alias.html",
     "glyph-engine.css",
     ".scope/asset/favicon.ico",
-    "scripts/glyph-data.js",
     "scripts/glyph-edit.js",
     "scripts/glyph-graph.js",
     "scripts/glyph-icons.js",
     "scripts/glyph-moulds.js",
-    "scripts/glyph-parser.js",
     "scripts/glyph-plane.js",
     "scripts/glyph-transport.js",
     "scripts/glyph-ui.js",
     "scripts/glyph-zip.js",
-    "scripts/core/burn.js",
-    "scripts/core/emit-ast.js",
-    "scripts/core/emit-xml.js",
-    "scripts/core/inverse.js",
-    "scripts/core/lexer.js",
-    "scripts/core/logic.js",
-    "scripts/core/parser.js",
-    "scripts/core/rules.js",
-    "scripts/core/stores.js",
-    "scripts/core/templates.js",
-    "scripts/core/util.js",
-    "scripts/core/version.js",
-    "scripts/core/vocabulary.js",
 );
 
 /// The stores the installer seeds: the repository's, the basic ones.

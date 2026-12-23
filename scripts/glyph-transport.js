@@ -1,12 +1,14 @@
 /**
- * glyph-transport.js — the page's engine, behind one switch (EMS-001 ORD-0011).
+ * glyph-transport.js — the page's engine, the relay only (EMS-004 ORD-0002).
  *
- * With `engine=relay` in the page's address, the calls glyph-ui.js makes go to
- * `POST /engine` on the page's own origin, one request each, which serve-dev.js
- * relays to the Rust `glyph-engine` (`--engine rust`) or to glyph-protocol.js
- * (ADR B). Without it the page runs on the JS core, untouched. Only the calls and
- * the tables are swapped, on the same GlyphCore object and before glyph-ui.js
- * reads it; `esc`, `xesc` and `walk` stay the JS core's.
+ * The calls glyph-ui.js makes go to `POST /engine` on the page's own origin, one
+ * request each: `glyph --serve` answers them with the Rust engine, and serve-dev.js
+ * relays them to the Rust `glyph-engine` (`--engine rust`) or to glyph-protocol.js
+ * (ADR B). The page holds no file of the JS engine: this module builds the
+ * GlyphCore glyph-ui.js reads, from the calls, the engine's tables and the
+ * interface's own helpers, `esc`, `xesc` and `walk`, before glyph-ui.js reads it;
+ * the digest that names what the page merged is the engine's `ck` (PG-1 c).
+ * Opened from disk, the page has no engine to ask, and says it needs the app.
  *
  * The tables are the engine's, asked once, at load (EMS-002 ORD-0032, the Regent
  * on 2026-10-21), and `classify` answers from them with no request — one a
@@ -30,8 +32,27 @@
  */
 "use strict";
 
-export const RELAY = typeof location !== "undefined" &&
-  new URLSearchParams(location.search).get("engine") === "relay";
+/* a page served over http has the engine at `/engine`; Node, which imports this
+   module for the suite, has no page */
+export const RELAY = typeof location !== "undefined" && /^https?:$/.test(location.protocol);
+
+/* the interface's own helpers, written on the page's side as util.js writes
+   them, since no module of the JS core is on the page (PG-1 c) */
+export function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+export const xesc = esc;
+export function walk(list, fn) {
+  var stack = [], i;
+  for (i = (list || []).length - 1; i >= 0; i--) stack.push(list[i]);
+  while (stack.length) {
+    var nd = stack.pop();
+    fn(nd);
+    var kids = nd.children;
+    if (kids && kids.length) for (i = kids.length - 1; i >= 0; i--) stack.push(kids[i]);
+  }
+}
 
 /* one request line, one answer; what the engine throws is thrown here */
 export function ask(q) {
@@ -100,7 +121,7 @@ export function relayCore(given, send) {
       Object.keys(all).forEach(k => {
         if (JSON.stringify(all[k]) !== JSON.stringify(engine[k])) kept[k] = all[k];
       });
-      differ = Object.keys(kept).length ? { digest: globalThis.GlyphCore.ck(JSON.stringify(kept)), templates: kept } : null;
+      differ = Object.keys(kept).length ? { digest: request({ call: "ck", text: JSON.stringify(kept) }), templates: kept } : null;
       return all;
     },
     tokenize(src) {
@@ -139,14 +160,14 @@ export function relayCore(given, send) {
        the relay makes no call of the JS core */
     toAST: (src, o) => request(stores({ call: "toAST", src: String(src == null ? "" : src), lang: lang(o), ...session(o),
                                         ...(o && o.projection === "panel" ? { projection: "panel" } : {}) })),
-    fromAST: (env, o) => request({ call: "fromAST", ast: env, lang: lang(o) })
+    fromAST: (env, o) => request({ call: "fromAST", ast: env, lang: lang(o) }),
+    ck: text => request({ call: "ck", text: String(text == null ? "" : text) })
   };
 }
 
-if (RELAY && globalThis.GlyphCore) {
-  Object.assign(globalThis.GlyphCore, relayCore());
+if (RELAY) {
   const { ELEMENT_INPUT, BLENDS, templates, ...read } = engineTables();
-  Object.assign(globalThis.GlyphCore, read);
+  globalThis.GlyphCore = { ...read, ...relayCore(), esc: esc, xesc: xesc, walk: walk };
   /* the list the page offers and merges over is the engine's */
-  if (globalThis.GlyphTemplates) globalThis.GlyphTemplates.templates = templates;
+  globalThis.GlyphTemplates = { templates: templates };
 }

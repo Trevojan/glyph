@@ -109,13 +109,12 @@ It serves at `http://localhost:8731` (reachable from other devices on the same
 network) with `Cache-Control: no-store`, so an edited `.js` needs only a reload.
 `POST /engine` takes one JSON request and answers one JSON line, from
 `scripts/glyph-protocol.js` or, with `--engine rust`, from the Rust
-`glyph-engine`. The app goes through the relay when its address carries
-`?engine=relay`; otherwise it runs the JS core in the page.
+`glyph-engine`. The page answers through that relay only: it holds no file of
+the JS engine, and `glyph --serve` serves the same page with the Rust engine
+behind it.
 
-> **Serve it; do not open the HTML from disk.** `glyph-engine-alias.html` loads
-> the parser and the UI as ES modules, which a browser refuses over `file://`.
-> The HTML and the CSS still load, so the page draws and nothing responds — it
-> looks like a frozen app, not a load error.
+> **Serve it; do not open the HTML from disk.** Opened from disk, the page has
+> no engine to ask and says it needs the app.
 
 ### The command line
 

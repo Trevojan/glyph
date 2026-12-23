@@ -4967,7 +4967,12 @@ async function runRelay() {
   /* a request carries only what differs, named by its digest (question 11, c):
      nothing the page holds as the engine holds it, and an empty set is no field */
   const sets = [];
-  const spy = TRANSPORT.relayCore(tables, q => { sets.push(q.differ); return q.call === "parse" ? { ast: { segments: [] }, gaps: [], commands: 0 } : ""; });
+  /* the digest is the engine's ck (EMS-004 ORD-0002): the spy answers it as the engine does, and it carries no templates */
+  const spy = TRANSPORT.relayCore(tables, q => {
+    if (q.call === "ck") return answered(q).ok;
+    sets.push(q.differ);
+    return q.call === "parse" ? { ast: { segments: [] }, gaps: [], commands: 0 } : "";
+  });
   spy.useTemplates({ templates: TPL.templates });
   spy.parse("[nt'a']");
   const mine = { mine: { body: "[nt'mine']" } };
@@ -5200,6 +5205,9 @@ if (EXPORT_ORACLE) {
     ask({ call: "toAST", src: src, differ: differ, projection: "panel", lang: "pt", session: false });
     ask({ call: "parse", src: src, differ: differ, lang: "pt", session: false });
   }));
+  /* the digest the page names what it merged by, from the engine (EMS-004 ORD-0002) */
+  OVERS.forEach(t => ask({ call: "ck", text: JSON.stringify(t) }));
+  ["{\"call\":\"ck\"}", "{\"call\":\"ck\",\"text\":7}", "{\"call\":\"ck\",\"text\":\"ñandú 𝒳\"}"].forEach(ask);
   const OVER = carry(OVERS[1]);
   [{ call: "tables", differ: OVER }, { call: "classify", name: "crit", differ: OVER }, { call: "zz", differ: OVER },
    { call: "zz", differ: 7 }, { call: "toXML", src: "[--mine]", differ: { digest: "0", templates: OVERS[1] } },
