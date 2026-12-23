@@ -35,6 +35,10 @@
  *   {"call":"fromAST","ast":E}             the way back the plane writes the
  *                                          source by (EMS-004 ORD-0001): E is
  *                                          the envelope itself, not its text
+ *   {"call":"ck","text":T}                 the digest the page names the
+ *                                          templates it merged by, so the page
+ *                                          holds no file of the JS engine
+ *                                          (EMS-004 ORD-0002, PG-1 c)
  *
  * Any request may carry "lang": "pt" or "en", and "session": false, which the
  * page's template bodies parse with. A field that is not a string
@@ -68,7 +72,7 @@ export const STORES = {
 };
 
 export const CALLS = ["tables", "tokenize", "classify", "suggest", "elName", "parseLogic", "expandExpr", "freeVars",
-                      "parse", "toXML", "toAST", "toHGML", "fromXML", "fromAST"];
+                      "parse", "toXML", "toAST", "toHGML", "fromXML", "fromAST", "ck"];
 
 const BAD = JSON.stringify({ thrown: "bad request" });
 
@@ -116,6 +120,7 @@ function run(q) {
     case "toHGML":     return G.toHGML(str("src"), o);
     case "fromXML":    return G.fromXML(str("xml"), o);
     case "fromAST":    return G.fromAST(q.ast, o);
+    case "ck":         return G.ck(str("text"));
     default:           throw new Error("no such call");
   }
 }

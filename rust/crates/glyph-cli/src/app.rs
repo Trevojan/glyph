@@ -28,6 +28,11 @@
 //! Where Edge is missing the page opens in the default browser and the engine stays
 //! up until its console closes.
 //!
+//! EMS-004 ORD-0003: the window is `glyph-shell` where it stands beside this
+//! binary, ahead of Edge: the build writes it into the same folder, and
+//! `--install` copies it beside the installed copy. The engine stops when the
+//! shell ends, its last window closed; no profile is waited on for it.
+//!
 //! The installed copy is this binary marked as a Windows program, so the shortcut
 //! opens no console behind the window; the binary itself stays a console program,
 //! because it is also the CLI.
@@ -49,7 +54,7 @@ use std::process::{Child, Command};
 use std::sync::Arc;
 
 pub const PORT: u16 = 8732;
-const ENTRY: &str = "/glyph-engine-alias.html?engine=relay";
+const ENTRY: &str = "/glyph-engine-alias.html";
 
 macro_rules! page {
     ($($path:literal),* $(,)?) => {
@@ -57,34 +62,21 @@ macro_rules! page {
     };
 }
 
-/// The page and every script it loads, as the repository holds them.
+/// The page and every script it loads, as the repository holds them: the
+/// interface only, since the engine answering `/engine` is this binary and no
+/// file of the JS engine is on the page (EMS-004 ORD-0002).
 pub const PAGE: &[(&str, &[u8])] = page!(
     "glyph-engine-alias.html",
     "glyph-engine.css",
     ".scope/asset/favicon.ico",
-    "scripts/glyph-data.js",
     "scripts/glyph-edit.js",
     "scripts/glyph-graph.js",
     "scripts/glyph-icons.js",
     "scripts/glyph-moulds.js",
-    "scripts/glyph-parser.js",
     "scripts/glyph-plane.js",
     "scripts/glyph-transport.js",
     "scripts/glyph-ui.js",
     "scripts/glyph-zip.js",
-    "scripts/core/burn.js",
-    "scripts/core/emit-ast.js",
-    "scripts/core/emit-xml.js",
-    "scripts/core/inverse.js",
-    "scripts/core/lexer.js",
-    "scripts/core/logic.js",
-    "scripts/core/parser.js",
-    "scripts/core/rules.js",
-    "scripts/core/stores.js",
-    "scripts/core/templates.js",
-    "scripts/core/util.js",
-    "scripts/core/version.js",
-    "scripts/core/vocabulary.js",
 );
 
 /// The stores the installer seeds: the repository's, the basic ones.
@@ -296,20 +288,53 @@ fn edge() -> Option<PathBuf> {
         .find(|p| p.is_file())
 }
 
-fn open_window(url: &str) -> Option<Child> {
+/// The shell's file name, as the build writes it.
+const SHELL: &str = if cfg!(windows) {
+    "glyph-shell.exe"
+} else {
+    "glyph-shell"
+};
+
+/// `glyph-shell` beside this binary (EMS-004 ORD-0003).
+fn shell() -> Option<PathBuf> {
+    let p = std::env::current_exe().ok()?.parent()?.join(SHELL);
+    p.is_file().then_some(p)
+}
+
+/// A window the engine stops with: the process started, and, for Edge, the
+/// `lockfile` the browser holds on the window's profile for as long as it runs.
+struct Window {
+    child: Child,
+    lock: Option<PathBuf>,
+}
+
+fn open_shell(url: &str) -> Option<Window> {
+    let child = hidden(Command::new(shell()?).arg(url)).spawn().ok()?;
+    Some(Window { child, lock: None })
+}
+
+fn open_edge(url: &str) -> Option<Window> {
     let profile = places().ok()?.profile;
-    Command::new(edge()?)
+    let child = Command::new(edge()?)
         .args([
             format!("--app={url}"),
             format!("--user-data-dir={}", profile.display()),
         ])
         .args(["--no-first-run", "--no-default-browser-check"])
         .spawn()
-        .ok()
+        .ok()?;
+    Some(Window {
+        child,
+        lock: Some(profile.join("lockfile")),
+    })
+}
+
+fn open_window(url: &str) -> Option<Window> {
+    open_shell(url).or_else(|| open_edge(url))
 }
 
 /// The app's window, and `None` when the page went to the default browser.
-fn show(url: &str) -> Option<Child> {
+fn show(url: &str) -> Option<Window> {
     let window = open_window(url);
     if window.is_none() {
         open_browser(url);
@@ -320,11 +345,12 @@ fn show(url: &str) -> Option<Child> {
 /// The installed copy and the copy `detach` starts have no console: where
 /// Edge is missing, one opens to say where the app is and to stop it, as the
 /// console of `glyph --serve` does.
-fn console_window(url: &str) -> Option<Child> {
+fn console_window(url: &str) -> Option<Window> {
     let line = format!(
         "title Glyph & echo Glyph is running at {url} - close this window to stop it & pause >nul"
     );
-    Command::new("cmd").args(["/c", &line]).spawn().ok()
+    let child = Command::new("cmd").args(["/c", &line]).spawn().ok()?;
+    Some(Window { child, lock: None })
 }
 
 /// An engine of this app already holds the port: it answers a request, and a
@@ -395,8 +421,7 @@ pub fn serve(port: u16, open: bool, orders: Option<&str>) -> i32 {
             None
         }
     });
-    if let Some(mut child) = stops_the_engine {
-        let lock = places().ok().map(|p| p.profile.join("lockfile"));
+    if let Some(Window { mut child, lock }) = stops_the_engine {
         std::thread::spawn(move || {
             let _ = child.wait();
             /* Edge hands a launch to the browser already on the profile and ends at once */
@@ -425,6 +450,8 @@ pub fn serve(port: u16, open: bool, orders: Option<&str>) -> i32 {
 pub struct Places {
     pub dir: PathBuf,
     pub exe: PathBuf,
+    /// The window, `glyph-shell`, beside the installed copy (EMS-004 ORD-0003).
+    pub shell: PathBuf,
     pub icon: PathBuf,
     pub shortcut: Option<PathBuf>,
     pub stores: PathBuf,
@@ -444,6 +471,7 @@ pub fn places() -> Result<Places, String> {
     });
     Ok(Places {
         exe: dir.join("glyph.exe"),
+        shell: dir.join("glyph-shell.exe"),
         icon: dir.join("glyph.ico"),
         shortcut,
         stores: stores_dir().ok_or("APPDATA is not set")?,
@@ -511,6 +539,11 @@ pub fn install(register: bool) -> Result<Places, String> {
         let bytes = std::fs::read(&me).map_err(|e| format!("{}: {e}", me.display()))?;
         std::fs::write(&p.exe, windowed(bytes)?)
             .map_err(|e| format!("{}: {e}", p.exe.display()))?;
+    }
+    if let Some(sh) = shell()
+        && !same_file(&sh, &p.shell)
+    {
+        std::fs::copy(&sh, &p.shell).map_err(|e| format!("{}: {e}", p.shell.display()))?;
     }
     let icon = PAGE
         .iter()
@@ -604,16 +637,19 @@ pub fn uninstall(register: bool) -> Result<Places, String> {
     if same_file(&me, &p.exe) {
         /* a running binary cannot remove itself: a shell does it once this one has ended */
         let line = format!(
-            "ping -n 3 127.0.0.1 >nul & del /f /q \"{}\" & rmdir \"{}\"",
+            "ping -n 3 127.0.0.1 >nul & del /f /q \"{}\" \"{}\" & rmdir \"{}\"",
             p.exe.display(),
+            p.shell.display(),
             p.dir.display()
         );
         hidden(Command::new("cmd").args(["/c", &line]))
             .spawn()
             .map_err(|e| e.to_string())?;
     } else {
-        if p.exe.exists() {
-            std::fs::remove_file(&p.exe).map_err(|e| format!("{}: {e}", p.exe.display()))?;
+        for f in [&p.exe, &p.shell] {
+            if f.exists() {
+                std::fs::remove_file(f).map_err(|e| format!("{}: {e}", f.display()))?;
+            }
         }
         let _ = std::fs::remove_dir(&p.dir);
     }

@@ -23,8 +23,8 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
   if (!Core) {
     document.body.innerHTML =
       '<p style="font:14px ui-monospace,monospace;padding:2rem;line-height:1.6">' +
-      '<strong>glyph-parser.js não carregou.</strong><br>' +
-      'Este arquivo depende do módulo. Mantenha os dois na mesma pasta.</p>';
+      '<strong>O motor não respondeu.</strong><br>' +
+      'A página responde pelo motor do app. Abra o Glyph pelo menu Iniciar, ou rode <code>glyph --serve</code>.</p>';
     return;
   }
 

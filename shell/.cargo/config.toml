@@ -1,0 +1,3 @@
+# The shell lands beside the engine's binaries, so the launcher finds it next to glyph.
+[build]
+target-dir = "../rust/target"
