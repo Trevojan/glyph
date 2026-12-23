@@ -90,8 +90,9 @@ output goes to another program or with `--no-open`. `--port N` and
 `--no-open` adjust `--serve`; `--no-register` leaves the registry alone.
 
 `--orders <folder>` opens a folder of Orders for the page: `GET /orders` lists its
-series and loose Orders, `GET /orders/EMS-###` reads a series (its `EMS.json`,
-register, spec and Orders), and `GET /orders/EMS-###/ORD-####` an Order's files.
+series, the loose Orders, those of `NEM/` and the repair queue,
+`GET /orders/EMS-###` reads a series (its `EMS.json`, register, spec and Orders),
+and `GET /orders/EMS-###/ORD-####` an Order's files.
 `POST /orders/check`, `/orders/repair` and `/orders/bundle` (`application/json`)
 run the matching command over that folder and answer `{"code","out","err"}`, byte
 for byte what the command line answers. A path outside the folder is refused as
@@ -326,7 +327,7 @@ generated `expansions.json` beside its source `expansions.txt`.
 | `glyph-engine-alias.html` · `glyph-engine.css` | the app — interface only |
 | `scripts/glyph-parser.js` | the core's public face, assembled from `scripts/core/` |
 | `scripts/core/` | the JS engine, thirteen modules: `util ← vocabulary ← stores ← lexer ← logic ← {templates, rules} ← parser ← emit-xml ← {emit-ast, burn}`, plus `inverse`; `node scripts/seam-graph.js` prints it |
-| `scripts/glyph-ui.js` · `glyph-moulds.js` | interface and moulds (pt-BR) |
+| `scripts/glyph-ui.js` · `glyph-series.js` · `glyph-moulds.js` | interface, its Orders card, and the moulds (pt-BR) |
 | `scripts/glyph-cli.js` · `glyph-zip.js` | the JS command line and its zip writer |
 | `scripts/glyph-protocol.js` · `glyph-transport.js` | the engine as a process, and the app's switch to it |
 | `scripts/serve-dev.js` | the Node server and `POST /engine` relay |

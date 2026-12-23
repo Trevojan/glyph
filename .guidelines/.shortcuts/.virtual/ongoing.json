@@ -324,10 +324,11 @@
         "rust/crates/glyph-protocol/src/lib.rs",
         "shell/src/main.rs",
         "scripts/glyph-protocol.js",
+    "scripts/glyph-series.js",
         "scripts/glyph-transport.js",
         "scripts/glyph-ui.js"
       ],
-      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 5.13.10.13 by VER-2 a); ORD-0001 bundled and open, built as 37bd4fb and ratified on 2026-12-11, closing at 4.7.10.10 once VER-3 says how the EMS.json engine moves; ORD-0004 built ahead of its bundle, committed as 199215e and ratified on 2026-12-11, bundled after ORD-0002 (NUM-1 b); ORD-0003 confirmed and built ahead of its bundle on 2026-12-22 (glyph-shell in shell/ on tauri =2.13.1, the launcher in app.rs), its val waiting for the Regent's machine and SH-1 for his answer; ORD-0002 built ahead of its bundle on 2026-12-23 by PG-1 c (ck in both protocols, the page by the relay only); the drafts of ORD-0002 and ORD-0008 (the Rust only, EX-1 b) wait for his confirmation; step 7 answered whole and stands on ORD-0005 only"
+      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 5.13.10.13 by VER-2 a); ORD-0001 bundled and open, built as 37bd4fb and ratified on 2026-12-11, closing at 4.7.10.10 once VER-3 says how the EMS.json engine moves; ORD-0004 built ahead of its bundle, committed as 199215e and ratified on 2026-12-11, bundled after ORD-0002 (NUM-1 b); ORD-0003 confirmed and built ahead of its bundle on 2026-12-22 (glyph-shell in shell/ on tauri =2.13.1, the launcher in app.rs), its val waiting for the Regent's machine and SH-1 for his answer; ORD-0002 built ahead of its bundle on 2026-12-23 by PG-1 c (ck in both protocols, the page by the relay only); the drafts of ORD-0002 and ORD-0008 (the Rust only, EX-1 b) wait for his confirmation; ORD-0005 drafted and built in part as 0401ebf on 2026-12-23, EM-1 to EM-4 of INTAKE-EMS-SURFACE.md waiting for him; step 7 answered whole and stands on ORD-0005 only"
     },
     {
       "id": "PRE-GATE",

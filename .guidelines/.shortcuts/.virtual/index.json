@@ -1,7 +1,7 @@
 {
   "note": "written by glyph-vpath build, EMS-002; never edited by hand",
   "depth": 2,
-  "next": 4358,
+  "next": 4364,
   "files": {
     ".guidelines/.changelog/README.md": {
       "nodes": [
@@ -4084,12 +4084,12 @@
     },
     ".guidelines/.orders/EMS-004/README.md": {
       "nodes": [
-        ["n4275", "", 0, 8220, 1, 125, "26201698ad247a00", "", ""],
-        ["n4276", "ems-004--the-explorer", 0, 8220, 1, 125, "26201698ad247a00", "b53d26808e120800", "n4275"],
-        ["n4277", "the-open-order", 691, 5941, 13, 67, "d6b45890f0ea1800", "95c65db00feec480", "n4276"],
-        ["n4278", "the-queue", 5941, 6936, 80, 17, "633ff5b84700fc00", "4958a93ef10dfce0", "n4276"],
-        ["n4279", "the-version-computed-at-once", 6936, 8196, 97, 26, "6edcae1802e89680", "3e3d788c3eedb600", "n4276"],
-        ["n4280", "closed-orders", 8196, 8220, 123, 3, "4e1ab5a06a521e00", "867600c89167fe00", "n4276"]
+        ["n4275", "", 0, 8921, 1, 134, "a55cffbc74027000", "", ""],
+        ["n4276", "ems-004--the-explorer", 0, 8921, 1, 134, "a55cffbc74027000", "1fcfafc382845200", "n4275"],
+        ["n4277", "the-open-order", 691, 6642, 13, 76, "26fa3f20ea7d41c0", "25da07c8a6b42000", "n4276"],
+        ["n4278", "the-queue", 6642, 7637, 89, 17, "633ff5b84700fc00", "4958a93ef10dfce0", "n4276"],
+        ["n4279", "the-version-computed-at-once", 7637, 8897, 106, 26, "6edcae1802e89680", "3e3d788c3eedb600", "n4276"],
+        ["n4280", "closed-orders", 8897, 8921, 132, 3, "4e1ab5a06a521e00", "867600c89167fe00", "n4276"]
       ]
     },
     ".guidelines/.orders/EMS-004/drafts/ORD-0001.pgml": {
@@ -4110,6 +4110,11 @@
     ".guidelines/.orders/EMS-004/drafts/ORD-0004.pgml": {
       "nodes": [
         ["n4284", "", 0, 1138, 1, 14, "0761c3b07be48a00", "", ""]
+      ]
+    },
+    ".guidelines/.orders/EMS-004/drafts/ORD-0005.pgml": {
+      "nodes": [
+        ["n4358", "", 0, 1710, 1, 20, "64aff94a2d919800", "", ""]
       ]
     },
     ".guidelines/.orders/EMS-004/drafts/ORD-0008.pgml": {
@@ -4364,6 +4369,15 @@
         ["n3500", "3-the-proposed-shape", 3336, 3878, 49, 20, "6770e970b1a12000", "537f1d64f518de00", "n3497"],
         ["n3501", "4-the-questions", 3878, 6676, 69, 55, "9fba471011478200", "83ecb3d0d635aa00", "n3497"],
         ["n3612", "5-the-answers--2026-11-21", 6676, 8078, 124, 18, "6576f38ecddd9000", "e35f1778ede3f700", "n3497"]
+      ]
+    },
+    ".guidelines/.orders/INTAKE-EMS-SURFACE.md": {
+      "nodes": [
+        ["n4359", "", 0, 4039, 1, 61, "bf5432c0191929c0", "", ""],
+        ["n4360", "intake--the-ems-surface-what-its-order-still-asks", 0, 4039, 1, 61, "bf5432c0191929c0", "7c9c4ab0e2f91180", "n4359"],
+        ["n4361", "1-what-the-page-does", 360, 1107, 8, 13, "2e038984a3a85400", "78ffc3be84b40580", "n4360"],
+        ["n4362", "2-what-it-does-not-do", 1107, 1968, 21, 11, "6338d7542f8897a0", "d64878e8b6a2f0c0", "n4360"],
+        ["n4363", "3-the-questions", 1968, 4039, 32, 30, "a9fdf366d2cfdd00", "51637d5655cc3400", "n4360"]
       ]
     },
     ".guidelines/.orders/INTAKE-EXPLORER.md": {
@@ -4983,12 +4997,12 @@
     },
     ".guidelines/.orders/README.md": {
       "nodes": [
-        ["n2777", "", 0, 5059, 1, 74, "2c5fc244f14d22d8", "", ""],
-        ["n2778", "orders--the-contract-that-dispatches-the-work", 0, 5059, 1, 74, "2c5fc244f14d22d8", "8c345914206a0400", "n2777"],
+        ["n2777", "", 0, 5168, 1, 75, "e8e58dc8a9ae3600", "", ""],
+        ["n2778", "orders--the-contract-that-dispatches-the-work", 0, 5168, 1, 75, "e8e58dc8a9ae3600", "4edb5830b280ef80", "n2777"],
         ["n2779", "numbering", 765, 1256, 12, 13, "80df8cc4d8e9d400", "f72b98e42830dec0", "n2778"],
         ["n2780", "the-open-order", 1256, 1674, 25, 9, "4abd04c863106c00", "d6395bbc0362da00", "n2778"],
         ["n2781", "closed-orders", 1674, 2581, 34, 14, "bfa7eb9809fea800", "8d0f8730e67e2c00", "n2778"],
-        ["n2782", "intake--what-arrived-while-an-order-was-open", 2581, 5059, 48, 27, "b7cc3854a2365200", "daf7c8e0a2bfd800", "n2778"]
+        ["n2782", "intake--what-arrived-while-an-order-was-open", 2581, 5168, 48, 28, "d61e5db839b8d000", "50b6f0a863419700", "n2778"]
       ]
     },
     ".guidelines/.orders/parked/restructure-glyph-repo/ORD-0011.hgml": {
@@ -5127,8 +5141,8 @@
     },
     ".guidelines/.plan/README.md": {
       "nodes": [
-        ["n1142", "", 0, 36158, 1, 403, "c6a1d1d846686800", "", ""],
-        ["n1143", "plano--o-que-vem-a-seguir", 0, 36158, 1, 403, "c6a1d1d846686800", "324eef183e8de300", "n1142"],
+        ["n1142", "", 0, 36489, 1, 404, "f25a36d80e393380", "", ""],
+        ["n1143", "plano--o-que-vem-a-seguir", 0, 36489, 1, 404, "f25a36d80e393380", "0dbc45be16d0be00", "n1142"],
         ["n1144", "autorizado-pelo-regente-ainda-não-construído", 217, 22991, 7, 268, "0ece800006792000", "6c535c10c4e21600", "n1143"],
         ["n1870", "0-caminhos-virtuais--guidelinesshortcutsvirtual--construído-as-sete-camadas-pela-ems-002", 269, 5363, 9, 81, "da71f09e759c7600", "cb44836834464e80", "n1144"],
         ["n1146", "1-section-de-cabeçalho-irmã-do-schema--decidido-faltando-fazer", 5363, 6025, 90, 13, "29a759a8aecd1500", "f13677d632797d00", "n1144"],
@@ -5137,14 +5151,14 @@
         ["n1149", "5-o-glyph-em-rust--a-série-ems-001", 9831, 22991, 133, 142, "eb6b43c00925e200", "6843f38ca60df200", "n1144"],
         ["n3146", "a-trilha-até-o-explorer-final", 12468, 20067, 174, 57, "55a03810f6352a80", "becbd6a6fc821c80", "n1149"],
         ["n3147", "a-fila-de-antes-do-portão", 20067, 22991, 231, 44, "63fa9fce3adbe200", "255ad2dcb0b2e400", "n1149"],
-        ["n1150", "aberto-esperando-o-regente", 22991, 32411, 275, 74, "637767c8128ef400", "49a92f3ed5e37200", "n1143"],
-        ["n4343", "open-after-the-answers-of-2026-12-10", 23868, 26451, 293, 16, "f530980e42131180", "f3234260f63a8f80", "n1150"],
-        ["n3039", "os-dois-itens-dos-caminhos-virtuais", 26451, 26747, 309, 7, "af5baff8e545a880", "2661b508a96ce000", "n1150"],
-        ["n3040", "duas-medições-devidas-e-nenhuma-tem-instrumento-escrito", 26747, 28099, 316, 10, "4da84a305b4b3400", "dec23cd845112e00", "n1150"],
-        ["n3043", "pendências-de-registro-sem-casa-hoje", 28099, 29167, 326, 13, "1e3de714c0ea1800", "39550bfca33efc00", "n1150"],
-        ["n3044", "o-resto", 29167, 32411, 339, 10, "ac482c3809870600", "dbad8b260db8c400", "n1150"],
-        ["n1151", "adiado-por-decisão-não-por-esquecimento", 32411, 35600, 349, 46, "30a1687e7d96c580", "bfbcde2e1b43a900", "n1143"],
-        ["n3045", "reaberto-por-decisão", 35600, 36158, 395, 9, "b4a3f77e80503400", "079763f80c948a00", "n1143"]
+        ["n1150", "aberto-esperando-o-regente", 22991, 32742, 275, 75, "379de6e425a6dc00", "a73c85d039b1c140", "n1143"],
+        ["n4343", "open-after-the-answers-of-2026-12-10", 23868, 26782, 293, 17, "8c7929881355b680", "e01b0f309c1af840", "n1150"],
+        ["n3039", "os-dois-itens-dos-caminhos-virtuais", 26782, 27078, 310, 7, "af5baff8e545a880", "2661b508a96ce000", "n1150"],
+        ["n3040", "duas-medições-devidas-e-nenhuma-tem-instrumento-escrito", 27078, 28430, 317, 10, "4da84a305b4b3400", "dec23cd845112e00", "n1150"],
+        ["n3043", "pendências-de-registro-sem-casa-hoje", 28430, 29498, 327, 13, "1e3de714c0ea1800", "39550bfca33efc00", "n1150"],
+        ["n3044", "o-resto", 29498, 32742, 340, 10, "ac482c3809870600", "dbad8b260db8c400", "n1150"],
+        ["n1151", "adiado-por-decisão-não-por-esquecimento", 32742, 35931, 350, 46, "30a1687e7d96c580", "bfbcde2e1b43a900", "n1143"],
+        ["n3045", "reaberto-por-decisão", 35931, 36489, 396, 9, "b4a3f77e80503400", "079763f80c948a00", "n1143"]
       ]
     },
     ".guidelines/.plan/README.md.template": {
@@ -6024,12 +6038,12 @@
     },
     ".guidelines/.ux/explorer/README.md": {
       "nodes": [
-        ["n3482", "", 0, 5571, 1, 83, "57e3d90660bec200", "", ""],
-        ["n3483", "glyph-explorer--screens", 0, 5571, 1, 83, "57e3d90660bec200", "5d88b284c81df6c0", "n3482"],
-        ["n3484", "the-sequence", 781, 2028, 16, 13, "3ff50c8c245a2300", "9e60af246a4d8800", "n3483"],
-        ["n3485", "checked-against-the-engine-471008", 2028, 2765, 29, 11, "15b1ad7ef309ec00", "06e88698a705f200", "n3483"],
-        ["n3486", "open-points-for-the-regent", 2765, 4116, 40, 23, "48d7dfd60971f200", "54315bc0f2cc9600", "n3483"],
-        ["n4002", "the--repair--menu--the-regent-2026-11-22", 4116, 5571, 63, 21, "e71d3778e5908200", "100776789dd34f00", "n3483"]
+        ["n3482", "", 0, 5549, 1, 83, "5aae3558e37fb200", "", ""],
+        ["n3483", "glyph-explorer--screens", 0, 5549, 1, 83, "5aae3558e37fb200", "555e0d700b31cc00", "n3482"],
+        ["n3484", "the-sequence", 759, 2006, 16, 13, "3ff50c8c245a2300", "9e60af246a4d8800", "n3483"],
+        ["n3485", "checked-against-the-engine-471008", 2006, 2743, 29, 11, "15b1ad7ef309ec00", "06e88698a705f200", "n3483"],
+        ["n3486", "open-points-for-the-regent", 2743, 4094, 40, 23, "48d7dfd60971f200", "54315bc0f2cc9600", "n3483"],
+        ["n4002", "the--repair--menu--the-regent-2026-11-22", 4094, 5549, 63, 21, "e71d3778e5908200", "100776789dd34f00", "n3483"]
       ]
     },
     ".guidelines/.ux/explorer/glyph_explorer.svg": {
@@ -6089,21 +6103,21 @@
         ["scripts/glyph-cli.js#@block:flags", "14f9ad4e10950400"]
       ],
       "nodes": [
-        ["n1774", "", 0, 17659, 1, 371, "3e152dc479acee00", "", ""],
-        ["n1775", "glyph", 55, 17659, 5, 367, "d0e08c2031e32f00", "a16a29c00dcc3800", "n1774"],
+        ["n1774", "", 0, 17741, 1, 372, "60d6eca8d07f5100", "", ""],
+        ["n1775", "glyph", 55, 17741, 5, 368, "7604a22001c27a00", "eccf70ce81071500", "n1774"],
         ["n4346", "the-four-formats", 1581, 2518, 47, 19, "8927cb20ee903200", "a66914b67a425cc0", "n1775"],
-        ["n1776", "run-it", 2518, 10117, 66, 170, "b821dc704cb55900", "b4076e687100c700", "n1775"],
-        ["n4347", "the-app-on-the-rust-binary--no-node", 2529, 4739, 68, 33, "e70f8b7ea0dc4500", "4b35044467e61d20", "n1776"],
-        ["n4348", "the-app-on-node", 4739, 5638, 101, 21, "9de42e2a2cf75a80", "9e4e52c0bffef800", "n1776"],
-        ["n4349", "the-command-line", 5638, 8235, 122, 78, "9ace5efcd0743c00", "b9cb84884a145e00", "n1776"],
-        ["n4350", "orders----bundle---check---repair", 8235, 10117, 200, 36, "1d3c2c8877ee6e00", "0426659859421000", "n1776"],
-        ["n4351", "the-rust-engine", 10117, 11889, 236, 31, "26f147fcb112f280", "07313ae04d5e2e00", "n1775"],
-        ["n4352", "tooling", 11889, 12949, 267, 21, "18490d84ef6d4e00", "a612553e94c4ca00", "n1775"],
-        ["n1785", "after-editing", 12949, 13695, 288, 16, "42fa3bd2ada40200", "85507bfed3598c00", "n1775"],
-        ["n1786", "verify", 13695, 14144, 304, 12, "7448644e4d4ddc00", "19a24f3663172f00", "n1775"],
-        ["n1787", "where-things-live", 14144, 15934, 316, 26, "18639738b037c200", "7c92b0749c09f600", "n1775"],
-        ["n1788", "documentation", 15934, 17108, 342, 18, "64de432cb385ce00", "247d31a000795a00", "n1775"],
-        ["n4353", "versioning--releasefrontendrulesminor", 17108, 17659, 360, 12, "c5c1a87406606000", "7defbee654a9a000", "n1775"]
+        ["n1776", "run-it", 2518, 10156, 66, 171, "ab084bd893854c00", "0019bed0cb207f00", "n1775"],
+        ["n4347", "the-app-on-the-rust-binary--no-node", 2529, 4778, 68, 34, "cc60b8d05c811b00", "930d84a66f72d800", "n1776"],
+        ["n4348", "the-app-on-node", 4778, 5677, 102, 21, "9de42e2a2cf75a80", "9e4e52c0bffef800", "n1776"],
+        ["n4349", "the-command-line", 5677, 8274, 123, 78, "9ace5efcd0743c00", "b9cb84884a145e00", "n1776"],
+        ["n4350", "orders----bundle---check---repair", 8274, 10156, 201, 36, "1d3c2c8877ee6e00", "0426659859421000", "n1776"],
+        ["n4351", "the-rust-engine", 10156, 11928, 237, 31, "26f147fcb112f280", "07313ae04d5e2e00", "n1775"],
+        ["n4352", "tooling", 11928, 12988, 268, 21, "18490d84ef6d4e00", "a612553e94c4ca00", "n1775"],
+        ["n1785", "after-editing", 12988, 13734, 289, 16, "42fa3bd2ada40200", "85507bfed3598c00", "n1775"],
+        ["n1786", "verify", 13734, 14183, 305, 12, "7448644e4d4ddc00", "19a24f3663172f00", "n1775"],
+        ["n1787", "where-things-live", 14183, 16016, 317, 26, "7dc43e8e263d3800", "1896fa802684a600", "n1775"],
+        ["n1788", "documentation", 16016, 17190, 343, 18, "64de432cb385ce00", "247d31a000795a00", "n1775"],
+        ["n4353", "versioning--releasefrontendrulesminor", 17190, 17741, 361, 12, "c5c1a87406606000", "7defbee654a9a000", "n1775"]
       ]
     }
   },

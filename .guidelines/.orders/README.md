@@ -58,6 +58,7 @@ rework — are proposed in [`INTAKE-ORDER-STATES.md`](INTAKE-ORDER-STATES.md) §
 | [`INTAKE-BURN-PLACEHOLDER.md`](INTAKE-BURN-PLACEHOLDER.md) | Intake — a placeholder's name, through the burn: the measured proposal |
 | [`INTAKE-DIAG-SPANS.md`](INTAKE-DIAG-SPANS.md) | Intake — a source span on every diagnostic: the measured proposal |
 | [`INTAKE-EFFECTS.md`](INTAKE-EFFECTS.md) | Preliminary intake — effects |
+| [`INTAKE-EMS-SURFACE.md`](INTAKE-EMS-SURFACE.md) | Intake — the EMS surface: what its Order still asks |
 | [`INTAKE-FIELD-2026-09.md`](INTAKE-FIELD-2026-09.md) | Field intake — the engine used on a client project |
 | [`INTAKE-FORMAL-ANALYSIS.md`](INTAKE-FORMAL-ANALYSIS.md) | Formal analysis — intakes A, B and C |
 | [`INTAKE-INCLUSION.md`](INTAKE-INCLUSION.md) | Inclusion — a known command never vanishes |

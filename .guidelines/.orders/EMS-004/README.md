@@ -77,6 +77,15 @@ code of the four groups, seen failing before the code, and the parse oracle hold
 diagnostics of its 485 runs, in both languages, to a span inside the source. It is bundled after
 `ORD-0008`, once he confirms the draft, and closes on the `minor` digit.
 
+[`ORD-0005`](drafts/ORD-0005.pgml), the EMS surface, is drafted, and the part no question blocks
+is built ahead of its bundle and committed as `0401ebf` (2026-12-23, on the same word): the card
+*Orders* shows the series by title, loads an Order or a spec, starts an Order from the
+conventions of its series, emits it, and offers *Move to*, *Add to EMS* and *Remove* under
+`-Repair-`, each shown before it is confirmed. `GET /orders` answers the NEM and the repair queue
+for it. Starting an EMS, saving an edited Order, the folder the installed app opens and the
+drafts are the four questions of [`INTAKE-EMS-SURFACE.md`](../INTAKE-EMS-SURFACE.md) §3, and they
+keep the Order out of *open* (OR-3 a).
+
 ## The queue
 
 | ORD | what it commissions | from the batch | depends on | stands on |

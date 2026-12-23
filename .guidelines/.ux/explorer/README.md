@@ -3,8 +3,8 @@
 Eight Figma exports from the Regent, 2026-11-12: one Order (`ORD-0001`, series
 *Parser review*) walked from draft to saved, through the workspace and the
 visual flow. They are design input for step 11 of the track to the final
-Explorer — the EMS surface in the app, whose intake is still to be written
-(`INTAKE-EXPLORER.md`, [`.plan`](../../.plan/README.md) §5). Nothing here is
+Explorer — the EMS surface in the app, measured in
+[`INTAKE-EMS-SURFACE.md`](../../.orders/INTAKE-EMS-SURFACE.md). Nothing here is
 ratified as a norm: the screens show intent, and the engine stays the oracle
 for every value they display.
 
