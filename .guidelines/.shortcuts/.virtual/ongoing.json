@@ -1,7 +1,7 @@
 {
   "_about": "Registro do trabalho dos agentes: o primeiro relance ao voltar a este repositório. Aponta, nunca copia. O modelo é o do toolkit Regency, library/virtualpath.md §3; o detalhe de cada item mora no source.",
   "schema": 1,
-  "updated": "2026-12-11",
+  "updated": "2026-12-23",
   "items": [
     {
       "id": "PLAN-1",
@@ -108,14 +108,18 @@
     {
       "id": "DIAG-SPANS",
       "title": "um intervalo de fonte em todo diagnóstico, para o editor sublinhar onde o problema está",
-      "state": "backlog",
-      "next": "VER-1 b on 2026-12-09: the minor digit moves with the first spans Order; inside the frontend batch, EMS-004 (FE-1 b)",
+      "state": "review",
+      "next": "EMS-004 ORD-0008, T and N in the Rust only (EX-1 b), built ahead of its draft's confirmation as 52bb7ea; waits for the Regent to confirm the draft, then bundled, closing on the minor digit; ORD-0009, R, P, L and D, has no draft yet",
       "source": "issue #13, INTAKE-VSCODE-AUTHORING.md §7",
       "where": [
         ".guidelines/.orders/INTAKE-DIAG-SPANS.md",
         "scripts/core/parser.js",
-        "rust/crates/glyph-parse/src/lib.rs"
-      ]
+        "rust/crates/glyph-parse/src/lib.rs",
+        "rust/crates/glyph-parse/tests/spans.rs",
+        "rust/testkit/oracle.rs"
+      ],
+      "who": "DV",
+      "since": "2026-12-23"
     },
     {
       "id": "ORDER-COHERENCE",

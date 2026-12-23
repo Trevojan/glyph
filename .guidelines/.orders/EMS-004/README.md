@@ -32,9 +32,19 @@ after `ORD-0002` (NUM-1 b); the Regent ratified it, and its two proposals, on 20
 
 The drafts of `ORD-0003` and `ORD-0004` are confirmed the same day and not bundled: the bundle
 numbers an Order by the next free number of the series, so they are bundled after `ORD-0002`,
-whose draft waits for the Regent to confirm it, the three in order (NUM-1 b). The draft of
-`ORD-0008`, the first spans Order, the Rust only (EX-1 b), waits for him the same way. All the
+whose draft waits for the Regent to confirm it, the three in order (NUM-1 b). All the
 drafts are in [`drafts/`](drafts/). The spec and the `EMS.json` are drafts of 2026-12-09.
+
+[`ORD-0008`](drafts/ORD-0008.pgml), the first spans Order, the Rust only (EX-1 b), is built
+ahead of the confirmation of its draft and committed as `52bb7ea` (on the Regent's word of
+2026-12-17, *"proceed what you might code until blocking questions"*): the 22 codes of T and
+N carry `at` in the Rust — the token for T, the node for N, the literal for an unbound
+reference, from the `[off]` to the end for an `[off]` left open, and the call for what an
+expanded body raises (D3 a). The testkit names the spans as a known difference, so the oracle
+holds every other byte. `rust/crates/glyph-parse/tests/spans.rs`, one probe a code (22 of 22)
+and a body pointing at its call, was seen failing before the code, and the parse oracle holds
+every diagnostic of T and N over its 485 runs to a span inside the source (538 of them). It
+is bundled once he confirms the draft, and closes on the `minor` digit.
 
 ## The queue
 
