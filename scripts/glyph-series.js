@@ -1,0 +1,224 @@
+/* ============================================================
+   glyph-series.js — the EMS surface of the page (EMS-004 ORD-0005)
+
+   The series of the folder the app opened, shown by title: load an Order or a
+   spec into the source, start an Order from the pattern its series declares,
+   emit the source into the series, and the `-Repair-` menu over what
+   `glyph --repair` queues (RP-4 b, .ux/explorer/README.md). It computes
+   nothing of an Order itself: every read is a route of `/orders`, and every act
+   is the command line's own answer, shown as it came (ORD-0004). An act that
+   moves, removes or adapts an Order shows what the command line would do first,
+   and writes only when the user confirms it (RP-2 a).
+
+   The builders are pure and exported, so the suite reads them with no page.
+   ============================================================ */
+
+export function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* the number `--bundle` gives the next Order of a series, for its name in the
+   source: the highest `ORD-####` it holds, plus one */
+export function nextOrder(orders) {
+  let n = 0;
+  (orders || []).forEach(o => { const m = /^ORD-(\d{4})$/.exec(o); if (m) n = Math.max(n, +m[1]); });
+  return "ORD-" + String(n + 1).padStart(4, "0");
+}
+
+/* the path of a spec as an Order writes it: from the repository, never from
+   the machine */
+export function specPath(folder, id) {
+  const f = String(folder || "").replace(/\\/g, "/").replace(/\/+$/, "");
+  const at = f.lastIndexOf(".guidelines");
+  return (at >= 0 ? f.slice(at) + "/" : "") + id + "/" + id + ".pgml";
+}
+
+/* a new Order of a series: the declaration its `EMS.json` patterns, the claim
+   to the series, and one hole for each thing only its author knows */
+export function skeleton(series, folder) {
+  const next = nextOrder(series.orders);
+  let cfg = {};
+  try { cfg = JSON.parse(series.ems || "{}"); } catch (e) { cfg = {}; }
+  const pattern = (cfg.xsd || []).find(x => x.kind === "block") || (cfg.xsd || []).find(x => x.kind === "section") ||
+    { kind: "block", name: "ORD-####-…" };
+  const name = pattern.name.replace("####", next.slice(4)).replace("…", "name");
+  return "[" + pattern.kind + "'" + name + "'\n" +
+    "  [ref'EMS']\n" +
+    (series.spec ? "  [ctx'the spec of " + series.id + "','" + specPath(folder, series.id) + "']\n" : "") +
+    "  [tgt[ph-target`what this Order commissions`]]\n" +
+    "  [ins[ph-step`the first thing to do`]]\n" +
+    "  [cnst[ph-limit`what it may not change`]]\n" +
+    "  [val[ph-check`what is seen when it is done`]]\n" +
+    "];\n";
+}
+
+/* the queue as one list, each Order by the path `--apply` names it by */
+export function queued(list) {
+  return ((list && list.repair) || []).flatMap(q => (q.orders || []).map(o => ({ ...o, home: q.at })));
+}
+
+/* where a misplaced Order may go: any series, and NEM; where it is only when
+   that is what the queue proposes, the Order bundled there again */
+export function destinations(list, entry, seriesOnly) {
+  const ids = ((list && list.series) || []).map(s => s.id);
+  return (seriesOnly ? ids : ids.concat("NEM")).filter(d => d !== entry.home || d === entry.proposes);
+}
+
+/* a bundle the claim refused, which `--repair` offers to adapt (RP-1 b) */
+export const adaptable = said => !!said && said.code !== 0 && /^repair: /m.test(said.err || "");
+
+const btn = (act, label, more) =>
+  '<button class="btn mini" type="button" data-do="' + act + '"' + (more || "") + ">" + esc(label) + "</button>";
+
+export function view(st, t) {
+  if (st.refused) return '<div class="none">' + esc(st.refused === "NoFolder" ? t("srNoFolder") : st.refused) + "</div>";
+  if (!st.list) return "";
+  const out = [], repair = queued(st.list), wrong = {};
+  repair.forEach(e => { wrong[e.path] = e; });
+
+  const order = (path, id) => {
+    const e = wrong[path], open = st.menu === path;
+    return '<div class="libRow srOrd' + (e ? " srWrong" : "") + '" data-path="' + esc(path) + '">' +
+      '<span class="nm">' + esc(id) + "</span>" +
+      '<span class="gl">' + (e ? esc(e.findings.map(f => f.message).join(" · ")) : "") + "</span>" +
+      '<span class="acts">' + (e
+        ? btn("menu", "⁝", ' aria-haspopup="menu" aria-expanded="' + open + '" aria-label="' + esc(t("srMenu", id)) + '"')
+        : btn("load", t("srLoad"))) + "</span></div>" +
+      (e && open ? menu(e) : "");
+  };
+  const menu = e => '<div class="srMenu" role="menu" data-path="' + esc(e.path) + '">' +
+    btn("load", t("srLoad"), ' role="menuitem" disabled') +
+    '<span class="srSep">-Repair-</span>' +
+    btn("dest", t("srDest"), ' role="menuitem"') +
+    (st.dest === e.path ? '<div class="srDest"><p>' + esc(t("srMisplaced")) + "</p>" + moves(e) + "</div>" : "") + "</div>";
+  const moves = e => {
+    /* what the user last picked stays picked when the card is drawn again */
+    const pick = (cls, ids, chosen) => '<select class="' + cls + '" aria-label="' + esc(t("srMove")) + '">' + ids.map(d =>
+      '<option value="' + esc(d) + '"' + (d === chosen ? " selected" : "") + ">" + esc(d) + "</option>").join("") + "</select>";
+    const series = destinations(st.list, e, true);
+    return '<div class="stepbar">' + pick("srTo", destinations(st.list, e), (st.to || {}).move || e.proposes) + btn("move", t("srMove")) + "</div>" +
+      (e.home === "NEM" || e.home === "" ? '<div class="stepbar">' + pick("srInto", series, (st.to || {}).add) + btn("add", t("srAdd")) + "</div>" : "") +
+      '<div class="stepbar">' + btn("remove", t("srRemove")) + "</div>";
+  };
+
+  out.push('<div class="lib">');
+  st.list.series.forEach(s => {
+    const open = st.open && st.open.id === s.id;
+    const held = repair.filter(e => e.home === s.id).length;
+    out.push('<div class="libRow srSeries" data-series="' + esc(s.id) + '">' +
+      '<span class="nm">' + esc(s.title || s.id) + "</span>" +
+      '<span class="gl">' + esc(s.id) + "</span>" +
+      (held ? '<span class="own">' + esc(t("srHeld", held)) + "</span>" : "") +
+      '<span class="acts">' + btn("open", open ? t("close") : t("open"), ' aria-expanded="' + !!open + '"') + "</span></div>");
+    if (!open) return;
+    out.push('<div class="srOpen" data-series="' + esc(s.id) + '"><div class="stepbar">' +
+      btn("new", t("srNew")) + btn("emit", t("srEmit")) +
+      (st.open.spec ? btn("spec", t("srSpec")) : "") + "</div>");
+    out.push(st.open.orders.map(id => order(s.id + "/" + id, id)).join("") || '<div class="none">' + esc(t("srNone")) + "</div>");
+    out.push("</div>");
+  });
+  const loose = (st.list.loose || []).map(id => [id, id]).concat((st.list.nem || []).map(id => ["NEM/" + id, id]));
+  if (loose.length) {
+    out.push('<div class="srHead">' + esc(t("srLoose")) + "</div>");
+    loose.forEach(p => out.push(order(p[0], p[1])));
+  }
+  out.push("</div>");
+
+  if (st.said) {
+    const said = [st.said.out, st.said.err, st.said.thrown].filter(Boolean).join("\n").trim();
+    const good = !st.said.thrown && st.said.code === 0;
+    out.push('<div class="srSaid ' + (good ? "ok" : "no") + '" role="status"><pre>' + esc(said) + "</pre>" +
+      '<div class="stepbar">' +
+      (st.pending ? btn("yes", t("srConfirm")) + btn("no", t("edCancel"))
+        : adaptable(st.said) ? btn("adapt", t("srAdapt")) + btn("no", t("close")) : btn("no", t("close"))) +
+      "</div></div>");
+  }
+  return out.join("");
+}
+
+/* the card: `ask(method, path, body)` answers the route's JSON, `source()` is
+   the text of the source panel and `load(text)` puts one there */
+export function mountSeries(root, host) {
+  const st = { list: null, refused: null, open: null, menu: null, dest: null, said: null, pending: null };
+  let busy = false;
+  const draw = () => {
+    root.innerHTML = view(st, host.t);
+    if (host.count) host.count(st.list && !st.refused ? st.list.series.length : null, queued(st.list).length);
+  };
+  const refresh = async () => {
+    const a = await host.ask("GET", "/orders");
+    st.refused = a.thrown ? (/^NoFolder/.test(a.thrown) ? "NoFolder" : a.thrown) : null;
+    st.list = a.thrown ? null : a;
+    if (st.open && st.list) {
+      const o = await host.ask("GET", "/orders/" + st.open.id);
+      st.open = o.thrown ? null : o;
+    }
+  };
+  /* a run that may write is asked dry first; `yes` sends it again to write */
+  const run = async (what, q, dry) => {
+    st.said = await host.ask("POST", "/orders/" + what, q);
+    st.pending = dry && !st.said.thrown && st.said.code === 0 ? { what: what, q: { ...q, yes: true } } : null;
+  };
+  /* what the queue holds is what the last run of `--repair` wrote */
+  const check = async () => { await host.ask("POST", "/orders/repair", {}); await refresh(); };
+
+  const picked = (el, act) => {
+    const to = el.parentNode.querySelector("select").value;
+    st.to = { ...st.to, [act]: to };
+    return to;
+  };
+
+  const acts = {
+    async open(el) {
+      const id = el.closest("[data-series]").getAttribute("data-series");
+      st.menu = st.dest = null;
+      if (st.open && st.open.id === id) { st.open = null; return; }
+      const o = await host.ask("GET", "/orders/" + id);
+      if (o.thrown) st.said = o; else st.open = o;
+    },
+    async load(el) {
+      const path = el.closest("[data-path]").getAttribute("data-path"), o = await host.ask("GET", "/orders/" + path);
+      const text = o.files && o.files[path.split("/").pop() + ".pgml"];
+      if (text == null) st.said = { thrown: o.thrown || host.t("srNoSource", path) }; else host.load(text);
+    },
+    spec() { host.load(st.open.spec); },
+    new() { host.load(skeleton(st.open, st.list.folder)); },
+    async emit() {
+      const q = { src: host.source(), into: st.open.id };
+      await run("bundle", q);
+      st.asked = q;
+      if (st.said.code === 0) await refresh();
+    },
+    async adapt() { await run("bundle", { ...st.asked, repair: true }, true); },
+    menu(el) { const p = el.closest("[data-path]").getAttribute("data-path"); st.menu = st.menu === p ? null : p; st.dest = null; },
+    dest(el) { st.to = {}; const p = el.closest("[data-path]").getAttribute("data-path"); st.dest = st.dest === p ? null : p; },
+    async move(el) { await run("repair", { apply: st.dest, to: picked(el, "move") }, true); },
+    async add(el) { await run("repair", { apply: st.dest, to: picked(el, "add") }, true); },
+    async remove() { await run("repair", { apply: st.dest, remove: true }, true); },
+    async yes() {
+      const p = st.pending;
+      await run(p.what, p.q);
+      if (!st.said.thrown && st.said.code === 0) st.menu = st.dest = null;
+      const said = st.said;
+      await check();
+      st.said = said;
+    },
+    no() { st.said = st.pending = null; }
+  };
+  const doing = async fn => {
+    if (busy) return;
+    busy = true;
+    root.setAttribute("aria-busy", "true");
+    try { await fn(); } catch (e) { st.said = { thrown: String((e && e.message) || e) }; }
+    busy = false;
+    root.removeAttribute("aria-busy");
+    draw();
+  };
+  root.addEventListener("click", ev => {
+    const el = ev.target.closest ? ev.target.closest("[data-do]") : null;
+    if (el && !el.disabled) doing(() => acts[el.getAttribute("data-do")](el));
+  });
+  doing(refresh);
+  return { draw: draw, check: () => doing(check) };
+}

@@ -326,6 +326,91 @@ fn bundle_answers_what_the_command_line_answers() {
     }
 }
 
+/// EMS-004 ORD-0005: what the surface lists besides the series — the loose
+/// Orders of `NEM/`, and the queue `--repair` wrote, each folder's as it is on
+/// disk — and a misplaced Order moved from there by the route.
+#[test]
+fn the_list_carries_nem_and_the_repair_queue() {
+    let scratch = orders("queue-home");
+    let folder = orders("queue");
+    let spelled = folder.display().to_string();
+    let draft = std::fs::read_to_string(folder.join("EMS-004/drafts/ORD-0002.pgml")).expect("it");
+    /* a loose Order, by the repair a refused bundle offers, and an Order of
+    EMS-004 dropped in NEM/ */
+    let loose = "[block'ORD-0002-loose'[ref'nem'][tgt'a loose thing']]";
+    let into = format!("{spelled}/EMS-004");
+    for args in [
+        vec!["--bundle", "--repair", "--yes", "--out", &into, loose],
+        vec!["--bundle", "--out", &into, &draft],
+    ] {
+        /* a moment the check holds: it reads the Orders before 2026-11-22 as
+        emitted */
+        let out = glyph(&scratch)
+            .env("SOURCE_DATE_EPOCH", "1797000000")
+            .args(&args)
+            .output()
+            .expect("the CLI runs");
+        assert!(out.status.success(), "{out:?}");
+    }
+    std::fs::rename(folder.join("EMS-004/ORD-0002"), folder.join("NEM/ORD-0002"))
+        .expect("the stray");
+
+    let app = serve(&scratch, Some(&folder));
+    let nem = |j: &Json| -> Vec<String> {
+        j.get("nem")
+            .and_then(Json::arr)
+            .expect("nem")
+            .iter()
+            .filter_map(Json::str)
+            .map(str::to_string)
+            .collect()
+    };
+    let (_, before) = get(app.port, "/orders");
+    assert_eq!(nem(&before), ["ORD-0001", "ORD-0002"]);
+    assert_eq!(before.get("repair"), Some(&Json::Arr(Vec::new())));
+
+    /* a loose Order is bundled as a zip, and reads as the files it holds */
+    let (_, zipped) = get(app.port, "/orders/NEM/ORD-0001");
+    let held = zipped.get("files").expect("files");
+    let pgml = held.get("ORD-0001.pgml").and_then(Json::str);
+    assert!(pgml.is_some_and(|t| t.contains("[ref'nem']")), "{zipped:?}");
+    assert_eq!(held.get("ORD-0001.zip"), None);
+
+    post(app.port, "repair", "{}");
+    let (_, listed) = get(app.port, "/orders");
+    let queue = listed.get("repair").and_then(Json::arr).expect("repair");
+    assert_eq!(queue.len(), 1, "{queue:?}");
+    assert_eq!(queue[0].get("at").and_then(Json::str), Some("NEM"));
+    let on_disk = std::fs::read_to_string(folder.join("NEM/REPAIR.json")).expect("the queue");
+    assert_eq!(
+        queue[0].get("orders"),
+        parse(&on_disk).expect("JSON").get("orders")
+    );
+    let path = queue[0]
+        .get("orders")
+        .and_then(Json::arr)
+        .and_then(|o| o[0].get("path"))
+        .and_then(Json::str)
+        .expect("a path");
+
+    let q = |yes: bool| format!(r#"{{"apply":"{path}","to":"EMS-004","yes":{yes}}}"#);
+    let dry = post(app.port, "repair", &q(false));
+    assert_eq!(dry.get("code").and_then(Json::num), Some(0.0), "{dry:?}");
+    assert!(!folder.join("EMS-004/ORD-0002").exists(), "a dry run wrote");
+    let moved = post(app.port, "repair", &q(true));
+    assert_eq!(
+        moved.get("code").and_then(Json::num),
+        Some(0.0),
+        "{moved:?}"
+    );
+    assert!(folder.join("EMS-004/ORD-0002").is_dir() && !folder.join("NEM/ORD-0002").exists());
+    let (_, after) = get(app.port, "/orders");
+    assert_eq!(after.get("repair"), Some(&Json::Arr(Vec::new())));
+    drop(app);
+    let _ = std::fs::remove_dir_all(&folder);
+    let _ = std::fs::remove_dir_all(&scratch);
+}
+
 #[test]
 fn a_path_outside_the_opened_folder_is_refused_by_name() {
     let scratch = orders("outside-home");

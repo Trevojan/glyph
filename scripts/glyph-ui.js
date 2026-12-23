@@ -5,6 +5,7 @@
 
 import { zipStore } from "./glyph-zip.js";
 import { mountPlane } from "./glyph-plane.js";
+import { mountSeries } from "./glyph-series.js";
 import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js";
 
 (function () {
@@ -1490,6 +1491,13 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
       edDrop: "remover tudo", edPlace: "colocar", edWrap: "envolver", edName: "nome", edRetype: "mudar o tipo",
       edCut: "cortar", edMove: "mover a ponta", edUndo: "desfazer", edRedo: "refazer", edRefused: "recusado",
       edDone: "feito", edCancel: "cancelar",
+      srTitle: "ordens", srCheck: "conferir", srCount: "{0} série(s)", srCountWrong: "{0} série(s) · {1} fora do lugar",
+      srNoFolder: "Nenhuma pasta aberta. Rode glyph --serve --orders <pasta>.",
+      srLoad: "carregar", srSpec: "carregar a spec", srNew: "nova ORD", srEmit: "emitir aqui", srNone: "nenhuma ORD.",
+      srLoose: "NEM · ORDs soltas", srHeld: "{0} fora do lugar", srMenu: "menu de {0}", srDest: "Destination...",
+      srMisplaced: "Esta ORD está fora do lugar. O Explorer sugere uma correção:",
+      srMove: "Mover para...", srAdd: "Adicionar à EMS", srRemove: "Remover ORD", srConfirm: "confirmar",
+      srAdapt: "adaptar e emitir", srNoSource: "{0} não guarda .pgml.",
       targetTitle: "destino",
       fHarness: "harness", fModel: "modelo", fRole: "papel",
       tgWrites: "escreve", tgRegisters: "registra", tgHeader: "cabeçalho",
@@ -1597,6 +1605,13 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
       edDrop: "remove all", edPlace: "place", edWrap: "wrap", edName: "name", edRetype: "change type",
       edCut: "cut", edMove: "move the end", edUndo: "undo", edRedo: "redo", edRefused: "refused",
       edDone: "done", edCancel: "cancel",
+      srTitle: "orders", srCheck: "check", srCount: "{0} series", srCountWrong: "{0} series · {1} misplaced",
+      srNoFolder: "No folder open. Run glyph --serve --orders <folder>.",
+      srLoad: "load", srSpec: "load the spec", srNew: "new ORD", srEmit: "emit here", srNone: "no ORD.",
+      srLoose: "NEM · loose ORDs", srHeld: "{0} misplaced", srMenu: "menu of {0}", srDest: "Destination...",
+      srMisplaced: "This ORD is actually misplaced. The Explorer suggests a correction for this:",
+      srMove: "Move to...", srAdd: "Add to EMS", srRemove: "Remove ORD", srConfirm: "confirm",
+      srAdapt: "adapt and emit", srNoSource: "{0} holds no .pgml.",
       targetTitle: "destination",
       fHarness: "harness", fModel: "model", fRole: "role",
       tgWrites: "writes", tgRegisters: "registers", tgHeader: "header",
@@ -1733,7 +1748,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     /* tudo que é desenhado por JS precisa ser redesenhado: o dicionário só
        alcança o que passar por t() de novo. */
     drawCatRow(); drawCmds(); drawSamples();
-    drawTplList(); drawMldList(); drawTarget();
+    drawTplList(); drawMldList(); drawTarget(); series.draw();
     /* o resumo dos parâmetros é texto traduzido dentro de um editor que pode
        estar aberto na hora da troca — sem isto ele fica na língua anterior. */
     if (!$("tplEditor").hidden) tplPreview();
@@ -1862,6 +1877,23 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
       drawMldList(); rebuild();
     }
   });
+
+  /* ---- as ordens (EMS-004 ORD-0005) ----
+     A pasta de Ordens que o app abriu, pelas rotas `/orders`: a superfície
+     mostra o que a linha de comando responde e não calcula nada por conta. */
+  var series = mountSeries($("series"), {
+    t: t,
+    source: function () { return srcEl.value; },
+    /* o que estava na fonte volta pelo desfazer do plano */
+    load: function (text) { undoStack.push(srcEl.value); redoStack = []; setSource(text); },
+    count: function (n, wrong) { $("srCount").textContent = n == null ? "" : wrong ? t("srCountWrong", n, wrong) : t("srCount", n); },
+    ask: function (method, path, body) {
+      return fetch(path, method === "GET" ? {} :
+        { method: method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); });
+    }
+  });
+  onBtn("srCheck", function () { series.check(); });
 
   /* a ficha EN-EU estava no HTML desde o começo sem ninguém escutando */
   $("langPicker").addEventListener("click", function (ev) {

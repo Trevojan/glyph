@@ -146,7 +146,8 @@ fn next_number(dir: &Path) -> u32 {
 
 /// The source adapted to the folder it lands in: the Order's own name
 /// renumbered, the claim to its series or to `nem`, and a block name a series
-/// declares as `<prefix>…` given to the first block that lacks it.
+/// declares as `<prefix>…` given to the first block that lacks it, in place of
+/// the `ORD-####-` it opens with, where it does.
 fn adapt(src: &str, old: &str, new: &str, dest: &Path) -> String {
     let mut s = src.replace(&format!("'{old}-"), &format!("'{new}-"));
     let series = dest
@@ -173,9 +174,13 @@ fn adapt(src: &str, old: &str, new: &str, dest: &Path) -> String {
         }
         if let Some(prefix) = name.strip_suffix('…').filter(|p| !p.contains('…'))
             && !s.contains(&format!("[block'{prefix}"))
-            && let Some(at) = s.find("[block'")
+            && let Some(at) = s.find("[block'").map(|a| a + 7)
         {
-            s.insert_str(at + 7, prefix);
+            /* the number the name already carries goes, and the new one enters */
+            let had = s
+                .get(at..at + 9)
+                .is_some_and(|n| n.ends_with('-') && order_named(&n[..8]));
+            s.replace_range(at..if had { at + 9 } else { at }, prefix);
         }
     }
     s

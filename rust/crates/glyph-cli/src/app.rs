@@ -74,6 +74,7 @@ pub const PAGE: &[(&str, &[u8])] = page!(
     "scripts/glyph-icons.js",
     "scripts/glyph-moulds.js",
     "scripts/glyph-plane.js",
+    "scripts/glyph-series.js",
     "scripts/glyph-transport.js",
     "scripts/glyph-ui.js",
     "scripts/glyph-zip.js",

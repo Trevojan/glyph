@@ -36,6 +36,7 @@ import { ck } from "./core/emit-ast.js";
 import { depsOf } from "./read-expansions.js";
 import { graphOf, envelopeOf, CONNECTORS } from "./glyph-graph.js";
 import { layout, render, walkOrder, legend, STYLE } from "./glyph-plane.js";
+import { nextOrder, skeleton, destinations, view } from "./glyph-series.js";
 import { apply as editApply, admits, keyed, idOf, index as editIndex, WRITES, OPERATIONS } from "./glyph-edit.js";
 import { expandInvocations, checkTemplateConstraints } from "./core/templates.js";
 import { checkRules, compileRules } from "./core/rules.js";
@@ -3505,6 +3506,70 @@ function runPlaneChecks() {
 const rPL = runPlaneChecks();
 
 /* ------------------------------------------------------------------ *
+ * The EMS surface (EMS-004 ORD-0005): what the page builds from the
+ * answers of `/orders`, held with no page; the routes themselves are held in
+ * rust/crates/glyph-cli/tests/series.rs.
+ * ------------------------------------------------------------------ */
+function runSeriesChecks() {
+  console.log("\n--- the EMS surface ---");
+  const fsx = require("fs"), px = require("path");
+  const ROOT = px.resolve(__dirname, "..");
+  const D = [];
+  const ok = (id, name, why) => {
+    if (why) { console.log("  \u2717 " + id + ": " + name); console.log("      " + why); failures.push(id); }
+    else { console.log("  \u2713 " + id + ": " + name); D.push(id); }
+  };
+  const words = k => k;
+  ok("SF-01", "a new Order takes the number --bundle gives it, over a gap too",
+     nextOrder([]) !== "ORD-0001" || nextOrder(["ORD-0001", "ORD-0007", "notes"]) !== "ORD-0008"
+       ? nextOrder([]) + ", " + nextOrder(["ORD-0001", "ORD-0007", "notes"]) : null);
+
+  /* the skeleton, for every series of the repository, read by the engine */
+  const bad = [];
+  ["EMS-001", "EMS-002", "EMS-003", "EMS-004"].forEach(id => {
+    const dir = px.join(ROOT, ".guidelines", ".orders", id);
+    const orders = fsx.readdirSync(dir).filter(n => /^ORD-\d{4}$/.test(n));
+    const src = skeleton({ id: id, orders: orders, spec: "x", ems: fsx.readFileSync(px.join(dir, "EMS.json"), "utf8") },
+                         "/home/someone/glyph/.guidelines/.orders");
+    const env = G.toAST(src, { templates: TPL.templates, rules: RULESTORE });
+    const fix = env.diagnostics.filter(d => d.severity === "fix");
+    const holes = env.diagnostics.filter(d => d.code === "PlaceholderPending").length;
+    if (fix.length || holes !== 4 || !src.includes("'" + nextOrder(orders) + "-") || !src.includes("[ref'EMS']") ||
+        src.includes("/home/") || !src.includes("'.guidelines/.orders/" + id + "/" + id + ".pgml'"))
+      bad.push(id + ": " + (fix[0] ? fix[0].message : holes + " holes"));
+  });
+  ok("SF-02", "a new Order declares its series' pattern and claim, asks for what only its author knows, and names no path of the machine",
+     bad.length ? bad.join("; ") : null);
+
+  const entry = { order: "ORD-0002", path: "NEM/ORD-0002", findings: [{ code: "C", message: "claims <EMS>" }], proposes: "NEM" };
+  const list = { folder: "f", series: [{ id: "EMS-003", title: "the 2D <view>" }, { id: "EMS-004", title: null }],
+                 loose: ["ORD-2026-08-30-01"], nem: ["ORD-0001", "ORD-0002"], repair: [{ at: "NEM", orders: [entry] }] };
+  const st = { list: list, open: { id: "EMS-003", orders: ["ORD-0001"], spec: "x" }, menu: null, dest: null, said: null, pending: null };
+  const plain = view(st, words), menu = view({ ...st, menu: entry.path }, words),
+        dest = view({ ...st, menu: entry.path, dest: entry.path }, words);
+  ok("SF-03", "a series is shown by its title, escaped, and by its id where it has none; the loose Orders and NEM's beside it",
+     !plain.includes("the 2D &lt;view&gt;") || plain.includes("<view>") || !/class="nm">EMS-004</.test(plain) ||
+     !plain.includes('data-path="ORD-2026-08-30-01"') || !plain.includes('data-path="NEM/ORD-0001"') ||
+     !plain.includes('data-path="EMS-003/ORD-0001"') ? "the list lacks one of them" : null);
+  ok("SF-04", "a misplaced Order says why, and its menu disables all but -Repair-, down to Destination...",
+     !plain.includes("claims &lt;EMS&gt;") || plain.includes("-Repair-") ||
+     !/data-do="load"[^>]*disabled/.test(menu) || !menu.includes("-Repair-") || !/data-do="dest"[^>]*role="menuitem">/.test(menu) ||
+     menu.includes('data-do="move"') || !dest.includes('data-do="move"') || !dest.includes('data-do="remove"') ||
+     !dest.includes('data-do="add"') ? "the menu is not the one drawn on 2026-11-22" : null);
+  ok("SF-05", "Move to offers every series, and where it is only when the queue proposes it; Add to EMS the series alone",
+     destinations(list, entry).join() !== "EMS-003,EMS-004,NEM" || destinations(list, entry, true).join() !== "EMS-003,EMS-004" ||
+     destinations(list, { ...entry, home: "EMS-003" }).join() !== "EMS-004,NEM" ? destinations(list, entry).join() : null);
+  const said = { code: 0, out: "moves <it>", err: "" };
+  const dry = view({ ...st, said: said, pending: { what: "repair", q: {} } }, words), done = view({ ...st, said: said }, words);
+  ok("SF-06", "what would be written is shown and confirmed, never assumed, and a refused bundle offers the repair",
+     !dry.includes("moves &lt;it&gt;") || !dry.includes('data-do="yes"') || done.includes('data-do="yes"') ||
+     !view({ ...st, said: { code: 2, out: "", err: "x\nrepair: run again" } }, words).includes('data-do="adapt"') ||
+     view({ ...st, said: { code: 2, out: "", err: "x" } }, words).includes('data-do="adapt"') ? "a confirmation is missing or unasked" : null);
+  return D.length;
+}
+const rSF = runSeriesChecks();
+
+/* ------------------------------------------------------------------ *
  * edit -- editing by the links (EMS-003 ORD-0005)
  *
  * Each operation is one edit of the tree, the way back writes the source,
@@ -5084,6 +5149,7 @@ console.log(" literal role " + String(rRO).padStart(4) + "/9");
 console.log(" bindings     " + String(rBD).padStart(4) + "/12");
 console.log(" graph        " + String(rGR).padStart(4) + "/8");
 console.log(" plane        " + String(rPL).padStart(4) + "/8");
+console.log(" ems surface  " + String(rSF).padStart(4) + "/6");
 console.log(" edit         " + String(rED).padStart(4) + "/4");
 console.log(" schema gate  " + String(rGT).padStart(4) + "/6");
 console.log(" EMS.json     " + String(rEJ).padStart(4) + "/6");

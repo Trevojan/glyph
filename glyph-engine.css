@@ -358,6 +358,24 @@
   }
   .libRow .acts { display:flex; gap:4px; flex:0 0 auto; }
 
+  /* ---------- as ordens (EMS-004 ORD-0005) ---------- */
+  .srSeries .nm { color:var(--h-op); }
+  .srSeries .gl { font-family:var(--mono); color:var(--el); }
+  .srOpen { padding:2px 0 10px 12px; border-left:2px solid var(--line); }
+  .srHead { margin-top:12px; font-size:11px; color:var(--el); }
+  .srWrong .nm, .srWrong .gl { color:var(--fix); }
+  .srMenu { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:8px 12px;
+            background:var(--surface-2); border-bottom:1px solid var(--line); }
+  .srSep { font-family:var(--mono); font-size:11px; color:var(--h-op); }
+  .srDest p { margin:4px 0 0; font-size:12.5px; }
+  .srDest select { background:var(--surface-3); color:var(--text); border:1px solid var(--line);
+                   border-radius:var(--r); font-family:var(--mono); font-size:12px; padding:3px 6px; }
+  .srSaid { margin-top:12px; padding:9px 11px; border-left:3px solid var(--fix); background:var(--surface-2); }
+  .srSaid.ok { border-left-color:var(--ok); }
+  .srSaid pre { margin:0; font-family:var(--mono); font-size:12px; line-height:1.5; white-space:pre-wrap;
+                overflow-wrap:anywhere; max-height:240px; overflow:auto; }
+  #series button:disabled { opacity:.45; cursor:default; }
+
   .editor { margin-top:12px; padding-top:11px; border-top:1px solid var(--line-soft); }
   .fld { display:flex; flex-direction:column; gap:3px; margin-bottom:8px; }
   .fld > span { font-size:12px; color:var(--text-dim); }

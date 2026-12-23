@@ -3,7 +3,8 @@
 //! over the folder `glyph --serve --orders <folder>` opened.
 //!
 //! The reads answer the folder as it is on disk: `GET /orders` lists the series
-//! by title and the loose Orders, `GET /orders/EMS-###` reads a series — its
+//! by title, the loose Orders, those of `NEM/` and the queue `--repair` wrote
+//! (ORD-0005), `GET /orders/EMS-###` reads a series — its
 //! `EMS.json`, register and spec, and the Orders it holds — and
 //! `GET /orders/<series>/ORD-####`, or `GET /orders/ORD-…` for a loose one, reads
 //! an Order's files. The runs answer what the command line answers: `POST
@@ -155,7 +156,18 @@ fn title_of(series: &Path) -> Json {
         .unwrap_or(Json::Null)
 }
 
-/// `GET /orders`: the series by title, and the loose Orders.
+/// The queue `--repair` wrote in a folder, `REPAIR.json` as it is on disk.
+fn queue_of(o: &Opened, at: &str) -> Option<Json> {
+    let text = std::fs::read_to_string(o.canon.join(at).join("REPAIR.json")).ok()?;
+    let orders = glyph_json::parse(&text).ok()?.get("orders")?.clone();
+    Some(Json::Obj(vec![
+        ("at".into(), s(at)),
+        ("orders".into(), orders),
+    ]))
+}
+
+/// `GET /orders`: the series by title, the loose Orders, those of `NEM/`, and
+/// the queue of each folder that holds one.
 fn list(o: &Opened) -> Json {
     let all = names(&o.canon);
     let series = all
@@ -174,6 +186,17 @@ fn list(o: &Opened) -> Json {
         .map(|(n, _)| stem(n))
         .collect();
     loose.dedup();
+    let nem_files = names(&o.canon.join("NEM"));
+    let mut nem: Vec<&str> = nem_files
+        .iter()
+        .filter(|(n, _)| is_order(n))
+        .map(|(n, _)| stem(n))
+        .collect();
+    nem.dedup();
+    let repair = std::iter::once("")
+        .chain(all.iter().filter(|(_, d)| *d).map(|(n, _)| n.as_str()))
+        .filter_map(|at| queue_of(o, at))
+        .collect();
     Json::Obj(vec![
         ("folder".into(), s(&o.given)),
         ("series".into(), Json::Arr(series)),
@@ -181,6 +204,8 @@ fn list(o: &Opened) -> Json {
             "loose".into(),
             Json::Arr(loose.into_iter().map(s).collect()),
         ),
+        ("nem".into(), Json::Arr(nem.into_iter().map(s).collect())),
+        ("repair".into(), Json::Arr(repair)),
     ])
 }
 
@@ -215,7 +240,21 @@ fn order(id: &str, at: &Path) -> Option<Json> {
         names(dir)
             .into_iter()
             .filter(|(n, d)| !d && stem(n) == id)
-            .map(|(n, _)| (n.clone(), read_text(&dir.join(&n))))
+            .flat_map(|(n, _)| {
+                /* the zip a loose Order is bundled as, read as what it holds */
+                let packed = n
+                    .ends_with(".zip")
+                    .then(|| std::fs::read(dir.join(&n)).ok())
+                    .flatten()
+                    .and_then(|b| glyph_bundle::zip_entries(&b));
+                match packed {
+                    Some(held) => held
+                        .into_iter()
+                        .map(|(k, b)| (k, s(&String::from_utf8_lossy(&b))))
+                        .collect(),
+                    None => vec![(n.clone(), read_text(&dir.join(&n)))],
+                }
+            })
             .collect()
     };
     (!files.is_empty()).then(|| {

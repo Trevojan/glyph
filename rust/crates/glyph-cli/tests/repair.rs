@@ -274,6 +274,24 @@ fn an_empty_queue_says_so_and_leaves_no_file() {
     assert!(said(&none.stderr).contains("is not in the repair queue"));
 }
 
+/// EMS-004 ORD-0005: an Order loaded, edited and emitted again names itself by
+/// the number it had; the adaptation renumbers that name, and never writes one
+/// number before another.
+#[test]
+fn an_order_emitted_again_is_renumbered_in_its_name() {
+    let dir = scratch("again");
+    series(&dir, "EMS-005", "EMS-005", BLOCK);
+    let src = "[block'ORD-0001-a' [ref'EMS']]";
+    bundle(&dir, "EMS-005", src);
+    let out = glyph(&dir, &["--bundle", "--repair", "--out", "EMS-005", src]);
+    let shown = said(&out.stdout);
+    assert_eq!(out.status.code(), Some(0), "{}", said(&out.stderr));
+    assert!(
+        shown.contains("+ [block'ORD-0002-a' [ref'EMS']]"),
+        "{shown}"
+    );
+}
+
 /// RP-1 b: the bundle refuses a claim that does not match, and offers the
 /// repair: `--repair` shows the source adapted to the proposed destination,
 /// and `--yes` bundles it there.
