@@ -11,7 +11,7 @@ use glyph_json::{Json, parse};
 use glyph_protocol::answer;
 use oracle::{Must, module};
 
-const CALLS: [&str; 14] = [
+const CALLS: [&str; 15] = [
     "tables",
     "tokenize",
     "classify",
@@ -26,6 +26,7 @@ const CALLS: [&str; 14] = [
     "toHGML",
     "fromXML",
     "fromAST",
+    "ck",
 ];
 
 #[test]

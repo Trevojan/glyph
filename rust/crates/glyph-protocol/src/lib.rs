@@ -341,6 +341,8 @@ fn run(stores: &Context, req: &Json) -> Result<Json, String> {
     let call = str_field(req, "call");
     match call.as_str() {
         "tables" => Ok(tables(stores)),
+        // the digest the page names what it merged by (EMS-004 ORD-0002, PG-1 c)
+        "ck" => Ok(Json::Str(ck(&str_field(req, "text")))),
         "tokenize" => {
             let src = str_field(req, "src");
             Ok(Json::Arr(tokenize(&src).iter().map(token_json).collect()))
