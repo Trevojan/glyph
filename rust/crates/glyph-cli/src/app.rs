@@ -34,6 +34,10 @@
 //!
 //! Run with no argument from a console, as a double-click does, the binary
 //! installs itself when it is not the installed copy, and the installed copy serves.
+//!
+//! `glyph --serve` typed in a terminal on Windows hands over to a copy of itself
+//! with no console and ends, so the terminal is free and no console stays beside
+//! the window (`hands_over`, the Regent, 2026-12-17).
 
 use crate::series::{self, Opened};
 use glyph_json::Json;
@@ -313,8 +317,9 @@ fn show(url: &str) -> Option<Child> {
     window
 }
 
-/// The installed copy has no console: where Edge is missing, one opens to say
-/// where the app is and to stop it, as the console of `glyph --serve` does.
+/// The installed copy and the copy `detach` starts have no console: where
+/// Edge is missing, one opens to say where the app is and to stop it, as the
+/// console of `glyph --serve` does.
 fn console_window(url: &str) -> Option<Child> {
     let line = format!(
         "title Glyph & echo Glyph is running at {url} - close this window to stop it & pause >nul"
@@ -384,7 +389,7 @@ pub fn serve(port: u16, open: bool, orders: Option<&str>) -> i32 {
     println!("Glyph is running at {url} — {closing} to stop it");
     let _ = std::io::stdout().flush();
     let stops_the_engine = window.or_else(|| {
-        if open && is_installed_copy() {
+        if open && (is_installed_copy() || std::env::var_os(DETACHED).is_some()) {
             console_window(&url)
         } else {
             None
@@ -688,9 +693,69 @@ pub fn route(argv: &[String]) -> Option<i32> {
                 }
             },
         };
+        if hands_over(
+            open,
+            cfg!(windows),
+            std::io::IsTerminal::is_terminal(&std::io::stdout()),
+            std::env::var_os(DETACHED).is_some(),
+            is_installed_copy(),
+        ) {
+            return Some(detach(argv));
+        }
         return Some(serve(port, open, orders));
     }
     None
+}
+
+/// Set on the copy `detach` starts, so it serves and never hands over again.
+const DETACHED: &str = "GLYPH_DETACHED";
+
+/// `glyph --serve` typed in a terminal on Windows hands over to a copy of
+/// itself with no console, and ends, so no terminal stays open beside the
+/// Explorer (the Regent, 2026-12-17). It stays in the terminal where its
+/// output goes to another program, with `--no-open`, in the installed copy,
+/// which has no console, and in the copy it started.
+pub fn hands_over(
+    open: bool,
+    windows: bool,
+    stdout_terminal: bool,
+    detached: bool,
+    installed: bool,
+) -> bool {
+    open && windows && stdout_terminal && !detached && !installed
+}
+
+/// The copy with no console: the same command line, `DETACHED_PROCESS`, no
+/// handle of this terminal; the console of `console_window` stands in for
+/// it where no window can open.
+fn detach(argv: &[String]) -> i32 {
+    let me = match std::env::current_exe() {
+        Ok(me) => me,
+        Err(e) => {
+            eprintln!("this binary does not find itself: {e}");
+            return 1;
+        }
+    };
+    let mut cmd = Command::new(me);
+    cmd.args(argv)
+        .env(DETACHED, "1")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut cmd, 0x0000_0008); // DETACHED_PROCESS
+    match cmd.spawn() {
+        Ok(_) => {
+            println!(
+                "Glyph opens in its own window; this terminal is free — close the window to stop it"
+            );
+            0
+        }
+        Err(e) => {
+            eprintln!("the copy with no console did not start: {e}");
+            1
+        }
+    }
 }
 
 /// A double-click: the installed copy serves; any other copy installs and hands
@@ -716,6 +781,31 @@ pub fn double_click() -> i32 {
         Err(e) => {
             eprintln!("the install stopped: {e}");
             1
+        }
+    }
+}
+
+#[cfg(test)]
+mod no_console {
+    use super::hands_over;
+
+    /// The terminal of `glyph --serve` on Windows is handed over and freed;
+    /// every other launch keeps its own (open, windows, terminal, detached,
+    /// installed).
+    #[test]
+    fn only_a_serve_typed_in_a_windows_terminal_hands_over() {
+        assert!(hands_over(true, true, true, false, false));
+        for (open, windows, terminal, detached, installed) in [
+            (false, true, true, false, false), // --no-open
+            (true, false, true, false, false), // not Windows: the console is the app's
+            (true, true, false, false, false), // the output goes to another program
+            (true, true, true, true, false),   // the copy detach started
+            (true, true, true, false, true),   // the installed copy has no console
+        ] {
+            assert!(
+                !hands_over(open, windows, terminal, detached, installed),
+                "{open} {windows} {terminal} {detached} {installed}"
+            );
         }
     }
 }

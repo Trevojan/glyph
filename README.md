@@ -83,7 +83,10 @@ The engine reads the stores in `%APPDATA%\Glyph\stores\` when that folder holds
 them. `--install` copies the binary to `%LOCALAPPDATA%\Programs\Glyph\` as a
 windowed program, seeds the stores with this repository's basic templates without
 overwriting a user's own, and writes a Start-menu shortcut and an *Apps* uninstall
-entry. Double-clicking `glyph.exe` installs and opens the app. `--port N` and
+entry. Double-clicking `glyph.exe` installs and opens the app. Typed in a terminal
+on Windows, `glyph --serve` hands over to a copy of itself with no console and
+ends, so no terminal stays beside the window; it stays in the terminal when its
+output goes to another program or with `--no-open`. `--port N` and
 `--no-open` adjust `--serve`; `--no-register` leaves the registry alone.
 
 `--orders <folder>` opens a folder of Orders for the page: `GET /orders` lists its
