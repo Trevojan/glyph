@@ -183,3 +183,17 @@ In [`.decisions/`](../.decisions/README.md), round of 2026-12-10.
 | SC-2 | a | a relationship saved on the plane lives in the source, as the operator its connector writes |
 | EX-1 | b | the spans Orders are the Rust's only, named as a known difference in the testkit |
 | EX-2 | a | the second spans Order moves the `minor` digit again: the batch closes at 5.13.10.13, with VER-2 a |
+
+## 8. What the screens' points ask — 2026-12-24
+
+SC-3 a and SC-4 a are built, committed as `ed445e6`. SC-4 a names one palette, on black; the page
+also has a light theme, taken when the system asks for light: `glyph-engine.css`, `--ink:#f4f1ea`
+with `--text:#23212b`, `--text-dim:#4d4959` and `--muted:#6d6879`, which are greyish.
+
+**SC-5. The light theme.**
+- a. it goes, and the Explorer is black whatever the system asks
+- b. it stays as it is
+- c. it stays, with its greys turned to the same four hues, dark enough for a light ground
+
+**The session's recommendation:** a. U1 asks for a black background with no exception, and one
+theme is one palette to hold.

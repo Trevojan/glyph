@@ -58,7 +58,7 @@ top bar (1512 × 966).
 5. **The palette against U1.** Most secondary text is a greyish lilac
    (`#8D879B`, `#B3ADBF`) and the primary text an off-white (`#E7E3DC`); the
    code conventions ask for black, with cyan, purple, dark-green and light-blue
-   text, and nothing greyish.
+   text, and nothing greyish. The page paints the conventions' palette (SC-4 a).
 
 ## The `-Repair-` menu — the Regent, 2026-11-22
 

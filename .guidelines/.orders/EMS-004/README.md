@@ -87,6 +87,12 @@ for it. The categories it reads are committed as `96e6ea5`
 drafts are the four questions of [`INTAKE-EMS-SURFACE.md`](../INTAKE-EMS-SURFACE.md) §3, and they
 keep the Order out of *open* (OR-3 a).
 
+[`ORD-0006`](drafts/ORD-0006.pgml), the screens' points, is drafted, and is built ahead of its
+bundle and of `ORD-0005`, committed as `ed445e6` (2026-12-24, on the same word): the dark theme
+in the palette of the conventions, held by `SF-09`, and the `def` of each command whole in the
+vocabulary and on the hover, by the call `defs`, the Rust only. SC-1 a and SC-2 a ask no new
+code. The light theme is SC-5 of [`INTAKE-FRONTEND.md`](../INTAKE-FRONTEND.md) §8.
+
 [`ORD-0007`](drafts/ORD-0007.pgml), the PIN selector, is drafted, and the part no question blocks
 is built ahead of its bundle and of `ORD-0005`, committed as `8e5ac51` (2026-12-24, on the same
 word), the Rust only: what each PIN pins, `ask PinWithoutForm` and `ask PinMatchesNothing`, the
