@@ -224,6 +224,13 @@ manifest as `relates`; a claim the destination does not answer is refused with
 nothing written. `--repair` keeps a `REPAIR.json` beside each series' `EMS.json`
 and proposes a destination for each refused Order; `--apply <Order>` moves it
 there (or `--to <folder>`), renumbered and adapted, and `--remove` removes it.
+
+A series says its category in its `EMS.json`, `"state"`: `open`, `on-hold`, `rework` or
+`closed`; `--check` refuses any other, and `--repair --apply EMS-### --to <category>`
+writes it. An Order's category is its folder inside the series or `NEM/` — `open/`,
+`on-hold/`, `rework/`, and `queued/`, which is open — and the closed ones stand at the
+top. `--bundle --out EMS-###/open` makes the folder, and the number counts every
+category.
 Each act shows what it would write and writes nothing until `--yes`.
 
 `emitted` in the manifest is `SOURCE_DATE_EPOCH` when that variable exists, and

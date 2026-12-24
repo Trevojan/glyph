@@ -1,6 +1,7 @@
 {
   "id": "EMS-001",
   "title": "o Glyph em Rust",
+  "state": "closed",
   "xsd": [
     {
       "kind": "block",

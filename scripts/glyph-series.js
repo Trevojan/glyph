@@ -19,10 +19,10 @@ export function esc(s) {
 }
 
 /* the number `--bundle` gives the next Order of a series, for its name in the
-   source: the highest `ORD-####` it holds, plus one */
+   source: the highest `ORD-####` it holds in any category, plus one */
 export function nextOrder(orders) {
   let n = 0;
-  (orders || []).forEach(o => { const m = /^ORD-(\d{4})$/.exec(o); if (m) n = Math.max(n, +m[1]); });
+  (orders || []).forEach(o => { const m = /(?:^|\/)ORD-(\d{4})$/.exec(o); if (m) n = Math.max(n, +m[1]); });
   return "ORD-" + String(n + 1).padStart(4, "0");
 }
 
@@ -65,6 +65,18 @@ export function destinations(list, entry, seriesOnly) {
   return (seriesOnly ? ids : ids.concat("NEM")).filter(d => d !== entry.home || d === entry.proposes);
 }
 
+/* the four categories, and the one an Order's path says: a category folder's,
+   `queued/` being open by another name; an Order at the top says none (ST-1 a,
+   ST-2 a) */
+export const CATEGORIES = ["open", "on-hold", "rework", "closed"];
+export function categoryOf(path) {
+  const at = String(path).split("/").slice(-2, -1)[0];
+  return at === "queued" ? "open" : at !== "closed" && CATEGORIES.includes(at) ? at : null;
+}
+
+/* a series in the queue, which has a category to take and nowhere to go */
+const isSeries = e => /^EMS-\d{3}$/.test(e.path);
+
 /* a bundle the claim refused, which `--repair` offers to adapt (RP-1 b) */
 export const adaptable = said => !!said && said.code !== 0 && /^repair: /m.test(said.err || "");
 
@@ -78,39 +90,52 @@ export function view(st, t) {
   repair.forEach(e => { wrong[e.path] = e; });
 
   const order = (path, id) => {
-    const e = wrong[path], open = st.menu === path;
+    const e = wrong[path], open = st.menu === path, cat = categoryOf(path);
     return '<div class="libRow srOrd' + (e ? " srWrong" : "") + '" data-path="' + esc(path) + '">' +
-      '<span class="nm">' + esc(id) + "</span>" +
+      '<span class="nm">' + esc(id.split("/").pop()) + "</span>" +
+      (cat ? '<span class="own">' + esc(cat) + "</span>" : "") +
       '<span class="gl">' + (e ? esc(e.findings.map(f => f.message).join(" · ")) : "") + "</span>" +
       '<span class="acts">' + (e
-        ? btn("menu", "⁝", ' aria-haspopup="menu" aria-expanded="' + open + '" aria-label="' + esc(t("srMenu", id)) + '"')
+        ? dots(e, open)
         : btn("load", t("srLoad"))) + "</span></div>" +
       (e && open ? menu(e) : "");
   };
+  const dots = (e, open) =>
+    btn("menu", "⁝", ' aria-haspopup="menu" aria-expanded="' + open + '" aria-label="' + esc(t("srMenu", e.path.split("/").pop())) + '"');
   const menu = e => '<div class="srMenu" role="menu" data-path="' + esc(e.path) + '">' +
     btn("load", t("srLoad"), ' role="menuitem" disabled') +
     '<span class="srSep">-Repair-</span>' +
     btn("dest", t("srDest"), ' role="menuitem"') +
-    (st.dest === e.path ? '<div class="srDest"><p>' + esc(t("srMisplaced")) + "</p>" + moves(e) + "</div>" : "") + "</div>";
+    (st.dest === e.path ? '<div class="srDest"><p>' + esc(t(isSeries(e) ? "srMisplacedEms" : "srMisplaced")) + "</p>" + moves(e) + "</div>" : "") + "</div>";
   const moves = e => {
     /* what the user last picked stays picked when the card is drawn again */
-    const pick = (cls, ids, chosen) => '<select class="' + cls + '" aria-label="' + esc(t("srMove")) + '">' + ids.map(d =>
-      '<option value="' + esc(d) + '"' + (d === chosen ? " selected" : "") + ">" + esc(d) + "</option>").join("") + "</select>";
+    const pick = (cls, ids, chosen, label) => '<select class="' + cls + '" aria-label="' + esc(label || t("srMove")) + '">' + ids.map(d => {
+      const [v, said] = Array.isArray(d) ? d : [d, d];
+      return '<option value="' + esc(v) + '"' + (v === chosen ? " selected" : "") + ">" + esc(said) + "</option>";
+    }).join("") + "</select>";
+    /* a loose Order's category is a folder of NEM/, a closed one at its top; a
+       series' is the state of its EMS.json (ST-1 a, ST-4 a) */
+    const into = c => isSeries(e) ? c : c === "closed" ? "NEM" : "NEM/" + c;
+    const category = '<div class="stepbar">' + pick("srCat", CATEGORIES.map(c => [into(c), c]), (st.to || {}).category, t("srCategory")) +
+      btn("category", t("srCategory")) + "</div>";
+    if (isSeries(e)) return category;
     const series = destinations(st.list, e, true);
     return '<div class="stepbar">' + pick("srTo", destinations(st.list, e), (st.to || {}).move || e.proposes) + btn("move", t("srMove")) + "</div>" +
-      (e.home === "NEM" || e.home === "" ? '<div class="stepbar">' + pick("srInto", series, (st.to || {}).add) + btn("add", t("srAdd")) + "</div>" : "") +
+      (e.home === "NEM" || e.home === "" ? '<div class="stepbar">' + pick("srInto", series, (st.to || {}).add) + btn("add", t("srAdd")) + "</div>" + category : "") +
       '<div class="stepbar">' + btn("remove", t("srRemove")) + "</div>";
   };
 
   out.push('<div class="lib">');
   st.list.series.forEach(s => {
     const open = st.open && st.open.id === s.id;
-    const held = repair.filter(e => e.home === s.id).length;
+    const held = repair.filter(e => e.home === s.id).length, off = wrong[s.id];
     out.push('<div class="libRow srSeries" data-series="' + esc(s.id) + '">' +
       '<span class="nm">' + esc(s.title || s.id) + "</span>" +
       '<span class="gl">' + esc(s.id) + "</span>" +
+      (s.state ? '<span class="own srState">' + esc(s.state) + "</span>" : "") +
       (held ? '<span class="own">' + esc(t("srHeld", held)) + "</span>" : "") +
-      '<span class="acts">' + btn("open", open ? t("close") : t("open"), ' aria-expanded="' + !!open + '"') + "</span></div>");
+      '<span class="acts">' + (off ? dots(off, st.menu === s.id) : "") + btn("open", open ? t("close") : t("open"), ' aria-expanded="' + !!open + '"') + "</span></div>");
+    if (off && st.menu === s.id) out.push(menu(off));
     if (!open) return;
     out.push('<div class="srOpen" data-series="' + esc(s.id) + '"><div class="stepbar">' +
       btn("new", t("srNew")) + btn("emit", t("srEmit")) +
@@ -163,6 +188,11 @@ export function mountSeries(root, host) {
   /* what the queue holds is what the last run of `--repair` wrote */
   const check = async () => { await host.ask("POST", "/orders/repair", {}); await refresh(); };
 
+  /* the row an act stands in: an Order's path, or a series by its id */
+  const pathOf = el => {
+    const row = el.closest("[data-path],[data-series]");
+    return row.getAttribute("data-path") || row.getAttribute("data-series");
+  };
   const picked = (el, act) => {
     const to = el.parentNode.querySelector("select").value;
     st.to = { ...st.to, [act]: to };
@@ -191,10 +221,11 @@ export function mountSeries(root, host) {
       if (st.said.code === 0) await refresh();
     },
     async adapt() { await run("bundle", { ...st.asked, repair: true }, true); },
-    menu(el) { const p = el.closest("[data-path]").getAttribute("data-path"); st.menu = st.menu === p ? null : p; st.dest = null; },
+    menu(el) { const p = pathOf(el); st.menu = st.menu === p ? null : p; st.dest = null; },
     dest(el) { st.to = {}; const p = el.closest("[data-path]").getAttribute("data-path"); st.dest = st.dest === p ? null : p; },
     async move(el) { await run("repair", { apply: st.dest, to: picked(el, "move") }, true); },
     async add(el) { await run("repair", { apply: st.dest, to: picked(el, "add") }, true); },
+    async category(el) { await run("repair", { apply: st.dest, to: picked(el, "category") }, true); },
     async remove() { await run("repair", { apply: st.dest, remove: true }, true); },
     async yes() {
       const p = st.pending;

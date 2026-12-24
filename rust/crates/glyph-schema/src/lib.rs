@@ -155,6 +155,18 @@ pub fn validate_ems(cfg: &Json) -> Vec<String> {
             ));
         }
     }
+    for (k, allowed) in s.get("enums").and_then(Json::obj).unwrap_or(&[]) {
+        let allowed = strs(Some(allowed));
+        if let Some(Json::Str(v)) = cfg.get(k)
+            && !allowed.contains(&v.as_str())
+        {
+            errs.push(format!(
+                "EMS.json.{k}: {} is none of {}",
+                stringify(&Json::Str(v.clone())),
+                allowed.join(", ")
+            ));
+        }
+    }
     let x = s.get("xsd");
     let kinds = strs(x.and_then(|x| x.get("kind")));
     for (i, d) in cfg
@@ -237,7 +249,7 @@ mod tests {
 
     #[test]
     fn the_drafts_conform_and_a_breach_is_named() {
-        for id in ["EMS-001", "EMS-002", "EMS-003"] {
+        for id in ["EMS-001", "EMS-002", "EMS-003", "EMS-004"] {
             let path = format!(
                 "{}/../../../.guidelines/.orders/{id}/EMS.json",
                 env!("CARGO_MANIFEST_DIR")
@@ -245,9 +257,13 @@ mod tests {
             let cfg = glyph_json::parse(&std::fs::read_to_string(path).unwrap()).unwrap();
             assert_eq!(validate_ems(&cfg), Vec::<String>::new(), "{id}");
         }
-        let bad = glyph_json::parse(r#"{"id":"EMS-3","pins":{},"colour":1}"#).unwrap();
+        let bad =
+            glyph_json::parse(r#"{"id":"EMS-3","pins":{},"colour":1,"state":"parked"}"#).unwrap();
         let errs = validate_ems(&bad);
         assert!(errs.contains(&"EMS.json: missing required key `engine`".to_string()));
+        assert!(errs.contains(
+            &"EMS.json.state: \"parked\" is none of open, on-hold, rework, closed".to_string()
+        ));
         assert!(errs.contains(&"EMS.json: undeclared key `colour`".to_string()));
         assert!(errs.contains(&"EMS.json.pins: object, declared array".to_string()));
         assert!(errs.contains(&"EMS.json.id: \"EMS-3\" is not of the declared form".to_string()));

@@ -1,6 +1,7 @@
 {
   "id": "EMS-004",
   "title": "the Explorer",
+  "state": "open",
   "xsd": [
     {
       "kind": "block",

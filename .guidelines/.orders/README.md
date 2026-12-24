@@ -28,8 +28,10 @@ EMS-###/ORD-####/ORD-####.{pgml,xml,json,hgml,manifest.json}
 
 Each is named in the register of its series: [`EMS-003/README.md`](EMS-003/README.md),
 *The open Order*. An Order emitted and waiting its turn sits in the `queued/` folder
-of its series. The three categories the Regent set on 2026-11-22 — open, closed and
-rework — are proposed in [`INTAKE-ORDER-STATES.md`](INTAKE-ORDER-STATES.md) §4.
+of its series. The categories are four, open, on-hold, rework and closed
+([`INTAKE-ORDER-STATES.md`](INTAKE-ORDER-STATES.md) §5): an Order's is its folder inside
+the series or `NEM/`, `open/`, `on-hold/` or `rework/`, with `queued/` read as open and the
+closed Orders at the top, and a series' is the `state` of its `EMS.json`.
 
 ## Closed Orders
 

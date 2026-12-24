@@ -47,7 +47,7 @@ fn series(dir: &Path, name: &str, id: &str, engine: &str) {
     fs::write(
         dir.join(name).join("EMS.json"),
         format!(
-            "{{\"id\":\"{id}\",\"title\":\"t\",\"xsd\":[{{\"kind\":\"block\",\"name\":\"ORD-####-…\"}}],\
+            "{{\"id\":\"{id}\",\"title\":\"t\",\"state\":\"open\",\"xsd\":[{{\"kind\":\"block\",\"name\":\"ORD-####-…\"}}],\
              \"engine\":\"{engine}\",\"conventions\":[],\"rules\":[],\"exceptions\":[],\"pins\":[],\
              \"traffic\":{{}},\"invoke\":{{\"skills\":[],\"actions\":[]}}}}\n"
         ),
@@ -359,5 +359,70 @@ fn the_check_wants_a_folder() {
         said(&run.stderr).contains("nowhere"),
         "{}",
         said(&run.stderr)
+    );
+}
+
+/// ST-5: the count of a series takes in every category it holds, and an Order
+/// bundled into a category folder is an Order of the series (ST-1 a, ST-2 a).
+#[test]
+fn a_series_counts_the_orders_of_every_category() {
+    let dir = scratch("categories");
+    series(&dir, "EMS-005", "EMS-005", &version());
+    for (into, n) in [
+        ("EMS-005", 1),
+        ("EMS-005/queued", 2),
+        ("EMS-005/open", 3),
+        ("EMS-005/on-hold", 4),
+        ("EMS-005/rework", 5),
+        ("EMS-005", 6),
+    ] {
+        let run = bundle(&dir, into, &format!("[block'ORD-000{n}-x' [ref'EMS']]"));
+        assert_eq!(run.status.code(), Some(0), "{into}: {}", said(&run.stderr));
+        let m = manifest(&dir, &format!("{into}/ORD-000{n}/ORD-000{n}.manifest.json"));
+        assert_eq!(
+            m.get("configuration").map(|c| c.s("of")),
+            Some("EMS-005"),
+            "{into}"
+        );
+    }
+    let check = glyph(&dir, &["--check", "."]);
+    assert_eq!(check.status.code(), Some(0), "{}", said(&check.stdout));
+    assert!(said(&check.stdout).contains("6 Orders under ., 6 held"));
+
+    /* from inside the category folder, as from above it */
+    fs::write(dir.join("s.pgml"), "[block'ORD-0007-x' [ref'EMS']]").expect("the source");
+    let run = glyph(
+        &dir.join("EMS-005/open"),
+        &["--file", "../../s.pgml", "--bundle", "--out", "."],
+    );
+    assert_eq!(run.status.code(), Some(0), "{}", said(&run.stderr));
+    assert!(dir.join("EMS-005/open/ORD-0007").is_dir());
+
+    /* a folder that is no category is made by nobody */
+    let run = bundle(&dir, "EMS-005/later", "[block'ORD-0008-x' [ref'EMS']]");
+    assert_eq!(run.status.code(), Some(2));
+    assert!(!dir.join("EMS-005/later").exists());
+}
+
+/// ST-4 a: the category of a series is one of the four.
+#[test]
+fn a_series_in_no_category_is_refused() {
+    let dir = scratch("state");
+    series(&dir, "EMS-005", "EMS-005", &version());
+    let at = dir.join("EMS-005/EMS.json");
+    let text = fs::read_to_string(&at).expect("the EMS.json");
+    for state in ["open", "on-hold", "rework", "closed"] {
+        fs::write(&at, text.replace("\"open\"", &format!("\"{state}\""))).expect("a state");
+        assert_eq!(glyph(&dir, &["--check", "."]).status.code(), Some(0));
+    }
+    fs::write(&at, text.replace("\"open\"", "\"parked\"")).expect("a state");
+    let check = glyph(&dir, &["--check", "."]);
+    assert_eq!(check.status.code(), Some(1));
+    assert!(
+        said(&check.stdout).contains(
+            "fix  EMS-005  SeriesUnfit — EMS.json.state: \"parked\" is none of open, on-hold, rework, closed"
+        ),
+        "{}",
+        said(&check.stdout)
     );
 }

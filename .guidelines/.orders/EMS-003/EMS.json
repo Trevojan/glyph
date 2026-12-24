@@ -1,6 +1,7 @@
 {
   "id": "EMS-003",
   "title": "the 2D view",
+  "state": "open",
   "xsd": [
     {
       "kind": "block",

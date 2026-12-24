@@ -3,7 +3,7 @@
 //! over the folder `glyph --serve --orders <folder>` opened.
 //!
 //! The reads answer the folder as it is on disk: `GET /orders` lists the series
-//! by title, the loose Orders, those of `NEM/` and the queue `--repair` wrote
+//! by title and category, the loose Orders, those of `NEM/` and the queue `--repair` wrote
 //! (ORD-0005), `GET /orders/EMS-###` reads a series — its
 //! `EMS.json`, register and spec, and the Orders it holds — and
 //! `GET /orders/<series>/ORD-####`, or `GET /orders/ORD-…` for a loose one, reads
@@ -18,7 +18,7 @@
 //! site could send without asking (`NotJson`). With no folder opened, every
 //! route answers `NoFolder`.
 
-use crate::coherence::is_series;
+use crate::coherence::{CATEGORY_FOLDERS, home_dir, is_series};
 use glyph_json::{Json, stringify};
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
@@ -148,12 +148,36 @@ fn stem(name: &str) -> &str {
     name.split('.').next().unwrap_or(name)
 }
 
-fn title_of(series: &Path) -> Json {
+/// A field of the `EMS.json` of a series, `null` where it has none.
+fn said_of(series: &Path, key: &str) -> Json {
     std::fs::read_to_string(series.join("EMS.json"))
         .ok()
         .and_then(|t| glyph_json::parse(&glyph_util::js_trim(&t)).ok())
-        .and_then(|c| c.get("title").and_then(Json::str).map(s))
+        .and_then(|c| c.get(key).and_then(Json::str).map(s))
         .unwrap_or(Json::Null)
+}
+
+/// The Orders of a directory by their path in it: those at its top, then those
+/// of each category folder, `open/ORD-####` (ST-1 a).
+fn orders_of(dir: &Path, folders_only: bool) -> Vec<String> {
+    let mut out = Vec::new();
+    for at in std::iter::once("").chain(CATEGORY_FOLDERS) {
+        for (n, d) in names(&dir.join(at)) {
+            if !is_order(&n) || (folders_only && !d) {
+                continue;
+            }
+            let id = if d { n.as_str() } else { stem(&n) };
+            let path = if at.is_empty() {
+                id.to_string()
+            } else {
+                format!("{at}/{id}")
+            };
+            if !out.contains(&path) {
+                out.push(path);
+            }
+        }
+    }
+    out
 }
 
 /// The queue `--repair` wrote in a folder, `REPAIR.json` as it is on disk.
@@ -166,7 +190,7 @@ fn queue_of(o: &Opened, at: &str) -> Option<Json> {
     ]))
 }
 
-/// `GET /orders`: the series by title, the loose Orders, those of `NEM/`, and
+/// `GET /orders`: the series by title and category, the loose Orders, those of `NEM/`, and
 /// the queue of each folder that holds one.
 fn list(o: &Opened) -> Json {
     let all = names(&o.canon);
@@ -176,7 +200,8 @@ fn list(o: &Opened) -> Json {
         .map(|(n, _)| {
             Json::Obj(vec![
                 ("id".into(), s(n)),
-                ("title".into(), title_of(&o.canon.join(n))),
+                ("title".into(), said_of(&o.canon.join(n), "title")),
+                ("state".into(), said_of(&o.canon.join(n), "state")),
             ])
         })
         .collect();
@@ -186,13 +211,7 @@ fn list(o: &Opened) -> Json {
         .map(|(n, _)| stem(n))
         .collect();
     loose.dedup();
-    let nem_files = names(&o.canon.join("NEM"));
-    let mut nem: Vec<&str> = nem_files
-        .iter()
-        .filter(|(n, _)| is_order(n))
-        .map(|(n, _)| stem(n))
-        .collect();
-    nem.dedup();
+    let nem = orders_of(&o.canon.join("NEM"), false);
     let repair = std::iter::once("")
         .chain(all.iter().filter(|(_, d)| *d).map(|(n, _)| n.as_str()))
         .filter_map(|at| queue_of(o, at))
@@ -204,22 +223,19 @@ fn list(o: &Opened) -> Json {
             "loose".into(),
             Json::Arr(loose.into_iter().map(s).collect()),
         ),
-        ("nem".into(), Json::Arr(nem.into_iter().map(s).collect())),
+        ("nem".into(), Json::Arr(nem.iter().map(|p| s(p)).collect())),
         ("repair".into(), Json::Arr(repair)),
     ])
 }
 
 /// `GET /orders/EMS-###`: the configuration, the register, the spec, and the
-/// Orders the series holds.
+/// Orders the series holds, in every category.
 fn series(id: &str, dir: &Path) -> Json {
-    let orders = names(dir)
-        .into_iter()
-        .filter(|(n, d)| *d && is_order(n))
-        .map(|(n, _)| s(&n))
-        .collect();
+    let orders = orders_of(dir, true).iter().map(|p| s(p)).collect();
     Json::Obj(vec![
         ("id".into(), s(id)),
-        ("title".into(), title_of(dir)),
+        ("title".into(), said_of(dir, "title")),
+        ("state".into(), said_of(dir, "state")),
         ("ems".into(), read_text(&dir.join("EMS.json"))),
         ("register".into(), read_text(&dir.join("README.md"))),
         ("spec".into(), read_text(&dir.join(format!("{id}.pgml")))),
@@ -322,7 +338,8 @@ pub fn command(o: &Opened, what: &str, q: &Json) -> Result<Vec<String>, Refusal>
             }
             let into = field(q, "into").unwrap_or("");
             let dir = o.inside(into)?;
-            if !dir.is_dir() {
+            /* a category folder is made by the first Order it holds */
+            if !dir.is_dir() && !(home_dir(&dir) != dir && home_dir(&dir).is_dir()) {
                 return Err(Refusal::bad(
                     "BundleInto",
                     format!("{into} is no folder under the opened folder"),

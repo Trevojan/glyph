@@ -171,42 +171,6 @@ fn join(dir: &str, name: &str) -> String {
     })
 }
 
-/// `path.basename(path.resolve(dir))`: the last name of the folder, read from
-/// the working directory.
-fn resolved_name(dir: &str) -> String {
-    let abs = if Path::new(dir).is_absolute() || (cfg!(windows) && dir.starts_with(['/', '\\'])) {
-        dir.to_string()
-    } else {
-        let cwd = std::env::current_dir()
-            .map(|c| c.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        format!("{cwd}/{dir}")
-    };
-    let n = normalize(&abs);
-    n.trim_end_matches(['/', '\\'])
-        .rsplit(['/', '\\'])
-        .next()
-        .unwrap_or("")
-        .to_string()
-}
-
-/// `^EMS-\d{3}$`
-fn is_series(name: &str) -> bool {
-    name.len() == 7 && name.starts_with("EMS-") && name[4..].bytes().all(|b| b.is_ascii_digit())
-}
-
-/// `^ORD-(\d{4})(?:\.|$)`: the number of an ID, and none for a dated one.
-fn ord_number(name: &str) -> Option<u32> {
-    let b = name.as_bytes();
-    if b.len() < 8 || !name.starts_with("ORD-") || !b[4..8].iter().all(u8::is_ascii_digit) {
-        return None;
-    }
-    if b.len() > 8 && b[8] != b'.' {
-        return None;
-    }
-    name[4..8].parse().ok()
-}
-
 /// The moment of the emission, in milliseconds: SOURCE_DATE_EPOCH's when it
 /// is digits alone, and now otherwise.
 fn moment() -> f64 {
@@ -335,25 +299,16 @@ fn cli(argv: Vec<String>) {
 
     if bundle {
         let dir = out_dir.clone().unwrap_or_else(|| ".".into());
-        let series = is_series(&resolved_name(&dir));
-        let mut next = 1;
-        match std::fs::read_dir(&dir) {
-            Ok(entries) => {
-                for e in entries.flatten() {
-                    let name = e.file_name().to_string_lossy().into_owned();
-                    let dir_entry = e.file_type().map(|t| t.is_dir()).unwrap_or(false);
-                    if let Some(n) = ord_number(&name)
-                        && (!series || dir_entry)
-                    {
-                        next = next.max(n + 1);
-                    }
-                }
-            }
-            Err(e) => {
-                o.error(&format!("nao consegui ler {dir}: {e}"));
-                o.exit(2);
-            }
+        /* the category folder of a series or of NEM belongs to the directory
+        above it, and is made by the first Order it holds (ST-1 a) */
+        let home_dir = coherence::home_dir(Path::new(&dir));
+        let series = coherence::is_series(&coherence::name_of(&home_dir));
+        let into_category = home_dir != Path::new(&dir) && home_dir.is_dir();
+        if !into_category && let Err(e) = std::fs::read_dir(&dir) {
+            o.error(&format!("nao consegui ler {dir}: {e}"));
+            o.exit(2);
         }
+        let next = coherence::next_number(Path::new(&dir));
         let id = format!("ORD-{next:04}");
         let compiled = to_xml(&input, &opts, false).and_then(|xml| {
             Ok((
@@ -380,8 +335,8 @@ fn cli(argv: Vec<String>) {
         Rust's in ORD-0039): checked first, refused under another engine, and
         written whole beside the schema with its digest */
         let mut conf: Option<(String, String)> = None;
-        let ems = join(&dir, "EMS.json");
-        if series && Path::new(&ems).is_file() {
+        let ems = home_dir.join("EMS.json");
+        if series && ems.is_file() {
             let text = std::fs::read_to_string(&ems)
                 .unwrap_or_default()
                 .replace("\r\n", "\n");
@@ -469,7 +424,7 @@ fn cli(argv: Vec<String>) {
             ));
             let codes: Vec<(&'static str, String)> =
                 fixes.iter().map(|f| (f.code, f.msg.clone())).collect();
-            let said = repair::offer(&home, &codes, &input, &id, repair_it, yes);
+            let said = repair::offer(&home, Path::new(&dir), &codes, &input, &id, repair_it, yes);
             said.out.iter().for_each(|l| o.log(l));
             said.err.iter().for_each(|l| o.error(l));
             o.exit(said.code);
@@ -539,6 +494,10 @@ fn cli(argv: Vec<String>) {
             (format!("{id}.hgml"), hgml.as_str()),
             (format!("{id}.manifest.json"), manifest.as_str()),
         ];
+        if into_category && let Err(e) = std::fs::create_dir_all(&dir) {
+            o.error(&format!("nao consegui escrever {dir}: {e}"));
+            o.exit(2);
+        }
         if series {
             // written beside and then renamed: a half-written ORD-####/ would
             // count as emitted, and a name with a dot in front does not

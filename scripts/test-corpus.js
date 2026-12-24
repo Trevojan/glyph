@@ -36,7 +36,7 @@ import { ck } from "./core/emit-ast.js";
 import { depsOf } from "./read-expansions.js";
 import { graphOf, envelopeOf, CONNECTORS } from "./glyph-graph.js";
 import { layout, render, walkOrder, legend, STYLE } from "./glyph-plane.js";
-import { nextOrder, skeleton, destinations, view } from "./glyph-series.js";
+import { nextOrder, skeleton, destinations, view, categoryOf } from "./glyph-series.js";
 import { apply as editApply, admits, keyed, idOf, index as editIndex, WRITES, OPERATIONS } from "./glyph-edit.js";
 import { expandInvocations, checkTemplateConstraints } from "./core/templates.js";
 import { checkRules, compileRules } from "./core/rules.js";
@@ -3521,7 +3521,8 @@ function runSeriesChecks() {
   };
   const words = k => k;
   ok("SF-01", "a new Order takes the number --bundle gives it, over a gap too",
-     nextOrder([]) !== "ORD-0001" || nextOrder(["ORD-0001", "ORD-0007", "notes"]) !== "ORD-0008"
+     nextOrder([]) !== "ORD-0001" || nextOrder(["ORD-0001", "ORD-0007", "notes"]) !== "ORD-0008" ||
+     nextOrder(["ORD-0001", "queued/ORD-0006"]) !== "ORD-0007"
        ? nextOrder([]) + ", " + nextOrder(["ORD-0001", "ORD-0007", "notes"]) : null);
 
   /* the skeleton, for every series of the repository, read by the engine */
@@ -3565,6 +3566,25 @@ function runSeriesChecks() {
      !dry.includes("moves &lt;it&gt;") || !dry.includes('data-do="yes"') || done.includes('data-do="yes"') ||
      !view({ ...st, said: { code: 2, out: "", err: "x\nrepair: run again" } }, words).includes('data-do="adapt"') ||
      view({ ...st, said: { code: 2, out: "", err: "x" } }, words).includes('data-do="adapt"') ? "a confirmation is missing or unasked" : null);
+
+  /* the categories (ST-1 a, ST-2 a, ST-4 a) */
+  const stray = { order: "EMS-004", path: "EMS-004", findings: [{ code: "SeriesState", message: "in no category" }], proposes: "open" };
+  const kept = { ...list, series: [{ id: "EMS-003", title: "a", state: "closed" }, { id: "EMS-004", title: "b", state: null }],
+                 nem: ["ORD-0001", "ORD-0002", "on-hold/ORD-0003"], repair: list.repair.concat({ at: "EMS-004", orders: [stray] }) };
+  const cat = { ...st, list: kept, open: { id: "EMS-003", orders: ["ORD-0001", "queued/ORD-0006"], spec: "x" } };
+  const shown = view(cat, words), loose = view({ ...cat, menu: entry.path, dest: entry.path }, words),
+        ems = view({ ...cat, menu: "EMS-004", dest: "EMS-004" }, words);
+  const tag = (html, path) => (new RegExp('data-path="' + path + '"><span class="nm">[^<]*</span><span class="own">([^<]*)<').exec(html) || [])[1];
+  ok("SF-07", "a series shows its category, and an Order the one its folder says; at the top it says none",
+     !/srState">closed</.test(shown) || tag(shown, "EMS-003/queued/ORD-0006") !== "open" || tag(shown, "NEM/on-hold/ORD-0003") !== "on-hold" ||
+     tag(shown, "EMS-003/ORD-0001") !== undefined || categoryOf("EMS-003/ORD-0001") !== null ? "a category is wrong or missing" : null);
+  ok("SF-08", "Move to category stands for a misplaced EMS and a loose ORD alone, and writes a state or a folder of NEM",
+     !loose.includes('value="NEM/rework">rework<') || !loose.includes('value="NEM">closed<') ||
+     !ems.includes('value="rework">rework<') || !ems.includes('data-do="category"') || ems.includes('data-do="remove"') ||
+     !ems.includes("srMisplacedEms") ||
+     view({ ...cat, list: { ...kept, repair: [{ at: "EMS-003", orders: [{ ...entry, path: "EMS-003/ORD-0001" }] }] },
+            menu: "EMS-003/ORD-0001", dest: "EMS-003/ORD-0001" }, words).includes('data-do="category"')
+       ? "the menu offers it where it should not, or not where it should" : null);
   return D.length;
 }
 const rSF = runSeriesChecks();
@@ -3761,16 +3781,18 @@ function runEmsChecks() {
   const ROOT = px.resolve(__dirname, "..");
   const V = CHECK_MOD.validateEms;
 
-  const drafts = ["EMS-001", "EMS-002", "EMS-003"].map(id =>
+  const drafts = ["EMS-001", "EMS-002", "EMS-003", "EMS-004"].map(id =>
     [id, JSON.parse(fsx.readFileSync(px.join(ROOT, ".guidelines", ".orders", id, "EMS.json"), "utf8"))]);
   const off = drafts.filter(([id, c]) => V(c).length || c.id !== id);
-  ok("EJ-01", "the EMS.json drafted for each of the three series conforms to ems-schema.json",
+  ok("EJ-01", "the EMS.json drafted for each of the four series conforms to ems-schema.json",
      off.length ? off.map(([id, c]) => id + ": " + V(c).join("; ")).join(" | ") : null);
 
   const base = drafts[2][1];
   const without = Object.assign({}, base); delete without.engine;
+  const stateless = Object.assign({}, base); delete stateless.state;
   const breaches = [
     ["missing required key `engine`", without],
+    ["missing required key `state`", stateless],
     ["undeclared key `colour`", Object.assign({}, base, { colour: "cyan" })],
     ["EMS.json.pins: object, declared array", Object.assign({}, base, { pins: {} })],
     ["is not of the declared form", Object.assign({}, base, { id: "EMS-3" })],
@@ -5365,7 +5387,7 @@ if (EXPORT_ORACLE) {
   kase({ files: { "src.pgml": "[crit'x']" } }, [b(["--file", "src.pgml", "--bundle", "--out", "nowhere"])], true);
   /* EMS-002 ORD-0038 and ORD-0039: a series that holds an EMS.json carries it,
      and one under another engine or out of the schema is refused, by name */
-  const ems = (id, over) => JSON.stringify(Object.assign({ id: id, title: "a probe", xsd: [{ kind: "block", name: "ORD-####-…" }],
+  const ems = (id, over) => JSON.stringify(Object.assign({ id: id, title: "a probe", state: "open", xsd: [{ kind: "block", name: "ORD-####-…" }],
     engine: G.VERSION, conventions: [], rules: [], exceptions: [], pins: [], traffic: {}, invoke: { skills: [], actions: [] } }, over), null, 2) + "\n";
   kase({ dirs: ["EMS-005", "EMS-006", "EMS-007"],
          files: { "src.pgml": "[block'ORD-0001-probe'[crit'the parser']]", "EMS-005/EMS.json": ems("EMS-005"),

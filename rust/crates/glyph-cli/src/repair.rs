@@ -4,11 +4,13 @@
 //! Order moved or removed at a time. A move adapts the Order to the folder it
 //! lands in and bundles it there with this binary, which numbers it (RP-2 a);
 //! every act warns, with the difference, and writes nothing until `--yes`
-//! confirms it. The Harness repairs through it first; the Explorer's
+//! confirms it. A series that stands in no category is in the queue too, and
+//! its repair writes the category (EMS-004 ORD-0005). The Harness repairs through it first; the Explorer's
 //! `-Repair-` menu reads the same queue (RP-3).
 
 use crate::coherence::{
-    Home, Order, field, findings, homes_under, is_held, is_series, order_named,
+    CATEGORIES, Home, Order, Unfit, field, findings, home_dir, home_for, homes_under, is_held,
+    is_series, name_of, next_number, order_named, unfit_series, with_state,
 };
 use glyph_json::{Json, stringify_indent};
 use std::path::{Path, PathBuf};
@@ -23,8 +25,8 @@ struct Entry<'a> {
 
 /// Where a finding sends its Order (RP-4 b): the series an `EMS.json`
 /// configures, the Order's own series when only its engine or its pattern
-/// did not match, and `NEM/` beside the series when no series fits.
-fn proposal(root: &Path, home: &Home, codes: &[(&'static str, String)]) -> PathBuf {
+/// did not match, in the category it stands in, and `NEM/` beside the series when no series fits.
+fn proposal(root: &Path, home: &Home, here: &Path, codes: &[(&'static str, String)]) -> PathBuf {
     if codes.iter().any(|(k, _)| *k == "ClaimEmsOtherSeries")
         && let Some(Ok(cfg)) = &home.config
     {
@@ -37,25 +39,36 @@ fn proposal(root: &Path, home: &Home, codes: &[(&'static str, String)]) -> PathB
         .iter()
         .all(|(k, _)| matches!(*k, "ClaimEmsEngine" | "ClaimEmsPattern"))
     {
-        return home.dir.clone();
+        return here.to_path_buf();
     }
     root.join("NEM")
 }
 
-fn queue<'a>(root: &Path, homes: &'a [Home]) -> Vec<Entry<'a>> {
+/// The folder an Order lies in: its directory, or a category folder of it.
+fn order_dir<'a>(home: &'a Home, o: &'a Order) -> &'a Path {
+    o.files
+        .first()
+        .and_then(|f| f.parent())
+        .unwrap_or(&home.dir)
+}
+
+fn queue<'a>(root: &Path, homes: &'a [Home], series: &[Unfit]) -> Vec<Entry<'a>> {
     let mut out = Vec::new();
     for home in homes {
+        /* a series that lacks only its category is repaired itself, and its
+        Orders are where they belong */
+        let waits = series.iter().any(|u| u.dir == home.dir);
         for order in home.orders.iter().filter(|o| is_held(o)) {
             let codes: Vec<(&'static str, String)> = findings(home, order)
                 .into_iter()
-                .filter(|f| f.sev == "fix")
+                .filter(|f| f.sev == "fix" && !(waits && f.code == "ClaimEmsUnconfigured"))
                 .map(|f| (f.code, f.msg))
                 .collect();
             if !codes.is_empty() {
                 out.push(Entry {
                     home,
                     order,
-                    proposes: proposal(root, home, &codes),
+                    proposes: proposal(root, home, order_dir(home, order), &codes),
                     codes,
                 });
             }
@@ -74,45 +87,75 @@ fn shown(root: &Path, p: &Path) -> String {
     if rel.is_empty() { ".".into() } else { rel }
 }
 
+/// The series whose category is all that keeps its `EMS.json` from conforming:
+/// the one repair of a series is to write it (ST-4 a).
+fn uncategorised(root: &Path) -> Vec<Unfit> {
+    let mut all = unfit_series(root);
+    all.retain(|u| u.state_only);
+    all
+}
+
+const SERIES_STATE: &str = "SeriesState";
+
+fn series_msg(u: &Unfit) -> String {
+    format!(
+        "{} stands in none of the categories {}: {}.",
+        u.id,
+        CATEGORIES.join(", "),
+        u.why
+    )
+}
+
 /// The queue written whole: `REPAIR.json` in each folder with findings, and
 /// none where no finding is left.
-fn write_queue(root: &Path, homes: &[Home], entries: &[Entry]) -> Vec<String> {
+fn write_queue(root: &Path, homes: &[Home], entries: &[Entry], series: &[Unfit]) -> Vec<String> {
     let s = |v: &str| Json::Str(v.to_string());
+    let entry = |order: &str, path: &str, codes: &[(&str, String)], proposes: &str| {
+        let findings = codes
+            .iter()
+            .map(|(c, m)| Json::Obj(vec![("code".into(), s(c)), ("message".into(), s(m))]));
+        Json::Obj(vec![
+            ("order".into(), s(order)),
+            ("path".into(), s(path)),
+            ("findings".into(), Json::Arr(findings.collect())),
+            ("proposes".into(), s(proposes)),
+        ])
+    };
+    let mut dirs: Vec<(&Path, &str)> = homes
+        .iter()
+        .map(|h| (h.dir.as_path(), h.name.as_str()))
+        .collect();
+    for u in series {
+        if !dirs.iter().any(|(d, _)| *d == u.dir) {
+            dirs.push((&u.dir, &u.id));
+        }
+    }
     let mut written = Vec::new();
-    for home in homes {
-        let mine: Vec<&Entry> = entries.iter().filter(|e| e.home.dir == home.dir).collect();
-        let at = home.dir.join("REPAIR.json");
-        if mine.is_empty() {
+    for (dir, name) in dirs {
+        let mut orders: Vec<Json> = series
+            .iter()
+            .filter(|u| u.dir == dir)
+            .map(|u| entry(&u.id, &u.id, &[(SERIES_STATE, series_msg(u))], "open"))
+            .collect();
+        orders.extend(entries.iter().filter(|e| e.home.dir == dir).map(|e| {
+            entry(
+                &e.order.id,
+                &e.order.shown,
+                &e.codes,
+                &shown(root, &e.proposes),
+            )
+        }));
+        let at = dir.join("REPAIR.json");
+        if orders.is_empty() {
             let _ = std::fs::remove_file(&at);
             continue;
         }
-        let orders = mine
-            .iter()
-            .map(|e| {
-                Json::Obj(vec![
-                    ("order".into(), s(&e.order.id)),
-                    ("path".into(), s(&e.order.shown)),
-                    (
-                        "findings".into(),
-                        Json::Arr(
-                            e.codes
-                                .iter()
-                                .map(|(c, m)| {
-                                    Json::Obj(vec![("code".into(), s(c)), ("message".into(), s(m))])
-                                })
-                                .collect(),
-                        ),
-                    ),
-                    ("proposes".into(), s(&shown(root, &e.proposes))),
-                ])
-            })
-            .collect();
         let doc = Json::Obj(vec![
             (
                 "note".into(),
                 s(&format!(
                     "the repair queue of {}, written by glyph --repair from what glyph --check finds (EMS-002 ORD-0042); one entry per Order, asked one at a time; never edited by hand",
-                    home.name
+                    name
                 )),
             ),
             ("orders".into(), Json::Arr(orders)),
@@ -124,24 +167,55 @@ fn write_queue(root: &Path, homes: &[Home], entries: &[Entry]) -> Vec<String> {
     written
 }
 
-/// The number `--bundle` gives the next Order in `dir`: the highest
-/// `ORD-####` it holds, folders only in a series, plus one.
-fn next_number(dir: &Path) -> u32 {
-    let series = dir
-        .file_name()
-        .map(|n| is_series(&n.to_string_lossy()))
-        .unwrap_or(false);
-    let mut next = 1;
-    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        let name = e.file_name().to_string_lossy().into_owned();
-        let is_dir = e.file_type().map(|t| t.is_dir()).unwrap_or(false);
-        let head = name.get(..8).unwrap_or("");
-        let after = name.as_bytes().get(8);
-        if order_named(head) && (after.is_none() || after == Some(&b'.')) && (!series || is_dir) {
-            next = next.max(head[4..].parse::<u32>().unwrap_or(0) + 1);
-        }
+/// The queue written again after an act on what `dir` holds, and none left in
+/// `dir` when the act emptied it.
+fn rewrite_queue(root: &Path, dir: &Path) {
+    let homes = homes_under(root);
+    let series = uncategorised(root);
+    let entries = queue(root, &homes, &series);
+    write_queue(root, &homes, &entries, &series);
+    if !entries.iter().any(|x| x.home.dir == dir) && !series.iter().any(|u| u.dir == dir) {
+        let _ = std::fs::remove_file(dir.join("REPAIR.json"));
     }
-    next
+}
+
+/// *Move to category* for an Emission: the `state` of its `EMS.json`, shown
+/// and then written with `--yes`; no folder moves (ST-4 a).
+fn categorise(root: &Path, u: &Unfit, state: &str, yes: bool, said: &mut Said) {
+    if !CATEGORIES.contains(&state) {
+        said.err.push(format!(
+            "glyph --repair: {state} is no category: {}.",
+            CATEGORIES.join(", ")
+        ));
+        said.code = 2;
+        return;
+    }
+    let at = u.dir.join("EMS.json");
+    said.out.push(format!(
+        "sets the category of {} in its EMS.json. Confirm only what the Regent has seen.",
+        u.id
+    ));
+    said.out.push(format!("  + \"state\": \"{state}\""));
+    if !yes {
+        said.out
+            .push("nothing written: run again with --yes to confirm.".into());
+        return;
+    }
+    let wrote = std::fs::read_to_string(&at)
+        .map_err(|e| e.to_string())
+        .and_then(|t| glyph_json::parse(&glyph_util::js_trim(&t)))
+        .and_then(|cfg| {
+            let text = stringify_indent(&with_state(cfg, state), "  ") + "\n";
+            std::fs::write(&at, text).map_err(|e| e.to_string())
+        });
+    if let Err(err) = wrote {
+        said.err
+            .push(format!("glyph --repair: {} was not written: {err}", u.id));
+        said.code = 2;
+        return;
+    }
+    rewrite_queue(root, &u.dir);
+    said.out.push(format!("{} is {state}", u.id));
 }
 
 /// The source adapted to the folder it lands in: the Order's own name
@@ -150,10 +224,8 @@ fn next_number(dir: &Path) -> u32 {
 /// the `ORD-####-` it opens with, where it does.
 fn adapt(src: &str, old: &str, new: &str, dest: &Path) -> String {
     let mut s = src.replace(&format!("'{old}-"), &format!("'{new}-"));
-    let series = dest
-        .file_name()
-        .map(|n| is_series(&n.to_string_lossy()))
-        .unwrap_or(false);
+    let dest = &home_dir(dest);
+    let series = is_series(&name_of(dest));
     s = if series {
         s.replace("[ref'nem']", "[ref'EMS']")
     } else {
@@ -236,6 +308,7 @@ fn bundle_there(adapted: &str, dest: &Path) -> Result<std::process::Output, Vec<
 /// written only with `--yes`.
 pub fn offer(
     home: &Home,
+    here: &Path,
     codes: &[(&'static str, String)],
     src: &str,
     id: &str,
@@ -258,7 +331,7 @@ pub fn offer(
         None if home.dir == Path::new(".") => PathBuf::from(".."),
         None => PathBuf::new(),
     };
-    let dest = proposal(&root, home, codes);
+    let dest = proposal(&root, home, here, codes);
     let new = format!("ORD-{:04}", next_number(&dest));
     let adapted = adapt(src, id, &new, &dest);
     let there = dest.to_string_lossy().replace('\\', "/");
@@ -350,8 +423,18 @@ pub fn run(args: &[String]) -> Said {
         return said;
     }
     let homes = homes_under(&root);
-    let entries = queue(&root, &homes);
+    let series = uncategorised(&root);
+    let entries = queue(&root, &homes, &series);
     let Some(target) = apply else {
+        for u in &series {
+            said.out
+                .push(format!("{}  {SERIES_STATE} — {}", u.id, series_msg(u)));
+            said.out.push(format!(
+                "  proposes open: glyph --repair {root_text} --apply {} [--to {}] --yes",
+                u.id,
+                CATEGORIES.join(" | ")
+            ));
+        }
         for e in &entries {
             for (c, m) in &e.codes {
                 said.out.push(format!("{}  {c} — {m}", e.order.shown));
@@ -362,20 +445,39 @@ pub fn run(args: &[String]) -> Said {
                 e.order.shown
             ));
         }
-        let written = write_queue(&root, &homes, &entries);
-        said.out.push(if entries.is_empty() {
+        let written = write_queue(&root, &homes, &entries, &series);
+        let clean = entries.is_empty() && series.is_empty();
+        said.out.push(if clean {
             format!("glyph --repair: the queue under {root_text} is empty")
-        } else {
+        } else if series.is_empty() {
             format!(
                 "glyph --repair: {} Orders in the queue under {root_text}, written to {}",
                 entries.len(),
                 written.join(", ")
             )
+        } else {
+            format!(
+                "glyph --repair: {} Orders and {} series in the queue under {root_text}, written to {}",
+                entries.len(),
+                series.len(),
+                written.join(", ")
+            )
         });
-        said.code = if entries.is_empty() { 0 } else { 1 };
+        said.code = if clean { 0 } else { 1 };
         return said;
     };
     let target = target.replace('\\', "/");
+    if let Some(u) = series.iter().find(|u| u.id == target) {
+        if remove_it {
+            said.err.push(format!(
+                "glyph --repair: {target} is a series: --remove takes one Order."
+            ));
+            said.code = 2;
+            return said;
+        }
+        categorise(&root, u, to.as_deref().unwrap_or("open"), yes, &mut said);
+        return said;
+    }
     let Some(e) = entries.iter().find(|e| e.order.shown == target) else {
         said.err.push(format!(
             "glyph --repair: {target} is not in the repair queue under {root_text}."
@@ -404,12 +506,7 @@ pub fn run(args: &[String]) -> Said {
             said.code = 2;
             return said;
         }
-        let homes = homes_under(&root);
-        let entries = queue(&root, &homes);
-        write_queue(&root, &homes, &entries);
-        if !entries.iter().any(|x| x.home.dir == e.home.dir) {
-            let _ = std::fs::remove_file(e.home.dir.join("REPAIR.json"));
-        }
+        rewrite_queue(&root, &e.home.dir);
         said.out.push(format!("removed {}", o.shown));
         return said;
     }
@@ -426,12 +523,7 @@ pub fn run(args: &[String]) -> Said {
     };
     let new = format!("ORD-{:04}", next_number(&dest));
     let adapted = adapt(src, &o.id, &new, &dest);
-    let landing: Vec<String> = std::fs::read_dir(&dest)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|x| x.file_name().to_string_lossy().into_owned())
-        .collect();
+    let landing = home_for(&dest).orders;
     said.out.push(format!(
         "moves {} to {}/{new}, adapted to it, and removes it from where it is: {}. A move rewrites the Order; confirm only what the Regent has seen.",
         o.shown,
@@ -440,7 +532,7 @@ pub fn run(args: &[String]) -> Said {
     ));
     said.out.extend(difference(src, &adapted));
     for c in o.claims.iter().filter(|c| order_named(&c.order)) {
-        if !landing.iter().any(|n| n.starts_with(&c.order)) {
+        if !landing.iter().any(|x| x.id == c.order) {
             said.out.push(format!(
                 "  [ref'{}'] ({}) will not resolve in {}",
                 c.order,
@@ -478,12 +570,7 @@ pub fn run(args: &[String]) -> Said {
         said.code = 2;
         return said;
     }
-    let homes = homes_under(&root);
-    let entries = queue(&root, &homes);
-    write_queue(&root, &homes, &entries);
-    if !entries.iter().any(|x| x.home.dir == e.home.dir) {
-        let _ = std::fs::remove_file(e.home.dir.join("REPAIR.json"));
-    }
+    rewrite_queue(&root, &e.home.dir);
     said.out.push(format!(
         "moved {} to {}/{new}",
         o.shown,

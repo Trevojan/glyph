@@ -4,6 +4,7 @@
   "required": [
     "id",
     "title",
+    "state",
     "xsd",
     "engine",
     "conventions",
@@ -19,6 +20,7 @@
   "types": {
     "id": "string",
     "title": "string",
+    "state": "string",
     "xsd": "array",
     "engine": "string",
     "conventions": "array",
@@ -32,6 +34,15 @@
   "patterns": {
     "id": "^EMS-[0-9]{3}$",
     "engine": "^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]{2,3}$"
+  },
+  "enums": {
+    "state": [
+      "open",
+      "on-hold",
+      "rework",
+      "closed"
+    ],
+    "note": "the category of the series (ST-4 a of 2026-12-10); the value is held by the Rust, glyph --check, and glyph-check.js --ems holds that it is there"
   },
   "xsd": {
     "required": [

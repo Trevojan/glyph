@@ -48,7 +48,7 @@ fn series(dir: &Path, name: &str, id: &str, xsd: &str) {
     fs::write(
         dir.join(name).join("EMS.json"),
         format!(
-            "{{\"id\":\"{id}\",\"title\":\"t\",\"xsd\":[{xsd}],\"engine\":\"{}\",\"conventions\":[],\
+            "{{\"id\":\"{id}\",\"title\":\"t\",\"state\":\"open\",\"xsd\":[{xsd}],\"engine\":\"{}\",\"conventions\":[],\
              \"rules\":[],\"exceptions\":[],\"pins\":[],\"traffic\":{{}},\"invoke\":{{\"skills\":[],\"actions\":[]}}}}\n",
             version()
         ),
@@ -337,4 +337,102 @@ fn a_refused_bundle_offers_the_repair() {
             .starts_with("ORD-")),
         "nothing written in the series"
     );
+}
+
+/// ST-4 a: a series that stands in no category is in the queue, and its repair
+/// writes the `state` of its `EMS.json` and nothing else.
+#[test]
+fn a_series_with_no_category_is_queued_and_moved_to_one() {
+    let dir = scratch("category");
+    series(&dir, "EMS-005", "EMS-005", BLOCK);
+    bundle(&dir, "EMS-005", "[block'ORD-0001-x' [ref'EMS']]");
+    let at = dir.join("EMS-005/EMS.json");
+    let whole = oracle::parse(&fs::read_to_string(&at).expect("the EMS.json")).expect("JSON");
+    let text = fs::read_to_string(&at).expect("the EMS.json");
+    fs::write(&at, text.replace("\"state\":\"open\",", "")).expect("no state");
+
+    let check = glyph(&dir, &["--check", "."]);
+    assert_eq!(check.status.code(), Some(1));
+    let out = said(&check.stdout);
+    assert!(
+        out.contains("fix  EMS-005  SeriesUnfit — EMS.json: missing required key `state`"),
+        "{out}"
+    );
+
+    let listed = glyph(&dir, &["--repair", "."]);
+    assert_eq!(listed.status.code(), Some(1));
+    let q = queue(&dir, "EMS-005/REPAIR.json");
+    assert_eq!(q.a("orders").len(), 1, "its Orders are where they belong");
+    assert_eq!(q.a("orders")[0].s("path"), "EMS-005");
+    assert_eq!(q.a("orders")[0].a("findings")[0].s("code"), "SeriesState");
+
+    let before = fs::read_to_string(&at).expect("the EMS.json");
+    let dry = glyph(
+        &dir,
+        &["--repair", ".", "--apply", "EMS-005", "--to", "open"],
+    );
+    assert_eq!(dry.status.code(), Some(0), "{}", said(&dry.stderr));
+    assert!(said(&dry.stdout).contains("+ \"state\": \"open\""));
+    assert_eq!(fs::read_to_string(&at).expect("the EMS.json"), before);
+
+    for refused in [vec!["--to", "parked", "--yes"], vec!["--remove", "--yes"]] {
+        let run = glyph(
+            &dir,
+            &[&["--repair", ".", "--apply", "EMS-005"][..], &refused].concat(),
+        );
+        assert_eq!(run.status.code(), Some(2), "{refused:?}");
+        assert_eq!(fs::read_to_string(&at).expect("the EMS.json"), before);
+    }
+
+    let run = glyph(
+        &dir,
+        &[
+            "--repair", ".", "--apply", "EMS-005", "--to", "open", "--yes",
+        ],
+    );
+    assert_eq!(run.status.code(), Some(0), "{}", said(&run.stderr));
+    let now = oracle::parse(&fs::read_to_string(&at).expect("the EMS.json")).expect("JSON");
+    assert_eq!(now, whole);
+    assert!(!dir.join("EMS-005/REPAIR.json").exists());
+    assert_eq!(glyph(&dir, &["--check", "."]).status.code(), Some(0));
+}
+
+/// *Move to category* for a loose Order: a category folder of `NEM/`, made by
+/// the first Order it holds, numbered with all of `NEM/` (ST-1 a, ST-5).
+#[test]
+fn a_misplaced_order_moves_into_a_category_of_nem() {
+    let dir = scratch("into-category");
+    misplaced(&dir);
+    bundle(&dir, "NEM", "[block'y' [ref'nem']]");
+    let run = glyph(
+        &dir,
+        &[
+            "--repair",
+            ".",
+            "--apply",
+            "EMS-005/ORD-0001",
+            "--to",
+            "NEM/on-hold",
+            "--yes",
+        ],
+    );
+    assert_eq!(run.status.code(), Some(0), "{}", said(&run.stderr));
+    assert!(dir.join("NEM/on-hold/ORD-0002.zip").is_file());
+    assert!(!dir.join("EMS-005/ORD-0001.zip").exists());
+    let check = glyph(&dir, &["--check", "."]);
+    assert_eq!(check.status.code(), Some(0), "{}", said(&check.stdout));
+    assert!(said(&check.stdout).contains("2 Orders under ., 2 held"));
+}
+
+/// An Order whose pattern alone does not match is bundled again in the
+/// category it stands in.
+#[test]
+fn a_repair_in_place_keeps_the_category() {
+    let dir = scratch("keeps-category");
+    series(&dir, "EMS-005", "EMS-005", "");
+    bundle(&dir, "EMS-005/rework", "[block'x' [ref'EMS']]");
+    series(&dir, "EMS-005", "EMS-005", BLOCK);
+    glyph(&dir, &["--repair", "."]);
+    let q = queue(&dir, "EMS-005/REPAIR.json");
+    assert_eq!(q.a("orders")[0].s("proposes"), "EMS-005/rework");
 }

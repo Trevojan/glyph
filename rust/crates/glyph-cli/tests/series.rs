@@ -221,6 +221,28 @@ fn the_reads_answer_the_folder_as_it_is_on_disk() {
         .collect();
     assert_eq!(held, ["ORD-0001"]);
 
+    /* the category of a series, and the Orders of a category folder by their path */
+    let states: Vec<Option<&str>> = all
+        .get("series")
+        .and_then(Json::arr)
+        .expect("series")
+        .iter()
+        .map(|s| s.get("state").and_then(Json::str))
+        .collect();
+    assert_eq!(
+        states,
+        [Some("closed"), Some("open"), Some("open"), Some("open")]
+    );
+    let (_, s3) = get(app.port, "/orders/EMS-003");
+    assert_eq!(s3.get("state").and_then(Json::str), Some("open"));
+    let last = s3
+        .get("orders")
+        .and_then(Json::arr)
+        .and_then(<[Json]>::last);
+    assert_eq!(last.and_then(Json::str), Some("queued/ORD-0006"));
+    let (st, _) = get(app.port, "/orders/EMS-003/queued/ORD-0006");
+    assert_eq!(st, "HTTP/1.1 200 OK");
+
     let (_, o1) = get(app.port, "/orders/EMS-004/ORD-0001");
     let files = o1.get("files").expect("files");
     let on_disk = tree(&dir.join("ORD-0001"));

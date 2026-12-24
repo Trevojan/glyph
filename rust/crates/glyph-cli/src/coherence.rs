@@ -24,6 +24,15 @@ const RELATIONS: [&str; 5] = ["OVR", "INSTOF", "DEPR", "DRVF", "SEEAL"];
 /// The kinds that put an Order in place of its target: they make no cycle.
 const SUPERSEDING: [&str; 3] = ["override", "instead-of", "deprecated"];
 
+/// The four categories of an Order and of an Emission (ST-1 to ST-4 of
+/// INTAKE-ORDER-STATES.md): an Emission's is the `state` of its `EMS.json`.
+pub const CATEGORIES: [&str; 4] = ["open", "on-hold", "rework", "closed"];
+
+/// The folders that hold the Orders of a category inside the directory they
+/// belong to, `queued/` being *open* by another name (ST-2 a). A closed Order
+/// stands at the top of its directory and has no folder (ST-1 a).
+pub const CATEGORY_FOLDERS: [&str; 4] = ["on-hold", "open", "queued", "rework"];
+
 /// One claim, as the manifest's `relates` writes it: `order` is the Order
 /// referenced, or the category, `EMS` or `nem`.
 #[derive(Debug, Clone, PartialEq)]
@@ -51,7 +60,7 @@ pub struct Order {
     pub source: Option<String>,
 }
 
-/// A directory of Orders, its `queued/` with it, and the configuration that
+/// A directory of Orders, its category folders with it, and the configuration that
 /// answers for a claim to its series.
 pub struct Home {
     pub dir: PathBuf,
@@ -302,18 +311,46 @@ fn config_of(dir: &Path) -> Option<Result<Json, String>> {
     }))
 }
 
-/// The directory `dir`, named `name`, as a home: a `queued/` belongs to the
-/// directory above it.
+/// The last name of a path, resolved where it exists and as written where it
+/// does not.
+pub fn name_of(p: &Path) -> String {
+    std::fs::canonicalize(p)
+        .ok()
+        .and_then(|c| c.file_name().map(|n| n.to_string_lossy().into_owned()))
+        .or_else(|| p.file_name().map(|n| n.to_string_lossy().into_owned()))
+        .unwrap_or_default()
+}
+
+/// The directory an Order written into `dir` belongs to: the one above a
+/// category folder, and `dir` itself otherwise.
+pub fn home_dir(dir: &Path) -> PathBuf {
+    if !CATEGORY_FOLDERS.contains(&name_of(dir).as_str()) {
+        return dir.to_path_buf();
+    }
+    let written = dir
+        .file_name()
+        .is_some_and(|n| CATEGORY_FOLDERS.contains(&&*n.to_string_lossy()));
+    match dir.parent() {
+        Some(p) if written && p.as_os_str().is_empty() => PathBuf::from("."),
+        Some(p) if written => p.to_path_buf(),
+        _ => dir.join(".."),
+    }
+}
+
+/// The directory `dir`, named `name`, as a home: a category folder belongs to
+/// the directory above it.
 pub fn home_at(dir: &Path, name: &str, shown: &str) -> Home {
-    let queued = if shown.is_empty() {
-        "queued".to_string()
-    } else {
-        format!("{shown}/queued")
-    };
     let mut orders = orders_in(dir, shown);
-    for o in orders_in(&dir.join("queued"), &queued) {
-        if !orders.iter().any(|x| x.id == o.id) {
-            orders.push(o);
+    for folder in CATEGORY_FOLDERS {
+        let at = if shown.is_empty() {
+            folder.to_string()
+        } else {
+            format!("{shown}/{folder}")
+        };
+        for o in orders_in(&dir.join(folder), &at) {
+            if !orders.iter().any(|x| x.id == o.id) {
+                orders.push(o);
+            }
         }
     }
     Home {
@@ -326,18 +363,88 @@ pub fn home_at(dir: &Path, name: &str, shown: &str) -> Home {
 
 /// The home a bundle written into `dir` lands in.
 pub fn home_for(dir: &Path) -> Home {
-    let name_of = |p: &Path| {
-        std::fs::canonicalize(p)
-            .ok()
-            .and_then(|c| c.file_name().map(|n| n.to_string_lossy().into_owned()))
-            .unwrap_or_default()
-    };
-    if name_of(dir) == "queued" {
-        let up = dir.join("..");
-        home_at(&up, &name_of(&up), "")
-    } else {
-        home_at(dir, &name_of(dir), "")
+    let at = home_dir(dir);
+    home_at(&at, &name_of(&at), "")
+}
+
+/// The number `--bundle` gives the next Order written into `dir`: the highest
+/// `ORD-####` its directory holds in any category, folders only in a series,
+/// plus one (ST-5, the Rust only).
+pub fn next_number(dir: &Path) -> u32 {
+    let home = home_dir(dir);
+    let series = is_series(&name_of(&home));
+    let mut next = 1;
+    let folders = CATEGORY_FOLDERS.iter().map(|f| home.join(f));
+    for at in std::iter::once(home.clone()).chain(folders) {
+        for e in std::fs::read_dir(at).into_iter().flatten().flatten() {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let is_dir = e.file_type().map(|t| t.is_dir()).unwrap_or(false);
+            let head = name.get(..8).unwrap_or("");
+            let after = name.as_bytes().get(8);
+            if order_named(head) && (after.is_none() || after == Some(&b'.')) && (!series || is_dir)
+            {
+                next = next.max(head[4..].parse::<u32>().unwrap_or(0) + 1);
+            }
+        }
     }
+    next
+}
+
+/// A series whose `EMS.json` does not conform: its folder, what is wrong, and
+/// whether its category is all that is, which `--repair` can write (ST-4 a).
+pub struct Unfit {
+    pub dir: PathBuf,
+    pub id: String,
+    pub why: String,
+    pub state_only: bool,
+}
+
+/// The series under `root`, `root` itself among them, that do not conform.
+pub fn unfit_series(root: &Path) -> Vec<Unfit> {
+    let mut subs: Vec<PathBuf> = std::fs::read_dir(root)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .collect();
+    subs.sort();
+    std::iter::once(root.to_path_buf())
+        .chain(subs)
+        .filter(|d| is_series(&name_of(d)))
+        .filter_map(|dir| {
+            let why = config_of(&dir)?.err()?;
+            let text = std::fs::read_to_string(dir.join("EMS.json")).ok()?;
+            let state_only = glyph_json::parse(&glyph_util::js_trim(&text)).is_ok_and(|cfg| {
+                matches!(cfg, Json::Obj(_))
+                    && glyph_schema::validate_ems(&with_state(cfg, "open")).is_empty()
+            });
+            Some(Unfit {
+                id: name_of(&dir),
+                dir,
+                why,
+                state_only,
+            })
+        })
+        .collect()
+}
+
+/// A configuration with its category set, the field after the title where the
+/// configuration had none.
+pub fn with_state(cfg: Json, state: &str) -> Json {
+    let Json::Obj(mut kv) = cfg else {
+        return cfg;
+    };
+    let v = Json::Str(state.into());
+    if let Some(had) = kv.iter_mut().find(|(k, _)| k == "state") {
+        had.1 = v;
+    } else {
+        let at = kv
+            .iter()
+            .position(|(k, _)| k == "title")
+            .map_or(kv.len(), |i| i + 1);
+        kv.insert(at, ("state".into(), v));
+    }
+    Json::Obj(kv)
 }
 
 /// `####` the Order's number and `…` one character or more, as the `xsd` of
@@ -514,7 +621,7 @@ pub fn findings(home: &Home, o: &Order) -> Vec<Finding> {
 
 /// Every home under `dir`, a directory of its own and none inside an Order.
 fn homes(dir: &Path, name: &str, shown: &str, out: &mut Vec<Home>) {
-    if name != "queued" {
+    if !CATEGORY_FOLDERS.contains(&name) {
         let h = home_at(dir, name, shown);
         if !h.orders.is_empty() {
             out.push(h);
@@ -556,8 +663,8 @@ pub fn is_held(o: &Order) -> bool {
     o.emitted.as_str() >= HELD_FROM
 }
 
-/// `glyph --check <folder>`: one line per finding on an Order held, and the
-/// count; exit 1 on a `fix`, an `ask` refusing nothing.
+/// `glyph --check <folder>`: one line per series whose `EMS.json` does not
+/// conform and per finding on an Order held, and the count; exit 1 on a `fix`, an `ask` refusing nothing.
 pub fn check(root: &str) -> (String, i32) {
     let base = Path::new(root);
     if root.is_empty() || !base.is_dir() {
@@ -565,6 +672,10 @@ pub fn check(root: &str) -> (String, i32) {
     }
     let all = homes_under(base);
     let (mut lines, mut n, mut held, mut fix, mut ask) = (Vec::new(), 0, 0, 0, 0);
+    for u in unfit_series(base) {
+        fix += 1;
+        lines.push(format!("fix  {}  SeriesUnfit — {}", u.id, u.why));
+    }
     for h in &all {
         for o in &h.orders {
             n += 1;
