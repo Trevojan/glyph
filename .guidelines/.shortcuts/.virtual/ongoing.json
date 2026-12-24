@@ -1,7 +1,7 @@
 {
   "_about": "Registro do trabalho dos agentes: o primeiro relance ao voltar a este repositório. Aponta, nunca copia. O modelo é o do toolkit Regency, library/virtualpath.md §3; o detalhe de cada item mora no source.",
   "schema": 1,
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "items": [
     {
       "id": "PLAN-1",
@@ -183,10 +183,11 @@
       "id": "ORDER-STATES",
       "title": "several open Orders, and the four categories open, on-hold, rework and closed, for the Orders of a series and of NEM and for the Emissions",
       "state": "backlog",
-      "next": "OR-1 b, OR-2 a, OR-3 a, ST-1 to ST-3 a and ST-5 (the Rust only) answered on 2026-12-09, and ST-4 a on 2026-12-10, an Emission's category a state field of its EMS.json (§7); what the F5 menu reads enters EMS-004, the rest waits for the batch to close",
+      "next": "what the -Repair- menu reads is built as 96e6ea5 on 2026-12-24 (ST-1, ST-2, ST-4 and ST-5), ST-6 of §8 waiting for the Regent; ST-3 and parked/ to on-hold/ wait for the batch to close",
       "source": ".orders/INTAKE-ORDER-STATES.md",
       "where": [
-        ".guidelines/.orders/INTAKE-ORDER-STATES.md"
+        ".guidelines/.orders/INTAKE-ORDER-STATES.md",
+        "rust/crates/glyph-cli/src/coherence.rs"
       ]
     },
     {
@@ -317,18 +318,20 @@
       "where": [
         ".guidelines/.orders/EMS-004/",
         ".guidelines/.orders/INTAKE-FRONTEND.md",
+        ".guidelines/.orders/INTAKE-PIN-SELECTOR.md",
         ".guidelines/.ux/explorer/README.md",
         "rust/crates/glyph-cli/src/app.rs",
         "rust/crates/glyph-cli/src/series.rs",
         "rust/crates/glyph-cli/tests/series.rs",
+        "rust/crates/glyph-parse/src/pins.rs",
         "rust/crates/glyph-protocol/src/lib.rs",
-        "shell/src/main.rs",
         "scripts/glyph-protocol.js",
-    "scripts/glyph-series.js",
+        "scripts/glyph-series.js",
         "scripts/glyph-transport.js",
-        "scripts/glyph-ui.js"
+        "scripts/glyph-ui.js",
+        "shell/src/main.rs"
       ],
-      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 5.13.10.13 by VER-2 a); ORD-0001 bundled and open, built as 37bd4fb and ratified on 2026-12-11, closing at 4.7.10.10 once VER-3 says how the EMS.json engine moves; ORD-0004 built ahead of its bundle, committed as 199215e and ratified on 2026-12-11, bundled after ORD-0002 (NUM-1 b); ORD-0003 confirmed and built ahead of its bundle on 2026-12-22 (glyph-shell in shell/ on tauri =2.13.1, the launcher in app.rs), its val waiting for the Regent's machine and SH-1 for his answer; ORD-0002 built ahead of its bundle on 2026-12-23 by PG-1 c (ck in both protocols, the page by the relay only); the drafts of ORD-0002 and ORD-0008 (the Rust only, EX-1 b) wait for his confirmation; ORD-0005 drafted and built in part as 0401ebf on 2026-12-23, EM-1 to EM-4 of INTAKE-EMS-SURFACE.md waiting for him; step 7 answered whole and stands on ORD-0005 only"
+      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 5.13.10.13 by VER-2 a); ORD-0001 bundled and open, built as 37bd4fb and ratified on 2026-12-11, closing at 4.7.10.10 once VER-3 says how the EMS.json engine moves; ORD-0004 built ahead of its bundle, committed as 199215e and ratified on 2026-12-11, bundled after ORD-0002 (NUM-1 b); ORD-0003 confirmed and built ahead of its bundle on 2026-12-22 (glyph-shell in shell/ on tauri =2.13.1, the launcher in app.rs), its val waiting for the Regent's machine and SH-1 for his answer; ORD-0002 built ahead of its bundle on 2026-12-23 by PG-1 c (ck in both protocols, the page by the relay only); the drafts of ORD-0002 and ORD-0008 (the Rust only, EX-1 b) wait for his confirmation; ORD-0005 drafted and built in part as 0401ebf on 2026-12-23, EM-1 to EM-4 of INTAKE-EMS-SURFACE.md waiting for him; ORD-0007 drafted and built in part as 8e5ac51 on 2026-12-24, PY-1 to PY-3 of INTAKE-PIN-SELECTOR.md waiting for him"
     },
     {
       "id": "PRE-GATE",

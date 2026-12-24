@@ -190,3 +190,59 @@ In [`.decisions/`](../.decisions/README.md), round of 2026-12-10.
 | PX-2 | a | the `<pin>` carries `ref` to each element it pins: the XML is the file the model reads, and the model is always aware of the PINs an Order declares; the `xml` hash of a source with a resolved PIN moves, by decision |
 
 The session had recommended PX-2 b, the link in the envelope only.
+
+## 8. What is built — 2026-12-24
+
+The part no question blocks, committed as `8e5ac51`, the Rust only, on the Regent's word of
+2026-12-17, *"proceed what you might code until blocking questions"*.
+
+| answer | what stands |
+|---|---|
+| PN-1 a, PS-3 a | `PIN` takes `pin_on`; the plane sets `pin_off` on a PIN that asks |
+| PN-2 a | `ask PinWithoutForm`, with `<needs>the form of the pin</needs>` |
+| PS-1 c, in part | the literal names a binding; the `id` is PY-1 |
+| PS-2 | the last of the type before the PIN, and every one where none stands before it |
+| PS-3 a | `ask PinMatchesNothing`, with `<needs>the rev it pins</needs>` |
+| PS-4, in part | the last of the type inside the binding; the id and the limit are PY-1 and PY-2 |
+| PS-5 b | each type of a chain pins, and asks, for itself; the hover says so |
+| PX-1 a, in part | a level written as a placeholder stands for its part in a PIN's literal; `[ref'h1']` does not read it |
+| PS-8 c, in part | the protocol answers `pins`, and the source editor shows the match on hover; the hover on the plane and `glyph-lsp` are not built |
+| PX-2 a | not built: PY-3 |
+
+`rust/crates/glyph-parse/tests/pins.rs` holds a probe for each answer, written from §5 and §7,
+and the testkit names the two asks as the difference from the JS.
+
+## 9. What the build asks
+
+Measured with the `glyph` binary at `8e5ac51`.
+
+| written | read today |
+|---|---|
+| `[rev#core'x']` | `<review>` holding `<off>#core</off>`, with no diagnostic |
+| `[rev[id'core'],'x']` | `fix UnknownCommand`: `id` is no command |
+| `[pin-rev'last block']` | the name of a binding, `last block`, which matches nothing |
+| `[pin-rev[block]]` | `fix MissingStructName`: a block has to be named |
+| `[pin-rev-block]` | a chain of two types |
+| `[rev'a.txt'][pin-rev]` | `<pin type="rev"/>`; the `<review>` it pins has no name to be referred by |
+
+**PY-1. How a command carries an `id`** (PS-1 c).
+- a. a mark straight after the name, `[rev#core'x']`, which a PIN's literal then names,
+  `[pin-rev'core']`; `#` after a name stops being text set aside
+- b. a command of its own inside, `[rev[id'core'],'x']`, which adds a word to the vocabulary
+
+**PY-2. How a PIN names a limit** (PS-4): the last block, the last section.
+- a. the command inside the PIN, with no name, `[pin-rev[block]]` or `[pin-rev[section]]`: the match
+  is the last of the type inside the last block, or section, before the PIN
+- b. the limit as a literal, `[pin-rev'last block']`, two names no binding may then take
+
+**PY-3. What `ref` writes for an element that has no name** (PX-2 a).
+- a. the engine gives a pinned element with neither a name nor an `id` an `id` in the XML, its
+  type and its number, `<review id="rev-01">`, and the `<pin>` carries `ref="rev-01"`; only
+  a source with a resolved PIN moves
+- b. the `<pin>` carries `ref` only to what has a name or an `id`, and the user is asked for one
+
+**The session's recommendation:** PY-1 a, PY-2 a, PY-3 a.
+- **PY-1 a** is one character beside the name it marks, and adds no word.
+- **PY-2 a** keeps the literal for names, and gives a meaning to a form refused today, so no
+  source that reads clean changes.
+- **PY-3 a** lets the model follow every PIN, as PX-2 a asks, with nothing more to type.

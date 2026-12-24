@@ -1,7 +1,7 @@
 {
   "note": "written by glyph-vpath build, EMS-002; never edited by hand",
   "depth": 2,
-  "next": 4373,
+  "next": 4377,
   "files": {
     ".guidelines/.changelog/README.md": {
       "nodes": [
@@ -4088,12 +4088,12 @@
     },
     ".guidelines/.orders/EMS-004/README.md": {
       "nodes": [
-        ["n4275", "", 0, 8921, 1, 134, "a55cffbc74027000", "", ""],
-        ["n4276", "ems-004--the-explorer", 0, 8921, 1, 134, "a55cffbc74027000", "1fcfafc382845200", "n4275"],
-        ["n4277", "the-open-order", 691, 6642, 13, 76, "26fa3f20ea7d41c0", "25da07c8a6b42000", "n4276"],
-        ["n4278", "the-queue", 6642, 7637, 89, 17, "633ff5b84700fc00", "4958a93ef10dfce0", "n4276"],
-        ["n4279", "the-version-computed-at-once", 7637, 8897, 106, 26, "6edcae1802e89680", "3e3d788c3eedb600", "n4276"],
-        ["n4280", "closed-orders", 8897, 8921, 132, 3, "4e1ab5a06a521e00", "867600c89167fe00", "n4276"]
+        ["n4275", "", 0, 9676, 1, 143, "bec141a029c4c580", "", ""],
+        ["n4276", "ems-004--the-explorer", 0, 9676, 1, 143, "bec141a029c4c580", "a60296aec78cd020", "n4275"],
+        ["n4277", "the-open-order", 691, 7397, 13, 85, "758ec6ca8dee5040", "a804aec47cdc9c00", "n4276"],
+        ["n4278", "the-queue", 7397, 8392, 98, 17, "633ff5b84700fc00", "4958a93ef10dfce0", "n4276"],
+        ["n4279", "the-version-computed-at-once", 8392, 9652, 115, 26, "6edcae1802e89680", "3e3d788c3eedb600", "n4276"],
+        ["n4280", "closed-orders", 9652, 9676, 141, 3, "4e1ab5a06a521e00", "867600c89167fe00", "n4276"]
       ]
     },
     ".guidelines/.orders/EMS-004/drafts/ORD-0001.pgml": {
@@ -4118,7 +4118,12 @@
     },
     ".guidelines/.orders/EMS-004/drafts/ORD-0005.pgml": {
       "nodes": [
-        ["n4358", "", 0, 1710, 1, 20, "64aff94a2d919800", "", ""]
+        ["n4358", "", 0, 1687, 1, 20, "e38e5e7457016200", "", ""]
+      ]
+    },
+    ".guidelines/.orders/EMS-004/drafts/ORD-0007.pgml": {
+      "nodes": [
+        ["n4373", "", 0, 1753, 1, 21, "e3d2840e5da49ef6", "", ""]
       ]
     },
     ".guidelines/.orders/EMS-004/drafts/ORD-0008.pgml": {
@@ -4377,11 +4382,11 @@
     },
     ".guidelines/.orders/INTAKE-EMS-SURFACE.md": {
       "nodes": [
-        ["n4359", "", 0, 4039, 1, 61, "bf5432c0191929c0", "", ""],
-        ["n4360", "intake--the-ems-surface-what-its-order-still-asks", 0, 4039, 1, 61, "bf5432c0191929c0", "7c9c4ab0e2f91180", "n4359"],
-        ["n4361", "1-what-the-page-does", 360, 1107, 8, 13, "2e038984a3a85400", "78ffc3be84b40580", "n4360"],
-        ["n4362", "2-what-it-does-not-do", 1107, 1968, 21, 11, "6338d7542f8897a0", "d64878e8b6a2f0c0", "n4360"],
-        ["n4363", "3-the-questions", 1968, 4039, 32, 30, "a9fdf366d2cfdd00", "51637d5655cc3400", "n4360"]
+        ["n4359", "", 0, 4080, 1, 61, "0e80042692499d00", "", ""],
+        ["n4360", "intake--the-ems-surface-what-its-order-still-asks", 0, 4080, 1, 61, "0e80042692499d00", "78b792c0bfc5af00", "n4359"],
+        ["n4361", "1-what-the-page-does", 360, 1273, 8, 14, "11a7463078047700", "658cedd0167c7000", "n4360"],
+        ["n4362", "2-what-it-does-not-do", 1273, 2009, 22, 10, "5cb71a6c14ec0160", "12fb6a560c6b6d80", "n4360"],
+        ["n4363", "3-the-questions", 2009, 4080, 32, 30, "a9fdf366d2cfdd00", "51637d5655cc3400", "n4360"]
       ]
     },
     ".guidelines/.orders/INTAKE-EXPLORER.md": {
@@ -4505,15 +4510,16 @@
     },
     ".guidelines/.orders/INTAKE-ORDER-STATES.md": {
       "nodes": [
-        ["n3995", "", 0, 10264, 1, 140, "5365f536d7481300", "", ""],
-        ["n3996", "intake--several-open-orders-and-the-three-categories", 0, 10264, 1, 140, "5365f536d7481300", "3c3b42a8b939d500", "n3995"],
+        ["n3995", "", 0, 11637, 1, 162, "75730c2aeb5b9800", "", ""],
+        ["n3996", "intake--several-open-orders-and-the-three-categories", 0, 11637, 1, 162, "75730c2aeb5b9800", "089b91f0679f8600", "n3995"],
         ["n3997", "1-the-two-rules", 336, 1078, 8, 14, "fa61d270c5b6a200", "2599742c37e85e00", "n3996"],
         ["n3998", "2-what-is-there-today", 1078, 2909, 22, 14, "220761e4595a9400", "3198b76ee64bd000", "n3996"],
         ["n3999", "3-several-open-orders--what-the-old-rule-also-did", 2909, 4152, 36, 20, "c0ebcfc06367dd80", "41fdb2d8da856400", "n3996"],
         ["n4000", "4-the-three-categories", 4152, 6813, 56, 35, "ee32aabe33caa200", "15f9f11ee19cf480", "n3996"],
         ["n4251", "5-the-answers--2026-12-09", 6813, 8604, 91, 22, "f81fd1a21c1b4c00", "8e93410e13a62740", "n3996"],
         ["n4252", "6-st-4-asked-again--2026-12-09", 8604, 9923, 113, 22, "f93dbae673e24300", "464c0ae49109b8d8", "n3996"],
-        ["n4340", "7-the-answer-to-6--2026-12-10", 9923, 10264, 135, 6, "98da29808b98a100", "87af8be8f713f600", "n3996"]
+        ["n4340", "7-the-answer-to-6--2026-12-10", 9923, 10265, 135, 7, "296f6440c7c79e00", "7b5934c80ed28480", "n3996"],
+        ["n4374", "8-what-is-built--2026-12-24", 10265, 11637, 142, 21, "75cded04d8b3b400", "2e608528ee3c2440", "n3996"]
       ]
     },
     ".guidelines/.orders/INTAKE-PARSER-SPLIT.md": {
@@ -4542,15 +4548,17 @@
     },
     ".guidelines/.orders/INTAKE-PIN-SELECTOR.md": {
       "nodes": [
-        ["n4285", "", 0, 12839, 1, 192, "e408d0cc62c96400", "", ""],
-        ["n4286", "intake--the-pin-selector-and-its-tooltip-the-measured-proposal", 0, 12839, 1, 192, "e408d0cc62c96400", "dc8d1e504dd3d500", "n4285"],
+        ["n4285", "", 0, 16075, 1, 248, "9ef16888b418e500", "", ""],
+        ["n4286", "intake--the-pin-selector-and-its-tooltip-the-measured-proposal", 0, 16075, 1, 248, "9ef16888b418e500", "381329a800bb8200", "n4285"],
         ["n4287", "1-what-the-design-asks-of-the-selector", 831, 1918, 13, 13, "7b7e38a8d77eca00", "c2303df6bdf29200", "n4286"],
         ["n4288", "2-what-the-engine-reads-today", 1918, 4475, 26, 32, "1d1a1b3068f20c00", "7c3acf6ee025d000", "n4286"],
         ["n4289", "3-where-the-selector-sits-in-the-batch", 4475, 4941, 58, 8, "7dba64feccf29080", "390bc6464fd74d00", "n4286"],
         ["n4290", "4-the-questions", 4941, 9365, 66, 78, "b50f3276c77fcf00", "199ad2fad0ba5800", "n4286"],
         ["n4341", "5-the-answers--2026-12-10", 9365, 11113, 144, 18, "8c4f99c29e21f100", "ab22bd68187a2e00", "n4286"],
         ["n4342", "6-what-the-answers-of-5-leave--2026-12-10", 11113, 12241, 162, 21, "1f400d78969aa600", "eccf47ca7d9c9800", "n4286"],
-        ["n4344", "7-the-answers-to-6--2026-12-10", 12241, 12839, 183, 10, "da1deb98495a3474", "14c016fe1230ac00", "n4286"]
+        ["n4344", "7-the-answers-to-6--2026-12-10", 12241, 12840, 183, 11, "ef19d6d6dc13fe00", "9e64221c09390180", "n4286"],
+        ["n4375", "8-what-is-built--2026-12-24", 12840, 14122, 194, 21, "d7f983c8b20ba200", "559b7846fcd7c800", "n4286"],
+        ["n4376", "9-what-the-build-asks", 14122, 16075, 215, 34, "a5c6de1e01ef7a00", "cbcc83e04b747900", "n4286"]
       ]
     },
     ".guidelines/.orders/INTAKE-PIN-TRAFFIC.md": {
@@ -5145,8 +5153,8 @@
     },
     ".guidelines/.plan/README.md": {
       "nodes": [
-        ["n1142", "", 0, 36489, 1, 404, "f25a36d80e393380", "", ""],
-        ["n1143", "plano--o-que-vem-a-seguir", 0, 36489, 1, 404, "f25a36d80e393380", "0dbc45be16d0be00", "n1142"],
+        ["n1142", "", 0, 37068, 1, 406, "a502d5a0af702800", "", ""],
+        ["n1143", "plano--o-que-vem-a-seguir", 0, 37068, 1, 406, "a502d5a0af702800", "5e945f6067319600", "n1142"],
         ["n1144", "autorizado-pelo-regente-ainda-não-construído", 217, 22991, 7, 268, "0ece800006792000", "6c535c10c4e21600", "n1143"],
         ["n1870", "0-caminhos-virtuais--guidelinesshortcutsvirtual--construído-as-sete-camadas-pela-ems-002", 269, 5363, 9, 81, "da71f09e759c7600", "cb44836834464e80", "n1144"],
         ["n1146", "1-section-de-cabeçalho-irmã-do-schema--decidido-faltando-fazer", 5363, 6025, 90, 13, "29a759a8aecd1500", "f13677d632797d00", "n1144"],
@@ -5155,14 +5163,14 @@
         ["n1149", "5-o-glyph-em-rust--a-série-ems-001", 9831, 22991, 133, 142, "eb6b43c00925e200", "6843f38ca60df200", "n1144"],
         ["n3146", "a-trilha-até-o-explorer-final", 12468, 20067, 174, 57, "55a03810f6352a80", "becbd6a6fc821c80", "n1149"],
         ["n3147", "a-fila-de-antes-do-portão", 20067, 22991, 231, 44, "63fa9fce3adbe200", "255ad2dcb0b2e400", "n1149"],
-        ["n1150", "aberto-esperando-o-regente", 22991, 32742, 275, 75, "379de6e425a6dc00", "a73c85d039b1c140", "n1143"],
-        ["n4343", "open-after-the-answers-of-2026-12-10", 23868, 26782, 293, 17, "8c7929881355b680", "e01b0f309c1af840", "n1150"],
-        ["n3039", "os-dois-itens-dos-caminhos-virtuais", 26782, 27078, 310, 7, "af5baff8e545a880", "2661b508a96ce000", "n1150"],
-        ["n3040", "duas-medições-devidas-e-nenhuma-tem-instrumento-escrito", 27078, 28430, 317, 10, "4da84a305b4b3400", "dec23cd845112e00", "n1150"],
-        ["n3043", "pendências-de-registro-sem-casa-hoje", 28430, 29498, 327, 13, "1e3de714c0ea1800", "39550bfca33efc00", "n1150"],
-        ["n3044", "o-resto", 29498, 32742, 340, 10, "ac482c3809870600", "dbad8b260db8c400", "n1150"],
-        ["n1151", "adiado-por-decisão-não-por-esquecimento", 32742, 35931, 350, 46, "30a1687e7d96c580", "bfbcde2e1b43a900", "n1143"],
-        ["n3045", "reaberto-por-decisão", 35931, 36489, 396, 9, "b4a3f77e80503400", "079763f80c948a00", "n1143"]
+        ["n1150", "aberto-esperando-o-regente", 22991, 33321, 275, 77, "3e38a55090c8c400", "e353e186ae369c00", "n1143"],
+        ["n4343", "open-after-the-answers-of-2026-12-10", 23868, 27361, 293, 19, "e2245e78c1138000", "586c2d3047b44a00", "n1150"],
+        ["n3039", "os-dois-itens-dos-caminhos-virtuais", 27361, 27657, 312, 7, "af5baff8e545a880", "2661b508a96ce000", "n1150"],
+        ["n3040", "duas-medições-devidas-e-nenhuma-tem-instrumento-escrito", 27657, 29009, 319, 10, "4da84a305b4b3400", "dec23cd845112e00", "n1150"],
+        ["n3043", "pendências-de-registro-sem-casa-hoje", 29009, 30077, 329, 13, "1e3de714c0ea1800", "39550bfca33efc00", "n1150"],
+        ["n3044", "o-resto", 30077, 33321, 342, 10, "ac482c3809870600", "dbad8b260db8c400", "n1150"],
+        ["n1151", "adiado-por-decisão-não-por-esquecimento", 33321, 36510, 352, 46, "30a1687e7d96c580", "bfbcde2e1b43a900", "n1143"],
+        ["n3045", "reaberto-por-decisão", 36510, 37068, 398, 9, "b4a3f77e80503400", "079763f80c948a00", "n1143"]
       ]
     },
     ".guidelines/.plan/README.md.template": {

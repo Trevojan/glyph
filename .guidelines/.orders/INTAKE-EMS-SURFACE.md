@@ -2,7 +2,7 @@
 
 > **The measured proposal for `EMS-004/ORD-0005`**, F5 of [`INTAKE-FRONTEND.md`](INTAKE-FRONTEND.md)
 > §2 and step 11 of the trail ([`INTAKE-EXPLORER.md`](INTAKE-EXPLORER.md) §5). The part no
-> question blocks is built; §3 holds four questions, undecided. Measured at `0401ebf`, engine
+> question blocks is built; §3 holds four questions, undecided. Measured at `96e6ea5`, engine
 > 4.7.10.09.
 
 ## 1. What the page does
@@ -16,7 +16,8 @@ The card *Orders* stands on the routes of `ORD-0004`, and every act runs what th
 | start an Order: a block named by the next number, `[ref'EMS']`, and the conventions of the series | the `EMS.json` the read answers |
 | emit the source into a series or into the NEM | `POST /orders/bundle`, `--bundle` |
 | a refused bundle, shown adapted and confirmed | `--bundle --repair`, then `--yes` |
-| `-Repair-`: *Move to*, *Add to EMS*, *Remove* | `POST /orders/repair`, dry first, then confirmed |
+| the category of a series and of an Order | `GET /orders`, the `state` and the folder ([`INTAKE-ORDER-STATES.md`](INTAKE-ORDER-STATES.md) §8) |
+| `-Repair-`: *Move to*, *Add to EMS*, *Move to category*, *Remove* | `POST /orders/repair`, dry first, then confirmed |
 
 ## 2. What it does not do
 
@@ -26,7 +27,6 @@ The card *Orders* stands on the routes of `ORD-0004`, and every act runs what th
 | save an edited Order as itself | an Order is immutable save by version, and no command writes a version; emitting a loaded Order gives it the next number of the series (EM-2) |
 | open a folder from the installed app | the shortcut runs `glyph --serve` with no `--orders`, so every route answers `NoFolder` (EM-3) |
 | list a draft | `drafts/` is in no category, and `GET /orders` leaves it out (EM-4) |
-| *Move to category* | ST-1 a and ST-4 a are answered and not built: no `open/`, no `rework/`, no `state` in an `EMS.json` |
 | warn of a path that stopped resolving | step 8 of the trail, outside the batch (FE-1 b) |
 
 ## 3. The questions

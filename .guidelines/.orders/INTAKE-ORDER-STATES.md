@@ -138,3 +138,25 @@ In [`.decisions/`](../.decisions/README.md), round of 2026-12-10: **ST-4 a**. An
 category is a field of its `EMS.json`, `"state"`, one of the four, required by
 `ems-schema.json`; `glyph --check` refuses a value outside the four, and the Explorer shows it
 beside the title. No folder moves.
+
+## 8. What is built — 2026-12-24
+
+What the `-Repair-` menu reads, committed as `96e6ea5`, the Rust only (ST-5).
+
+| answer | what stands |
+|---|---|
+| ST-1 a, ST-2 a | `open/`, `on-hold/`, `rework/` and `queued/`, read as open, belong to the series or the `NEM/` above them, for `--bundle`, `--check`, `--repair` and `GET /orders`; `--bundle` makes the folder with its first Order |
+| ST-4 a | `state` is required in every `EMS.json`; `--check` refuses a value outside the four, and `--repair --apply EMS-### --to <category>` writes it. `EMS-001` is closed, and the other three open |
+| ST-5 | the number counts every category |
+| *Move to category* | offered for a misplaced EMS, its `state`, and for a loose Order, a folder of `NEM/` |
+
+ST-3, a rework Order held to its claim, and `parked/` becoming `on-hold/` wait for the batch to
+close ([`INTAKE-FRONTEND.md`](INTAKE-FRONTEND.md) §2).
+
+**ST-6. Where `--bundle` into a series lands.** `--out EMS-004` writes at the top of the series,
+where ST-1 a keeps the closed Orders: `EMS-004/ORD-0001` is open and lies there.
+- a. into `open/`, and closing an Order moves it up; `EMS-004/ORD-0001` moves into `open/` until it closes
+- b. at the top, as today, and into a category only when `--out` names its folder
+
+**The session's recommendation:** a. The folder then says the category for every Order, as
+ST-1 a means it to.
