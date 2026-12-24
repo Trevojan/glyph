@@ -145,6 +145,11 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     if (pin.types.length > 1) said.push(t("pinChain"));
     return "\n" + said.join("\n");
   }
+  /* the definition the engine holds of a command, whole (EMS-004 ORD-0006, SC-3 a) */
+  function defOf(canonical) {
+    return Core.defs && Core.defs()[canonical] || "";
+  }
+
   function renderLit(src, tokens, opts) {
     var out = [], pos = 0, pinned = {};
     (Core.pins ? Core.pins(src, opts) : []).forEach(function (p) { if (p.at) pinned[p.at.s] = pinTitle(src, p); });
@@ -154,7 +159,8 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
       if (tk.k === "open" || tk.k === "bareTag") {
         var cl = classify(tk.v, opts);
         var bad = (cl.tier === "unknown" || cl.tier === "empty") ? " unk" : "";
-        var ttl = cl.tier === "unknown" ? t("notExist") : (cmdGloss(cl.canonical) || cl.gloss || "") + (pinned[tk.s] || "");
+        var ttl = cl.tier === "unknown" ? t("notExist") : (cmdGloss(cl.canonical) || cl.gloss || "") +
+                  (defOf(cl.canonical) ? "\n" + defOf(cl.canonical) : "") + (pinned[tk.s] || "");
         if (tk.k === "open") out.push('<span class="b">[</span><span class="c' + bad + '" title="' + esc(ttl) + '">' + esc(tk.v) + "</span>");
         else out.push('<span class="c' + bad + '" title="' + esc(ttl) + '">' + esc(frag) + "</span>");
       }
@@ -437,6 +443,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
 
     function matches(tag, mean) {
       if (!q) return true;
+      if (defOf(tag).toLowerCase().indexOf(q) !== -1) return true;
       return tag.toLowerCase().indexOf(q) !== -1 || mean.toLowerCase().indexOf(q) !== -1;
     }
 
@@ -451,7 +458,8 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
           var al = ALIAS_OF[it[0]] ? " · " + ALIAS_OF[it[0]].map(function (a) { return "[" + a.toLowerCase(); }).join(" ") : "";
           return '<tr><td class="c"><button type="button" data-ins="[' + it[0].toLowerCase() +
             '">' + tile(it[0]) + '[' + esc(it[0].toLowerCase()) + '</button></td><td class="m">' +
-            esc(cmdGloss(it[0]) || it[1]) + '<span style="color:var(--muted);opacity:.7">' + esc(al) + "</span></td></tr>";
+            esc(cmdGloss(it[0]) || it[1]) + '<span class="al">' + esc(al) + "</span>" +
+            (defOf(it[0]) ? '<div class="df" lang="en">' + esc(defOf(it[0])) + "</div>" : "") + "</td></tr>";
         }).join("") + "</tbody></table>");
     });
 

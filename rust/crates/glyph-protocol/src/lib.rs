@@ -420,6 +420,17 @@ fn run(stores: &Context, req: &Json) -> Result<Json, String> {
                 ("commands".into(), Json::Num(commands as f64)),
             ]))
         }
+        // what each command means, whole, for the page's vocabulary and hover: the
+        // Rust's alone (EMS-004 ORD-0006, SC-3 a)
+        "defs" => {
+            let table = ctx.expansions.as_deref();
+            let commands = table.and_then(|t| t.get("commands").or(Some(t)));
+            let defs = commands.and_then(Json::obj).unwrap_or_default().iter();
+            Ok(Json::Obj(
+                defs.filter_map(|(name, x)| Some((name.clone(), x.get("def")?.clone())))
+                    .collect(),
+            ))
+        }
         // what each PIN pins, for the hover on it: the Rust's alone, the JS
         // engine has no match to answer (EMS-004 ORD-0007, PS-8 c)
         "pins" => {

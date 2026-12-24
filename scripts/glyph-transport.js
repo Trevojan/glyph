@@ -108,6 +108,7 @@ function classifyFrom(t, name, opts) {
 /* `given` and `send` are what a test hands in; the page has neither */
 export function relayCore(given, send) {
   const request = send || ask;
+  let defs = null;
   const tables = () => given || engineTables();
   const from = new WeakMap();           /* tokens or segments → the source and its options */
   let differ = null;                    /* what the page merged that the engine holds otherwise */
@@ -152,6 +153,13 @@ export function relayCore(given, send) {
       const a = request(stores({ call: "toAST", src: f.src, projection: o && o.projection, ...f.o }));
       a.source = null;                  /* serializeAST is handed no source, so it describes none */
       return a;
+    },
+    /* what each command means, asked once; none from the JS engine, which has no
+       such call (EMS-004 ORD-0006, SC-3 a) */
+    defs() {
+      if (defs) return defs;
+      try { return defs = request({ call: "defs" }); }
+      catch (e) { if (/no such call/.test(e.message)) return defs = {}; throw e; }
     },
     /* what each PIN pins, asked only of a source that writes one (EMS-004
        ORD-0007); the JS engine has no such call, and the page reads none */

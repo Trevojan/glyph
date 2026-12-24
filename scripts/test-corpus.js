@@ -3585,6 +3585,24 @@ function runSeriesChecks() {
      view({ ...cat, list: { ...kept, repair: [{ at: "EMS-003", orders: [{ ...entry, path: "EMS-003/ORD-0001" }] }] },
             menu: "EMS-003/ORD-0001", dest: "EMS-003/ORD-0001" }, words).includes('data-do="category"')
        ? "the menu offers it where it should not, or not where it should" : null);
+
+  /* EMS-004 ORD-0006, SC-4 a: the palette of the conventions, read from the stylesheet */
+  const css = require("fs").readFileSync(require("path").resolve(__dirname, "../glyph-engine.css"), "utf8");
+  const tokens = body => Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):(#[0-9a-f]{6})/g)].map(m => [m[1], m[2]]));
+  const system = tokens((/:root \{([^}]*)\}/.exec(css) || [])[1] || "");
+  const chosen = tokens((/:root\[data-theme="dark"\] \{([^}]*)\}/.exec(css) || [])[1] || "");
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const chroma = hex => Math.max(...rgb(hex)) - Math.min(...rgb(hex));
+  const light = hex => rgb(hex).map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))
+    .reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+  const grounds = ["ink", "surface", "surface-2", "surface-3"];
+  const inks = Object.keys(system).filter(k => !grounds.includes(k) && !/^line/.test(k));
+  const grey = inks.filter(k => chroma(system[k]) < 64);
+  const faint = inks.flatMap(k => grounds.filter(g => contrast(system[k], system[g]) < 4.5).map(g => k + " on " + g));
+  ok("SF-09", "the dark theme is black, no text of it is greyish or under 4.5:1, and the system and the choice give the same one",
+    system.ink !== "#000000" || !inks.length || grey.length || faint.length || JSON.stringify(system) !== JSON.stringify(chosen)
+      ? JSON.stringify({ ink: system.ink, grey, faint }) : null);
   return D.length;
 }
 const rSF = runSeriesChecks();
@@ -5022,7 +5040,7 @@ async function runRelay() {
   const core = TRANSPORT.relayCore(tables);
   const swapped = Object.keys(core).sort();
   const asked = PROTOCOL.CALLS.filter(c => c !== "tables").map(c => c === "toXML" ? "buildXml" : c === "toAST" ? "serializeAST" : c)
-    .concat("useTemplates", "toAST", "pins").sort();     /* pins, the Rust's alone (EMS-004 ORD-0007) */
+    .concat("useTemplates", "toAST", "pins", "defs").sort();     /* pins and defs, the Rust's alone (EMS-004 ORD-0007, ORD-0006) */
   ok("RL-16", "the transport swaps every call the page makes, classify, useTemplates and the plane's toAST among them",
      JSON.stringify(swapped) === JSON.stringify(asked) ? null
        : "swaps " + swapped.join(",") + " — the page asks " + asked.join(","));
@@ -5142,6 +5160,12 @@ async function runRelay() {
   ok("RL-25", "the hover on a PIN asks the engine only of a source that writes one, and an engine with no such call answers none",
      none.length || quiet ? "asked of a source with no PIN" : pinned.pins("[pin-rev]")[0] !== "said" ? "the answer is lost"
        : pinned.pins("[pin-ctx]").length ? "the refusal is not read as none" : null);
+  let times = 0;
+  const known = TRANSPORT.relayCore(tables, () => { times++; return { REV: "whole" }; });
+  const without = TRANSPORT.relayCore(tables, () => { throw new Error("no such call"); });
+  ok("RL-26", "the definitions are asked once, and an engine with no such call gives none",
+     known.defs().REV !== "whole" || known.defs().REV !== "whole" || times !== 1 ? "asked " + times + " times"
+       : Object.keys(without.defs()).length ? "the refusal is not read as none" : null);
   return D.length;
 }
 const rRL = await runRelay();

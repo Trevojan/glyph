@@ -113,3 +113,13 @@ fn pins_answers_what_each_pin_pins() {
         r#"{"ok":[{"at":{"s":0,"e":4},"form":"if","selector":null,"types":[]},{"at":{"s":19,"e":23},"form":null,"selector":"core","types":[{"type":"rev","pins":[]}]}]}"#
     );
 }
+
+/// EMS-004 ORD-0006, SC-3 a: the definition of each command, whole.
+#[test]
+fn defs_answers_each_definition_whole() {
+    let said = answer(r#"{"call":"defs"}"#);
+    let whole =
+        r#""REV":"A reading sweep looking for error or inconsistency, with no formal comparison.""#;
+    assert!(said.starts_with(r#"{"ok":{"#), "{said}");
+    assert!(said.contains(whole), "{said}");
+}

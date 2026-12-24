@@ -1,14 +1,16 @@
 /* Glyph engine — presentation only. Split out of glyph-engine-alias.html
    so the markup stays readable and styles can be edited on their own. */
 
+  /* the dark theme is the palette of the conventions: black, with cyan, purple,
+     dark-green and light-blue text, and nothing greyish (SC-4 a); SF-09 holds it */
   :root {
-    --ink:#14131c; --surface:#1b1a25; --surface-2:#22202e; --surface-3:#2a2738;
-    --line:#332f42; --line-soft:#262433;
-    --text:#e7e3dc; --text-dim:#b3adbf; --muted:#8d879b;
-    --h-cmd:#7fd6c1; --h-lit:#dcc384; --h-op:#a79ce0; --h-emo:#e8a0b8; --h-unk:#f0917f;
-    --el:#86b6ea; --at:#7fd6c1; --va:#dcc384;
-    --ask:#c9a7f0; --fix:#ef7f6d; --note:#7fa9d8; --ok:#6fbf8f;
-    --focus:#a79ce0;
+    --ink:#000000; --surface:#03070f; --surface-2:#071120; --surface-3:#0d1d38;
+    --line:#1d3a63; --line-soft:#122541;
+    --text:#b8e2ff; --text-dim:#6fd0ee; --muted:#9d8cf5;
+    --h-cmd:#22d3ee; --h-lit:#2fab62; --h-op:#b48cff; --h-emo:#dd8bff; --h-unk:#ff7a68;
+    --el:#6db8ff; --at:#22d3ee; --va:#2fab62;
+    --ask:#c79bff; --fix:#ff6b5a; --note:#6db8ff; --ok:#2fab62;
+    --focus:#22d3ee;
     --mono: ui-monospace, "Cascadia Mono", "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
     --r:3px;
@@ -24,12 +26,12 @@
     }
   }
   :root[data-theme="dark"] {
-    --ink:#14131c; --surface:#1b1a25; --surface-2:#22202e; --surface-3:#2a2738;
-    --line:#332f42; --line-soft:#262433;
-    --text:#e7e3dc; --text-dim:#b3adbf; --muted:#8d879b;
-    --h-cmd:#7fd6c1; --h-lit:#dcc384; --h-op:#a79ce0; --h-emo:#e8a0b8; --h-unk:#f0917f;
-    --el:#86b6ea; --at:#7fd6c1; --va:#dcc384;
-    --ask:#c9a7f0; --fix:#ef7f6d; --note:#7fa9d8; --ok:#6fbf8f; --focus:#a79ce0;
+    --ink:#000000; --surface:#03070f; --surface-2:#071120; --surface-3:#0d1d38;
+    --line:#1d3a63; --line-soft:#122541;
+    --text:#b8e2ff; --text-dim:#6fd0ee; --muted:#9d8cf5;
+    --h-cmd:#22d3ee; --h-lit:#2fab62; --h-op:#b48cff; --h-emo:#dd8bff; --h-unk:#ff7a68;
+    --el:#6db8ff; --at:#22d3ee; --va:#2fab62;
+    --ask:#c79bff; --fix:#ff6b5a; --note:#6db8ff; --ok:#2fab62; --focus:#22d3ee;
   }
   :root[data-theme="light"] {
     --ink:#f4f1ea; --surface:#fbf9f4; --surface-2:#f0ece2; --surface-3:#e6e1d4;
@@ -43,6 +45,8 @@
      a tile takes the interface's colours and the set writes none of its own */
   :root { --gi-face:var(--ink); --gi-ink:var(--h-cmd); --gi-accent:var(--h-op); --gi-fallback:var(--el); }
 
+  html { background:var(--ink); }
+  body { margin:0; }
   .page {
     background:var(--ink); color:var(--text); font-family:var(--ui);
     font-size:15px; line-height:1.55; min-height:100vh;
@@ -167,7 +171,7 @@
   .junction input { width:100%; box-sizing:border-box; background:var(--surface-2);
                     color:var(--text); border:1px dashed var(--line); border-radius:var(--r);
                     padding:5px 8px; font-family:var(--mono); font-size:12px; }
-  .junction input::placeholder { color:var(--ask); opacity:0.75; }
+  .junction input::placeholder { color:var(--ask); }
   .stepbar { display:flex; gap:6px; margin-top:8px; }
 
   .extras { margin-top:14px; padding-top:11px; border-top:1px solid var(--line-soft);
@@ -278,6 +282,8 @@
   .plane .ptools .pstat.sev-fix { color:var(--fix); } .plane .ptools .pstat.sev-ok { color:var(--ok); }
   table.cmds td.m { color:var(--muted); font-size:12px; }
   table.cmds tr:hover td.m { color:var(--text-dim); }
+  table.cmds td.m .al { color:var(--muted); }
+  table.cmds td.m .df { color:var(--text-dim); font-size:11.5px; }
   .none { color:var(--muted); font-size:12px; padding:10px 2px; }
 
   /* ---------- xml ---------- */
