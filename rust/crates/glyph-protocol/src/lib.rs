@@ -10,6 +10,7 @@ use glyph_inverse::{from_ast, from_xml};
 use glyph_json::{Json, parse as parse_json, set, stringify};
 use glyph_lex::{Token, classify, suggest, tokenize};
 use glyph_logic::{expand_expr, free_vars, parse_logic};
+use glyph_parse::pins::pins;
 use glyph_parse::{Opts, parse};
 use glyph_stores::{Context, Registered};
 use glyph_util::tree::Thrown;
@@ -418,6 +419,43 @@ fn run(stores: &Context, req: &Json) -> Result<Json, String> {
                 ),
                 ("commands".into(), Json::Num(commands as f64)),
             ]))
+        }
+        // what each PIN pins, for the hover on it: the Rust's alone, the JS
+        // engine has no match to answer (EMS-004 ORD-0007, PS-8 c)
+        "pins" => {
+            let src = str_field(req, "src");
+            let read = parse(&src, &opts).map_err(|Thrown(e)| e)?;
+            let span = |id: usize| {
+                read.tree.source_at(id).map_or(Json::Null, |(s, e)| {
+                    Json::Obj(vec![
+                        ("s".into(), Json::Num(s as f64)),
+                        ("e".into(), Json::Num(e as f64)),
+                    ])
+                })
+            };
+            let said = |v: &Option<String>| v.as_deref().map_or(Json::Null, text);
+            Ok(Json::Arr(
+                pins(&read.tree)
+                    .iter()
+                    .map(|p| {
+                        let types = p.types.iter().map(|(t, m)| {
+                            Json::Obj(vec![
+                                ("type".into(), text(t)),
+                                (
+                                    "pins".into(),
+                                    Json::Arr(m.iter().map(|&id| span(id)).collect()),
+                                ),
+                            ])
+                        });
+                        Json::Obj(vec![
+                            ("at".into(), span(p.id)),
+                            ("form".into(), said(&p.form)),
+                            ("selector".into(), said(&p.selector)),
+                            ("types".into(), Json::Arr(types.collect())),
+                        ])
+                    })
+                    .collect(),
+            ))
         }
         "toXML" => {
             let src = str_field(req, "src");

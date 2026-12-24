@@ -16,6 +16,7 @@
 
 use glyph_json::Json;
 use glyph_json::number;
+use glyph_parse::pins::{Pin, pins};
 use glyph_parse::{
     Extra, Opts, binding_of, collect_bindings, deep_inference, parse, part_outside_block,
     unbound_refs,
@@ -335,6 +336,13 @@ fn pin_of(tree: &Tree<Extra>, id: Id) -> Option<(Vec<String>, Vec<Id>)> {
     None
 }
 
+/// What the whole document says of its nodes: the names it binds, and what
+/// each PIN pins.
+pub struct Scope<'a> {
+    pub binds: &'a [String],
+    pub pins: &'a [Pin],
+}
+
 pub fn emit(
     tree: &mut Tree<Extra>,
     root: Id,
@@ -342,8 +350,9 @@ pub fn emit(
     l: &mut Vec<String>,
     ctx: &Context,
     describe: bool,
-    binds: &[String],
+    scope: &Scope,
 ) {
+    let Scope { binds, pins } = *scope;
     let mut stack = vec![Frame::Node(root, start)];
     while let Some(f) = stack.pop() {
         let (id, d, head) = match f {
@@ -608,7 +617,13 @@ pub fn emit(
             .map_or(all.is_empty(), |k| k.is_empty());
         /* a part no block holds asks which block it slices */
         let slices = part_outside_block(tree, id);
-        if empty && needs.is_none() && !slices && slot_needs.is_empty() {
+        /* a PIN with no form, or one that pins nothing (EMS-004 ORD-0007) */
+        let unpinned = pins
+            .iter()
+            .find(|p| p.id == id)
+            .map(|p| p.needs())
+            .unwrap_or_default();
+        if empty && needs.is_none() && !slices && slot_needs.is_empty() && unpinned.is_empty() {
             l.push(format!("{}{open}/>", pad(d)));
             continue;
         }
@@ -618,6 +633,9 @@ pub fn emit(
         }
         if slices {
             l.push(format!("{}<needs>the block it slices</needs>", pad(d + 1)));
+        }
+        for want in &unpinned {
+            l.push(format!("{}<needs>{}</needs>", pad(d + 1), xesc(want)));
         }
         let mut tail: Vec<String> = slot_needs
             .iter()
@@ -911,6 +929,11 @@ pub fn build_xml(tree: &mut Tree<Extra>, ctx: &Context, describe: bool) -> Strin
     /* the scope is the whole document: a reference resolves to a binding
     written later as readily as to one written earlier */
     let binds = collect_bindings(tree, &mut |_| {});
+    let pins = pins(tree);
+    let scope = Scope {
+        binds: &binds,
+        pins: &pins,
+    };
     let mut l = vec![
         format!("<glyph-package engine=\"{VERSION}\">"),
         format!("{}<schema/>", pad(1)),
@@ -945,13 +968,13 @@ pub fn build_xml(tree: &mut Tree<Extra>, ctx: &Context, describe: bool) -> Strin
             } else {
                 l.push(format!("{}{head}>", pad(2)));
                 for &c in &sg.children {
-                    emit(tree, c, 3, &mut l, ctx, describe, &binds);
+                    emit(tree, c, 3, &mut l, ctx, describe, &scope);
                 }
                 l.push(format!("{}</user-expectative>", pad(2)));
             }
         } else {
             for &c in &sg.children {
-                emit(tree, c, 2, &mut l, ctx, describe, &binds);
+                emit(tree, c, 2, &mut l, ctx, describe, &scope);
             }
         }
         l.push(format!("{}</block>", pad(1)));

@@ -38,16 +38,14 @@ pub const DATA: &str = "scripts/glyph-icons.js";
 pub const TABLE: &str = ".guidelines/.sources/ICONS.md";
 
 /// The delivered icons no command names, each with the reason it stays.
-pub const EXCEPTIONS: &[(&str, &str)] = &[
-    (
-        "pin_off",
-        "the PIN, step 6 of the trail: no command names it until the PIN's vocabulary is built (N1 a, 2026-11-21)",
-    ),
-    (
-        "pin_on",
-        "the PIN, step 6 of the trail: no command names it until the PIN's vocabulary is built (N1 a, 2026-11-21)",
-    ),
-];
+pub const EXCEPTIONS: &[(&str, &str)] = &[(
+    "pin_off",
+    "the PIN that does not apply: the plane sets it on a PIN that says no form or pins nothing (PN-1 a, 2026-12-09)",
+)];
+
+/// A delivered file whose command has another name (PN-1 a): a marker, which
+/// has no frame to cut a tile to.
+pub const PAIRED: &[(&str, &str)] = &[("pin_on", "PIN")];
 
 /// The colours the delivered files paint with, and the token that paints each role.
 const ROLES: &[(&str, &str)] = &[
@@ -255,7 +253,8 @@ pub fn build(files: &[(String, String)]) -> Result<Set, Vec<String>> {
     let mut named: BTreeMap<String, String> = BTreeMap::new();
     let mut unnamed = Vec::new();
     for i in &icons {
-        let up = i.stem.to_ascii_uppercase();
+        let paired = PAIRED.iter().find(|(s, _)| *s == i.stem).map(|(_, c)| *c);
+        let up = paired.map_or_else(|| i.stem.to_ascii_uppercase(), str::to_string);
         let exception = EXCEPTIONS.iter().find(|(s, _)| *s == i.stem);
         if cmds.iter().any(|(c, _)| *c == up) {
             if exception.is_some() {
@@ -264,7 +263,7 @@ pub fn build(files: &[(String, String)]) -> Result<Set, Vec<String>> {
                     i.stem
                 ));
             }
-            if i.kind != Kind::Tile {
+            if i.kind != Kind::Tile && paired.is_none() {
                 errors.push(format!(
                     "{}.svg: names {up} but has no frame to cut a tile to",
                     i.stem

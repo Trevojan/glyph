@@ -4,7 +4,7 @@
 > [`.scope/asset/glyph-icons/`](../../.scope/asset/glyph-icons/), which stay as delivered; never edited by hand.
 > `npm run check` refuses it when it differs from a fresh build. `EMS-003/ORD-0002`.
 
-121 commands: 39 with an icon, 82 with the fallback tile. 41 delivered files, 2 of them no command names.
+121 commands: 40 with an icon, 81 with the fallback tile. 41 delivered files, 1 of them no command names.
 
 ## By category
 
@@ -20,7 +20,7 @@
 | Raciocínio | 0 of 14 |
 | Rumo | 2 of 6 |
 | Intensidade | 1 of 4 |
-| Frame | 3 of 11 |
+| Frame | 4 of 11 |
 | Marca | 2 of 6 |
 | — (outside the category browser) | 3 of 16 |
 
@@ -62,6 +62,7 @@
 | `PH` | Frame | `ph.svg` | 1 |
 | `PARAM` | Frame | `param.svg` | 1 |
 | `PT` | Frame | `pt.svg` | 1 |
+| `PIN` | Frame | `pin_on.svg` | 0 |
 | `BYP` | Marca | `byp.svg` | 1 |
 | `OVR` | Marca | `ovr.svg` | 1 |
 | `DFN` | — (outside the category browser) | `dfn.svg` | 1 |
@@ -136,7 +137,6 @@ The fallback tile answers for each until an icon arrives.
 | `DEF` | Frame |
 | `SECTION` | Frame |
 | `BLOCK` | Frame |
-| `PIN` | Frame |
 | `LOGIC` | Frame |
 | `SKL` | Frame |
 | `WARN` | Marca |
@@ -161,5 +161,4 @@ The fallback tile answers for each until an icon arrives.
 
 | file | why it stays |
 |---|---|
-| `pin_off.svg` | the PIN, step 6 of the trail: no command names it until the PIN's vocabulary is built (N1 a, 2026-11-21) |
-| `pin_on.svg` | the PIN, step 6 of the trail: no command names it until the PIN's vocabulary is built (N1 a, 2026-11-21) |
+| `pin_off.svg` | the PIN that does not apply: the plane sets it on a PIN that says no form or pins nothing (PN-1 a, 2026-12-09) |

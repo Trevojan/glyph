@@ -17,6 +17,8 @@
 //! twice from the start; and `[/undefined]` closes an open template, whose
 //! canonical `String()` reads as `undefined`.
 
+pub mod pins;
+
 use glyph_json::{Json, number};
 use glyph_lex::{Token, classify, js_trim, suggest, tokenize};
 use glyph_logic::{Logic, parse_logic};
@@ -1421,6 +1423,7 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
     check_template_constraints(&tree, ctx, &mut g)?;
     let bound = collect_bindings(&mut tree, &mut g);
     check_references(&tree, &bound, &mut g);
+    pins::check_pins(&tree, &mut g);
 
     /* templates: a definition with no body, an invocation of nothing known */
     let mut defined: Vec<String> = Vec::new();

@@ -276,17 +276,18 @@ definition of the same name is refused with `TemplateDefinedTwice`, and the
 first holds. A definition declares: a result its body names is named where a
 call expands it.
 
-`<needs>` is written in five shapes and only the first is source:
+`<needs>` is written in six shapes and only the first is source:
 
 | Shape | From | Read back as |
 |---|---|---|
 | `<needs slot="alpha">` | a real `[ph-name` hole | `[ph-name` |
 | `<needs>` (no slot) | `FRAMES` — the command wants an operand; or the deep-inference alarm — a composite of depth 5 or more with no operand, where no frame or slot asks, asks for *the subject* (`DeepInference`) | nothing; regenerated |
 | `<needs>the block it slices</needs>` | a `[part` that no `[block` holds: it emits as written, and the parse asks `PartOutsideBlock` | nothing; regenerated |
+| `<needs>the form of the pin</needs>`, `<needs>the rev it pins</needs>` | a `[pin` that says no form and no type (`PinWithoutForm`), or one whose type finds no element, each type of a chain asking for itself (`PinMatchesNothing`); the Rust only (`EMS-004/ORD-0007`) | nothing; regenerated |
 | `<needs slot="2">` (number) | `SLOTS` — an ordered position is empty | nothing; regenerated |
 | `<needs var="name">` | a `[logic]` name used and never defined, or a `[ref'name']` no command binds — beside the literal, which stays; the parse asks `UndefinedVariable` or `UnboundReference` | nothing; regenerated |
 
-The last four are the engine asking a question, not the human answering one.
+The last five are the engine asking a question, not the human answering one.
 Writing them back would turn a prompt into an answer, so `fromXML()` drops them
 and lets the next pass ask again.
 

@@ -26,6 +26,8 @@ const PROBES: &[(&str, &str, &str)] = &[
     ("[SECTION,[CRIT]]", "MissingStructName", "[SECTION"),
     ("[gt'A']", "MissingOperand", "[gt"),
     ("[part'dish-cutlery']", "PartOutsideBlock", "[part"),
+    ("[pin]", "PinWithoutForm", "[pin"),
+    ("[nt'a'][pin-rev'nope']", "PinMatchesNothing", "[pin"),
     ("[fbk]", "DeepInference", "[fbk"),
     ("[CMP'a']", "SingletonList", "[CMP"),
     ("[ref'nada']", "UnboundReference", "'nada'"),

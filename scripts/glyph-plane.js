@@ -258,6 +258,8 @@ export function render(g, L, icons, words) {
     if (sev) o.push('<rect class="ring" x="-3" y="-3" width="' + (GEOM.TILE_W + 6) + '" height="' + (GEOM.TILE_H + 6) + '" rx="5"/>');
     if (r.tile) {
       var stem = it.kind === "Command" && icons && icons.icons ? icons.icons[it.data.canonical] : null;
+      /* a PIN that says no form, or pins nothing, does not apply (PN-1 a, PS-3 a) */
+      if (stem === "pin_on" && ms.some(function (m) { return m.code === "PinWithoutForm" || m.code === "PinMatchesNothing"; })) stem = "pin_off";
       o.push('<svg class="gi' + (stem ? "" : " gi-none") + '" width="' + GEOM.TILE_W + '" height="' + GEOM.TILE_H +
              '" viewBox="0 0 13 12"><use href="#gi-' + (stem || "fallback") + '"/></svg>');
     }

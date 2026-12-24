@@ -92,3 +92,24 @@ fn every_request_answers_the_bytes_the_js_answered() {
         wrong[..wrong.len().min(5)].join("\n")
     );
 }
+
+/// EMS-004 ORD-0007, PS-8 c: what each PIN pins, one call, the Rust's alone.
+#[test]
+fn pins_answers_what_each_pin_pins() {
+    let ask = |src: &str| {
+        let q = Json::Obj(vec![
+            ("call".into(), Json::Str("pins".into())),
+            ("src".into(), Json::Str(src.into())),
+        ]);
+        answer(&glyph_json::stringify(&q))
+    };
+    assert_eq!(ask("[rev'a']"), r#"{"ok":[]}"#);
+    assert_eq!(
+        ask("[rev'a'][pin-rev]"),
+        r#"{"ok":[{"at":{"s":8,"e":12},"form":null,"selector":null,"types":[{"type":"rev","pins":[{"s":0,"e":4}]}]}]}"#
+    );
+    assert_eq!(
+        ask("[pin-if'ok'[nt'x']][pin-rev'core']"),
+        r#"{"ok":[{"at":{"s":0,"e":4},"form":"if","selector":null,"types":[]},{"at":{"s":19,"e":23},"form":null,"selector":"core","types":[{"type":"rev","pins":[]}]}]}"#
+    );
+}

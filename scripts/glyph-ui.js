@@ -131,15 +131,30 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
       .replace(/([\w-]+)=(&quot;)([^&]*?)(&quot;)/g,
         '<span class="at">$1</span>=$2<span class="va">$3</span>$4');
   }
+  /* the hover on a PIN: what it pins, each by its line and its first words
+     (PS-8 c), and for a chain that each of its types is pinned (PS-5 b) */
+  function pinTitle(src, pin) {
+    if (pin.form || !pin.types.length) return "";
+    var said = pin.types.map(function (ty) {
+      if (!ty.pins.length) return t("pinNone", ty.type);
+      return ty.pins.map(function (p) {
+        var from = src.slice(p.s).split("\n")[0], line = src.slice(0, p.s).split("\n").length;
+        return t("pinAt", ty.type, line, from.length > 48 ? from.slice(0, 48) + " […]" : from);
+      }).join("\n");
+    });
+    if (pin.types.length > 1) said.push(t("pinChain"));
+    return "\n" + said.join("\n");
+  }
   function renderLit(src, tokens, opts) {
-    var out = [], pos = 0;
+    var out = [], pos = 0, pinned = {};
+    (Core.pins ? Core.pins(src, opts) : []).forEach(function (p) { if (p.at) pinned[p.at.s] = pinTitle(src, p); });
     tokens.forEach(function (tk) {
       if (tk.s > pos) out.push('<span class="x">' + esc(src.slice(pos, tk.s)) + "</span>");
       var frag = src.slice(tk.s, tk.e);
       if (tk.k === "open" || tk.k === "bareTag") {
         var cl = classify(tk.v, opts);
         var bad = (cl.tier === "unknown" || cl.tier === "empty") ? " unk" : "";
-        var ttl = cl.tier === "unknown" ? t("notExist") : (cmdGloss(cl.canonical) || cl.gloss || "");
+        var ttl = cl.tier === "unknown" ? t("notExist") : (cmdGloss(cl.canonical) || cl.gloss || "") + (pinned[tk.s] || "");
         if (tk.k === "open") out.push('<span class="b">[</span><span class="c' + bad + '" title="' + esc(ttl) + '">' + esc(tk.v) + "</span>");
         else out.push('<span class="c' + bad + '" title="' + esc(ttl) + '">' + esc(frag) + "</span>");
       }
@@ -1476,7 +1491,8 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
       capSession: "Seus atalhos",
       capSessionNote: "vocabulário de sessão",
       nothingFor: "nada com “{0}”",
-      notExist: "não existe",
+      notExist: "não existe", pinAt: "fixa {0} · linha {1}: {2}", pinNone: "fixa {0}: nada",
+      pinChain: "cada tipo da cadeia é fixado",
 
       xmlEdit: "editar", xmlApply: "aplicar",
       copy: "copiar", download: "baixar", emitOrder: "emitir ORD",
@@ -1591,7 +1607,8 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
       capSession: "Your shortcuts",
       capSessionNote: "session vocabulary",
       nothingFor: "nothing matching “{0}”",
-      notExist: "does not exist",
+      notExist: "does not exist", pinAt: "pins {0} · line {1}: {2}", pinNone: "pins {0}: nothing",
+      pinChain: "each type of the chain is pinned",
 
       xmlEdit: "edit", xmlApply: "apply",
       copy: "copy", download: "download", emitOrder: "emit ORD",

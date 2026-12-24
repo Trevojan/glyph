@@ -693,6 +693,54 @@ pub mod known {
         }
     }
 
+    /// EMS-004 ORD-0007, the Rust only (PS-9 a): a PIN with no form and a PIN
+    /// that pins nothing ask, and the JS says nothing of either. The undo in
+    /// an envelope: the diagnostics of the two codes leave, and every other
+    /// one stays where it was.
+    pub fn pin_asks(rust: &Json) -> Json {
+        let asks = |v: &Json| {
+            matches!(
+                v.get("code").and_then(Json::str),
+                Some("PinWithoutForm" | "PinMatchesNothing")
+            )
+        };
+        match rust {
+            Json::Arr(a) => Json::Arr(a.iter().filter(|v| !asks(v)).map(pin_asks).collect()),
+            Json::Obj(o) => Json::Obj(o.iter().map(|(k, v)| (k.clone(), pin_asks(v))).collect()),
+            v => v.clone(),
+        }
+    }
+
+    /// The same in the XML: the `<needs>` straight inside a `<pin>` leaves, and
+    /// a `<pin>` that held nothing else closes on its own line again.
+    pub fn pin_needs(rust: &str) -> String {
+        let opens = |l: &str| l.trim_start().starts_with("<pin") && !l.ends_with("/>");
+        let wants = |l: &str| {
+            let t = l.trim_start();
+            t == "<needs>the form of the pin</needs>"
+                || (t.starts_with("<needs>the ") && t.ends_with(" it pins</needs>"))
+        };
+        let mut out: Vec<String> = Vec::new();
+        let mut asked = false;
+        for l in rust.split('\n') {
+            if wants(l) && (asked || out.last().is_some_and(|p| opens(p))) {
+                asked = true;
+                continue;
+            }
+            if asked
+                && l.trim_start() == "</pin>"
+                && let Some(p) = out.last_mut().filter(|p| opens(p))
+            {
+                p.truncate(p.len() - 1);
+                p.push_str("/>");
+            } else {
+                out.push(l.to_string());
+            }
+            asked = false;
+        }
+        out.join("\n")
+    }
+
     /// O4, residual 1: the burn writes `;;` between two blocks where the JS
     /// writes the blank line. No other `.hgml` line is `;;` — a literal is
     /// quoted and a comment opens with `#` — so the undo reaches nothing else.

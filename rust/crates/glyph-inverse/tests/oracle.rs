@@ -70,7 +70,7 @@ fn back_json(b: &Back) -> (Json, Json) {
 }
 fn reemit(src: &str) -> Json {
     match to_xml(src, &Opts::new(Context::repository()), false) {
-        Ok(x) => Json::Str(x),
+        Ok(x) => Json::Str(oracle::known::pin_needs(&x)),
         Err(Thrown(m)) => Json::Obj(vec![("thrown".into(), Json::Str(m))]),
     }
 }
@@ -100,7 +100,7 @@ fn every_round_trip_the_suite_runs_equals_the_js() {
                                 let x = to_xml(src, &o, false)
                                     .unwrap_or_else(|e| panic!("#{n}: {e:?}"));
                                 assert_eq!(
-                                    Json::Str(x),
+                                    Json::Str(oracle::known::pin_needs(&x)),
                                     *t.get("input").expect("input"),
                                     "#{n}: the XML the suite made"
                                 );
@@ -113,7 +113,7 @@ fn every_round_trip_the_suite_runs_equals_the_js() {
                                 let env =
                                     to_ast(src, &o, &a).unwrap_or_else(|e| panic!("#{n}: {e:?}"));
                                 assert_eq!(
-                                    oracle::known::spans_envelope(&env),
+                                    oracle::known::pin_asks(&oracle::known::spans_envelope(&env)),
                                     *t.get("input").expect("input"),
                                     "#{n}: the envelope the suite made"
                                 );

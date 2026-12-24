@@ -5377,12 +5377,12 @@
     },
     ".guidelines/.sources/ICONS.md": {
       "nodes": [
-        ["n3623", "", 0, 4932, 1, 165, "08b5b6b8681f8900", "", ""],
-        ["n3624", "the-icons--the-table-generated", 0, 4932, 1, 165, "08b5b6b8681f8900", "34cf311065a62c80", "n3623"],
-        ["n3625", "by-category", 427, 792, 9, 18, "d052c63ed7229a00", "062a93881a14d200", "n3624"],
-        ["n3626", "the-commands-with-an-icon", 792, 2416, 27, 44, "0bbb4c58e0bfd800", "4fb675683bff6880", "n3624"],
-        ["n3627", "the-commands-with-no-icon", 2416, 4618, 71, 89, "e9618e889ac1b200", "5df075d6cb2c5200", "n3624"],
-        ["n3628", "the-icons-no-command-names", 4618, 4932, 160, 6, "1e484648e4d70f00", "a7645dae26df0a00", "n3624"]
+        ["n3623", "", 0, 4833, 1, 164, "e9e9bca2242e8800", "", ""],
+        ["n3624", "the-icons--the-table-generated", 0, 4833, 1, 164, "e9e9bca2242e8800", "b03cd7a8b0ce9400", "n3623"],
+        ["n3625", "by-category", 427, 792, 9, 18, "fab4b4f68eb06800", "715480600cc0de00", "n3624"],
+        ["n3626", "the-commands-with-an-icon", 792, 2453, 27, 45, "b58dbbb820bc1000", "a766b2bef54fd200", "n3624"],
+        ["n3627", "the-commands-with-no-icon", 2453, 4637, 72, 88, "6de9355c93177400", "afdcca500404d280", "n3624"],
+        ["n3628", "the-icons-no-command-names", 4637, 4833, 160, 5, "2bb1c8cae6c4f000", "b23aab62e71bf000", "n3624"]
       ]
     },
     ".guidelines/.sources/OPERATOR_TARGET.md": {
@@ -5561,28 +5561,28 @@
         ["scripts/glyph-parser.js", "c7023606eb30fc00"]
       ],
       "nodes": [
-        ["n1375", "", 0, 30559, 1, 643, "3f587a7219a8b300", "", ""],
-        ["n1376", "glyph--xml--serialisation-reference", 45, 30559, 5, 639, "3874a986f376bc80", "03d61c0e058a0800", "n1375"],
+        ["n1375", "", 0, 30850, 1, 644, "f237879a05e63580", "", ""],
+        ["n1376", "glyph--xml--serialisation-reference", 45, 30850, 5, 640, "c9a62b10a85b3590", "ef87d3acd08ac400", "n1375"],
         ["n1377", "1-document-shape", 1018, 4903, 26, 67, "c4ae429c116e1400", "e7b8210816149880", "n1376"],
         ["n1378", "2-naming-rule", 4903, 5408, 93, 14, "80c450902748c800", "43105a68b1960a00", "n1376"],
         ["n1379", "3-attributes", 5408, 9240, 107, 45, "5f365ce8e9615700", "48b79424fd01d800", "n1376"],
         ["n1380", "4-operators-delimiters-modes", 9240, 12735, 152, 60, "a3cb9fc44e2ea700", "903eab6e42d70c00", "n1376"],
-        ["n1381", "5-templates-and-placeholders", 12735, 17083, 212, 83, "93aa22f8215d3e00", "0dce17506d8dc940", "n1376"],
-        ["n1382", "6-mood", 17083, 18099, 295, 22, "8a69cda4dee12a00", "55078d1477a39220", "n1376"],
-        ["n1383", "7-vocabulary", 18099, 22816, 317, 161, "05dc3e4ebf64bc00", "adf85e663fc8e800", "n1376"],
-        ["n1384", "instructions-105", 18181, 21770, 321, 112, "441ff980b5b3f200", "9a3d2720bd7ba400", "n1383"],
-        ["n4190", "structural-10", 21770, 22201, 433, 17, "8705cc66ed19d000", "81ea6f7086112480", "n1383"],
-        ["n1386", "meta-7", 22201, 22537, 450, 14, "6098214c0a279600", "25221868e4850b00", "n1383"],
-        ["n1387", "session-shortcuts-5", 22537, 22816, 464, 14, "3f30ff141e8c6800", "e60e61dfb1846e00", "n1383"],
-        ["n1388", "8-coined-elements", 22816, 23251, 478, 14, "0588f87025f5da80", "37eee9382952c000", "n1376"],
-        ["n1389", "9-where-the-draft-reference-diverged", 23251, 23691, 492, 12, "498bf1d06ccfd100", "5598f7383e05e200", "n1376"],
-        ["n1390", "10-round-trip", 23691, 25304, 504, 53, "281e7a2c5a891800", "a36fd3244a3c9400", "n1376"],
-        ["n1391", "11-failure--what-a-malformed-construct-produces", 25304, 30559, 557, 87, "f3f792c03d640400", "5e1cd0bc4b831580", "n1376"],
-        ["n1392", "111-missing-is-not-malformed", 25744, 26438, 565, 15, "34c324481c006400", "a6feff56d1906400", "n1391"],
-        ["n1393", "112-every-refusal-carries-a-position", 26438, 27059, 580, 12, "830e5f44688e8e00", "5af939e6646f6800", "n1391"],
-        ["n1394", "113-the-refusals", 27059, 28160, 592, 14, "15bf417a270cb500", "574bd188d76b7c00", "n1391"],
-        ["n1395", "114-what-is-deliberately-not-refused", 28160, 30023, 606, 28, "d1a3fe980cd15c00", "cf63a2f00b29a500", "n1391"],
-        ["n1396", "115-no-placeholder-character-reaches-the-deliverable", 30023, 30559, 634, 10, "21272b9a654d5900", "e28146c8b1253800", "n1391"]
+        ["n1381", "5-templates-and-placeholders", 12735, 17374, 212, 84, "3428d334569a8740", "9a40919076400f00", "n1376"],
+        ["n1382", "6-mood", 17374, 18390, 296, 22, "8a69cda4dee12a00", "55078d1477a39220", "n1376"],
+        ["n1383", "7-vocabulary", 18390, 23107, 318, 161, "05dc3e4ebf64bc00", "adf85e663fc8e800", "n1376"],
+        ["n1384", "instructions-105", 18472, 22061, 322, 112, "441ff980b5b3f200", "9a3d2720bd7ba400", "n1383"],
+        ["n4190", "structural-10", 22061, 22492, 434, 17, "8705cc66ed19d000", "81ea6f7086112480", "n1383"],
+        ["n1386", "meta-7", 22492, 22828, 451, 14, "6098214c0a279600", "25221868e4850b00", "n1383"],
+        ["n1387", "session-shortcuts-5", 22828, 23107, 465, 14, "3f30ff141e8c6800", "e60e61dfb1846e00", "n1383"],
+        ["n1388", "8-coined-elements", 23107, 23542, 479, 14, "0588f87025f5da80", "37eee9382952c000", "n1376"],
+        ["n1389", "9-where-the-draft-reference-diverged", 23542, 23982, 493, 12, "498bf1d06ccfd100", "5598f7383e05e200", "n1376"],
+        ["n1390", "10-round-trip", 23982, 25595, 505, 53, "281e7a2c5a891800", "a36fd3244a3c9400", "n1376"],
+        ["n1391", "11-failure--what-a-malformed-construct-produces", 25595, 30850, 558, 87, "f3f792c03d640400", "5e1cd0bc4b831580", "n1376"],
+        ["n1392", "111-missing-is-not-malformed", 26035, 26729, 566, 15, "34c324481c006400", "a6feff56d1906400", "n1391"],
+        ["n1393", "112-every-refusal-carries-a-position", 26729, 27350, 581, 12, "830e5f44688e8e00", "5af939e6646f6800", "n1391"],
+        ["n1394", "113-the-refusals", 27350, 28451, 593, 14, "15bf417a270cb500", "574bd188d76b7c00", "n1391"],
+        ["n1395", "114-what-is-deliberately-not-refused", 28451, 30314, 607, 28, "d1a3fe980cd15c00", "cf63a2f00b29a500", "n1391"],
+        ["n1396", "115-no-placeholder-character-reaches-the-deliverable", 30314, 30850, 635, 10, "21272b9a654d5900", "e28146c8b1253800", "n1391"]
       ]
     },
     ".guidelines/.sources/ast-schema.json": {

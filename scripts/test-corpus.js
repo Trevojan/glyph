@@ -5022,7 +5022,7 @@ async function runRelay() {
   const core = TRANSPORT.relayCore(tables);
   const swapped = Object.keys(core).sort();
   const asked = PROTOCOL.CALLS.filter(c => c !== "tables").map(c => c === "toXML" ? "buildXml" : c === "toAST" ? "serializeAST" : c)
-    .concat("useTemplates", "toAST").sort();
+    .concat("useTemplates", "toAST", "pins").sort();     /* pins, the Rust's alone (EMS-004 ORD-0007) */
   ok("RL-16", "the transport swaps every call the page makes, classify, useTemplates and the plane's toAST among them",
      JSON.stringify(swapped) === JSON.stringify(asked) ? null
        : "swaps " + swapped.join(",") + " — the page asks " + asked.join(","));
@@ -5134,6 +5134,14 @@ async function runRelay() {
   });
   ok("RL-24", "an edit on the plane behind the relay writes the source the JS writes, asking the engine for both ways — " + PLANE.length + " edits",
      planeOff.length ? planeOff.length + " differ, the first " + JSON.stringify(planeOff[0]) : null);
+
+  /* what a PIN pins is the Rust's alone: held in rust/crates/glyph-protocol */
+  const sent = [];
+  const pinned = TRANSPORT.relayCore(tables, q => { sent.push(q); if (q.src === "[pin-ctx]") throw new Error("no such call"); return ["said"]; });
+  const none = pinned.pins("[rev'a']"), quiet = sent.length;
+  ok("RL-25", "the hover on a PIN asks the engine only of a source that writes one, and an engine with no such call answers none",
+     none.length || quiet ? "asked of a source with no PIN" : pinned.pins("[pin-rev]")[0] !== "said" ? "the answer is lost"
+       : pinned.pins("[pin-ctx]").length ? "the refusal is not read as none" : null);
   return D.length;
 }
 const rRL = await runRelay();

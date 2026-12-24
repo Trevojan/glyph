@@ -351,6 +351,8 @@ pub const SPANNED_T_N: &[&str] = &[
     "MissingStructName",
     "MissingOperand",
     "PartOutsideBlock",
+    "PinWithoutForm",
+    "PinMatchesNothing",
     "DeepInference",
     "SingletonList",
     "UnboundReference",

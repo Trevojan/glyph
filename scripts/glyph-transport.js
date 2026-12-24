@@ -153,6 +153,14 @@ export function relayCore(given, send) {
       a.source = null;                  /* serializeAST is handed no source, so it describes none */
       return a;
     },
+    /* what each PIN pins, asked only of a source that writes one (EMS-004
+       ORD-0007); the JS engine has no such call, and the page reads none */
+    pins(src, o) {
+      const text = String(src == null ? "" : src);
+      if (!/pin/i.test(text)) return [];
+      try { return request(stores({ call: "pins", src: text, lang: lang(o), ...session(o) })); }
+      catch (e) { if (/no such call/.test(e.message)) return []; throw e; }
+    },
     toHGML: (src, o) => request(stores({ call: "toHGML", src: src, lang: lang(o) })),
     fromXML: (xml, o) => request({ call: "fromXML", xml: xml, lang: lang(o) }),
     /* the plane's way back (EMS-004 ORD-0001): an edit writes the source by
