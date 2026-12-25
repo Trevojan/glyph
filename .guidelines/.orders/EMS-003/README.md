@@ -12,6 +12,14 @@ The series' configuration is [`EMS.json`](EMS.json), drafted by the session on 2
 
 No Order of the series is open. `ORD-0006` waits for steps 2, 3 and 11 of the trail; steps 1 to 3 are built in [`EMS-002`](../EMS-002/README.md), and step 11 waits for step 4.
 
+[`ORD-0006`](queued/ORD-0006/ORD-0006.xml) is built in part, ahead of its opening, committed as
+`295eef4` (2026-12-25, on the Regent's word of 2026-12-17): `GET /orders/EMS-###` answers each
+Order with its name and the `relates` of its manifest, and an open series of the Explorer shows
+its list or its plane, each Order a node that loads into the source and each declared edge a
+connector of its kind. `SF-10` counts them against the bundles: 66 Orders and 9 edges, all of the
+edges in the six Orders bundled since the claim entered the manifest. The positions wait for PV-1
+to PV-3 of [`INTAKE-2D-VIEW.md`](../INTAKE-2D-VIEW.md) §7.
+
 ## The queue
 
 Emitted on 2026-11-11 and out of the open slot, by the Regent's word of that day:

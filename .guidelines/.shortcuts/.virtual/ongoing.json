@@ -1,7 +1,7 @@
 {
   "_about": "Registro do trabalho dos agentes: o primeiro relance ao voltar a este repositório. Aponta, nunca copia. O modelo é o do toolkit Regency, library/virtualpath.md §3; o detalhe de cada item mora no source.",
   "schema": 1,
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "items": [
     {
       "id": "PLAN-1",
@@ -39,7 +39,7 @@
         "scripts/glyph-plane.js",
         "scripts/glyph-ui.js"
       ],
-      "next": "ORD-0004 and ORD-0005 closed on 2026-11-21 by /regency:proceed (glyph-plane.js and glyph-edit.js, PL-01 to PL-08 and ED-01 to ED-04, measured in Edge), committed as b175631 and recorded in dfc5467; ORD-0006 waits for steps 2, 3 and 11 of the trail. Waits for the Regent's review"
+      "next": "ORD-0004 and ORD-0005 closed on 2026-11-21 by /regency:proceed (glyph-plane.js and glyph-edit.js, PL-01 to PL-08 and ED-01 to ED-04, measured in Edge), committed as b175631 and recorded in dfc5467; ORD-0006 built in part as 295eef4 on 2026-12-25, the plane of a series; its positions wait for PV-1 to PV-3 of INTAKE-2D-VIEW.md. Waits for the Regent's review"
     },
     {
       "id": "EFF-8",
@@ -331,7 +331,7 @@
         "scripts/glyph-ui.js",
         "shell/src/main.rs"
       ],
-      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 5.13.10.13 by VER-2 a); ORD-0001 bundled and open, built as 37bd4fb and ratified on 2026-12-11, closing at 4.7.10.10 once VER-3 says how the EMS.json engine moves; ORD-0004 built ahead of its bundle, committed as 199215e and ratified on 2026-12-11, bundled after ORD-0002 (NUM-1 b); ORD-0003 confirmed and built ahead of its bundle on 2026-12-22 (glyph-shell in shell/ on tauri =2.13.1, the launcher in app.rs), its val waiting for the Regent's machine and SH-1 for his answer; ORD-0002 built ahead of its bundle on 2026-12-23 by PG-1 c (ck in both protocols, the page by the relay only); the drafts of ORD-0002 and ORD-0008 (the Rust only, EX-1 b) wait for his confirmation; ORD-0005 drafted and built in part as 0401ebf on 2026-12-23, EM-1 to EM-4 of INTAKE-EMS-SURFACE.md waiting for him; ORD-0006 drafted and built as ed445e6 on 2026-12-24, SC-5 of INTAKE-FRONTEND.md waiting for him; ORD-0007 drafted and built in part as 8e5ac51 on 2026-12-24, PY-1 to PY-3 of INTAKE-PIN-SELECTOR.md waiting for him"
+      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 5.13.10.13 by VER-2 a); ORD-0001 bundled and open, built as 37bd4fb and ratified on 2026-12-11, closing at 4.7.10.10 once VER-3 says how the EMS.json engine moves; ORD-0004 built ahead of its bundle, committed as 199215e and ratified on 2026-12-11, bundled after ORD-0002 (NUM-1 b); ORD-0003 confirmed and built ahead of its bundle on 2026-12-22 (glyph-shell in shell/ on tauri =2.13.1, the launcher in app.rs), its val waiting for the Regent's machine and SH-1 for his answer; ORD-0002 built ahead of its bundle on 2026-12-23 by PG-1 c (ck in both protocols, the page by the relay only); the drafts of ORD-0002 and ORD-0008 (the Rust only, EX-1 b) wait for his confirmation; ORD-0005 drafted and built in part as 0401ebf on 2026-12-23, EM-1 to EM-4 of INTAKE-EMS-SURFACE.md waiting for him; ORD-0006 drafted and built as ed445e6 on 2026-12-24, SC-5 of INTAKE-FRONTEND.md waiting for him; ORD-0007 drafted and built in part as 8e5ac51 on 2026-12-24, PY-1 to PY-3 of INTAKE-PIN-SELECTOR.md waiting for him, its hover on the plane and in VS Code built as 91f53d5 and 22c2c53 on 2026-12-25"
     },
     {
       "id": "PRE-GATE",

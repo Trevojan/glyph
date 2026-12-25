@@ -155,3 +155,44 @@ Order's to measure and bring back. Until then the computed layout is the only on
 **The queue, read against the model.** `ORD-0002` to `ORD-0005` read as signed.
 `ORD-0006` stores the positions where V4 says, carries a loose Order's front-matter into
 the bundle, and waits for step 2 as well as steps 3 and 11: its version 3.
+
+## 7. What the positions ask — 2026-12-25
+
+The plane of a series is built, committed as `295eef4`, on the Regent's word of 2026-12-17,
+*"proceed what you might code until blocking questions"*. What `ORD-0006` still builds stores a
+position, and its `[conf` asks for the shape measured first. Measured at `295eef4` over the 67
+Orders bundled under `.orders/`, 755 commands and template calls, with one command placed first inside
+the outer block of each, as an edit on the plane places it:
+
+| a node is named by | found again after the edit |
+|---|---|
+| the plane's id, `n12` | 66 of 755 |
+| its place in the tree, `/0/0/3` | 66 of 755 |
+| all it holds, a digest | 686 of 755 |
+| its own name and literals, `rev'a.txt'`, with `#2` for the second alike | 752 of 755 |
+
+- `EMS.json` already admits `positions`, an object, in `ems-schema.json`, and `glyph --check`
+  takes a series that has one.
+- `--bundle` copies the whole `EMS.json` into the `<configuration>` of each Order, so a node moved
+  on the plane moves the digest of every Order bundled after it, and each of them carries the
+  positions of all the others.
+- A `---` block at the head of a source is read today as text set aside, `<off>`, with no diagnostic.
+
+**PV-1. What names a node in the stored positions.**
+- a. its own name and literals, with a number where two are alike
+- b. its place in the tree
+- c. the `id` of PY-1, written in the source on each node moved
+
+**PV-2. Whether a bundle carries the positions of its series.**
+- a. no: `<configuration>` and its digest leave `positions` out, and the plane reads them from `EMS.json`
+- b. yes, as every other field
+
+**PV-3. The form of a loose Order's front-matter.**
+- a. JSON between two lines `---` at the head of the source, taken out before the engine reads the
+  rest, and written into the bundle as the `<configuration>` of the Order
+- b. the same place, in YAML, which the engine has no reader for
+
+**The session's recommendation:** PV-1 a, PV-2 a, PV-3 a.
+- **PV-1 a** is the only one that an edit beside a node leaves standing with nothing more to write.
+- **PV-2 a** keeps a picture from moving what an Order says.
+- **PV-3 a** is read by `glyph-json`, and puts the loose Order's configuration where a series' is.

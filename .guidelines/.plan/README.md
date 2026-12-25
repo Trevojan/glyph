@@ -308,7 +308,8 @@ and `ORD-0004` built ahead of its bundle (2026-12-11). What waits for him:
 | **EM-1 to EM-4, the EMS surface** | `ORD-0005` is drafted and the part no question blocks is built, as `0401ebf` (2026-12-23). How the surface starts an EMS, what saving a loaded Order does, which folder the installed app opens, and whether it lists the drafts | [`INTAKE-EMS-SURFACE.md`](../.orders/INTAKE-EMS-SURFACE.md) §3 |
 | **ST-6, where `--bundle` into a series lands** | the categories the `-Repair-` menu reads are built, as `96e6ea5` (2026-12-24). At the top of the series, as today, or in `open/` until the Order closes | [`INTAKE-ORDER-STATES.md`](../.orders/INTAKE-ORDER-STATES.md) §8 |
 | **SC-5, the light theme** | `ORD-0006` is drafted and built, as `ed445e6` (2026-12-24). The dark theme is the palette of the conventions; the light one, taken when the system asks for it, goes, stays, or loses its greys | [`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §8 |
-| **PY-1 to PY-3, the PIN selector** | `ORD-0007` is drafted and the part no question blocks is built, as `8e5ac51` (2026-12-24). How a command carries an `id`, how a PIN names a limit, and what `ref` writes for an element with no name | [`INTAKE-PIN-SELECTOR.md`](../.orders/INTAKE-PIN-SELECTOR.md) §9 |
+| **PY-1 to PY-3, the PIN selector** | `ORD-0007` is drafted and the part no question blocks is built, as `8e5ac51` (2026-12-24), `91f53d5` and `22c2c53` (2026-12-25). How a command carries an `id`, how a PIN names a limit, and what `ref` writes for an element with no name | [`INTAKE-PIN-SELECTOR.md`](../.orders/INTAKE-PIN-SELECTOR.md) §9 |
+| **PV-1 to PV-3, the positions of a plane** | `EMS-003/ORD-0006` is built in part, the plane of a series, as `295eef4` (2026-12-25). What names a node in the stored positions, whether a bundle carries them, and the form of a loose Order's front-matter | [`INTAKE-2D-VIEW.md`](../.orders/INTAKE-2D-VIEW.md) §7 |
 
 ### Os dois itens dos caminhos virtuais
 

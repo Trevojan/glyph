@@ -97,9 +97,11 @@ code. The light theme is SC-5 of [`INTAKE-FRONTEND.md`](../INTAKE-FRONTEND.md) ย
 is built ahead of its bundle and of `ORD-0005`, committed as `8e5ac51` (2026-12-24, on the same
 word), the Rust only: what each PIN pins, `ask PinWithoutForm` and `ask PinMatchesNothing`, the
 call `pins` and the hover in the source editor, and `pin_on` and `pin_off` on the plane. The
+hover stands on the plane too, by `91f53d5`, and in VS Code, by `22c2c53` (2026-12-25): `glyph
+--lsp` is the language server, over `glyph-json` and no crate, and the extension starts it. The
 `id`, the limit and the `ref` on the `<pin>` are PY-1 to PY-3 of
 [`INTAKE-PIN-SELECTOR.md`](../INTAKE-PIN-SELECTOR.md) ยง9, and keep the Order out of *open*
-(OR-3 a); the hover on the plane and `glyph-lsp` are still to build.
+(OR-3 a).
 
 ## The queue
 

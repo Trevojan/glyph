@@ -206,7 +206,7 @@ The part no question blocks, committed as `8e5ac51`, the Rust only, on the Regen
 | PS-4, in part | the last of the type inside the binding; the id and the limit are PY-1 and PY-2 |
 | PS-5 b | each type of a chain pins, and asks, for itself; the hover says so |
 | PX-1 a, in part | a level written as a placeholder stands for its part in a PIN's literal; `[ref'h1']` does not read it |
-| PS-8 c, in part | the protocol answers `pins`, and the source editor shows the match on hover; the hover on the plane and `glyph-lsp` are not built |
+| PS-8 c | the protocol answers `pins`, and the source editor shows the match on hover; the plane shows it on the tile of the PIN (`91f53d5`), and VS Code through `glyph --lsp` (`22c2c53`), both of 2026-12-25 |
 | PX-2 a | not built: PY-3 |
 
 `rust/crates/glyph-parse/tests/pins.rs` holds a probe for each answer, written from §5 and §7,
