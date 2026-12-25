@@ -259,7 +259,7 @@ Each series' register says which Orders are closed, built or queued.
 
 | binary | does |
 |---|---|
-| `glyph` | the CLI, `--serve` / `--install`, `--bundle` / `--check` / `--repair` |
+| `glyph` | the CLI, `--serve` / `--install`, `--bundle` / `--check` / `--repair`, and `--lsp`, the language server an editor starts on stdio |
 | `glyph-engine` | the engine protocol on stdio, one JSON request a line |
 | `glyph-vpath` | virtual paths: `file#selector` or a `NodeID` resolved to an exact slice (`npm run vpath -- resolve '<file>#<selector>' --text`) |
 | `glyph-icons` | the icon set the app draws |
@@ -286,7 +286,7 @@ new capabilities with no JS oracle (`glyph-lsp`, `glyph-vpath`, `glyph-icons`).
   engine.
 - **VS Code extension** ([`vscode-extension/`](vscode-extension/README.md)):
   `.pgml` and `.hgml` highlighting, formatting and live diagnostics from the
-  repository's own parser.
+  repository's own parser, and the hover on a PIN from the installed `glyph`.
 - **Conformance** ([`conformance/`](conformance/README.md)): `examples.json`
   holds hand-written sources and the XML the engine answers; `golden.json` holds
   the same XML derived from the spec before the emitter existed.

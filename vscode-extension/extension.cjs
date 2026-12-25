@@ -1,5 +1,6 @@
 "use strict";
 
+const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
@@ -210,6 +211,106 @@ function formatGlyph(source, tokens) {
   return output + source.slice(cursor);
 }
 
+/* ------------------------------------------------------------------ *
+ * The hover on a PIN is the Rust engine's alone (EMS-004 ORD-0007), so
+ * it is asked of the installed `glyph`, started once as `glyph --lsp`.
+ * ------------------------------------------------------------------ */
+
+/* GLYPH_BIN, or the place the install writes, as the plugin looks for it */
+function glyphBinary(env, platform) {
+  if (env.GLYPH_BIN) return env.GLYPH_BIN;
+  return platform === "win32" && env.LOCALAPPDATA
+    ? path.join(env.LOCALAPPDATA, "Programs", "Glyph", "glyph.exe") : null;
+}
+
+/* One language server: `ask` answers a promise, `tell` answers nothing, and
+   once the process ends every question, asked or to come, is refused. */
+function languageServer(command, args) {
+  const child = spawn(command, args, { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
+  const waiting = new Map();
+  let held = Buffer.alloc(0);
+  let next = 0;
+  let ended = null;
+
+  function end(reason) {
+    if (ended) return;
+    ended = new Error(command + " " + args.join(" ") + ": " + reason);
+    waiting.forEach(function (asked) { asked.reject(ended); });
+    waiting.clear();
+    child.kill();
+  }
+  function send(message) {
+    const body = Buffer.from(JSON.stringify(Object.assign({ jsonrpc: "2.0" }, message)), "utf8");
+    child.stdin.write("Content-Length: " + body.length + "\r\n\r\n");
+    child.stdin.write(body);
+  }
+  function take(message) {
+    const asked = waiting.get(message.id);
+    if (!asked) return;
+    waiting.delete(message.id);
+    if (message.error) asked.reject(new Error(message.error.message));
+    else asked.resolve(message.result);
+  }
+
+  child.on("error", function (error) { end(error.message); });
+  child.on("exit", function (code) { end("ended with " + code); });
+  child.stdin.on("error", function (error) { end(error.message); });
+  child.stdout.on("data", function (chunk) {
+    held = Buffer.concat([held, chunk]);
+    for (;;) {
+      const head = held.indexOf("\r\n\r\n");
+      if (head === -1) return;
+      const length = /^content-length:\s*(\d+)\s*$/im.exec(held.toString("latin1", 0, head));
+      if (!length) return end("answered with no Content-Length");
+      const from = head + 4;
+      const to = from + Number(length[1]);
+      if (held.length < to) return;
+      const body = held.toString("utf8", from, to);
+      held = held.subarray(to);
+      try { take(JSON.parse(body)); } catch (error) { return end(error.message); }
+    }
+  });
+
+  return {
+    ask(method, params) {
+      if (ended) return Promise.reject(ended);
+      return new Promise(function (resolve, reject) {
+        const id = ++next;
+        waiting.set(id, { resolve: resolve, reject: reject });
+        send({ id: id, method: method, params: params });
+      });
+    },
+    tell(method, params) { if (!ended) send({ method: method, params: params }); },
+    stop() { end("stopped"); }
+  };
+}
+
+/* The hover at a position, or null: the document is sent whole when the
+   server holds another version of it. */
+function pinHover(server, locale) {
+  const versions = new Map();
+  const ready = server.ask("initialize", { processId: process.pid, rootUri: null, capabilities: {}, locale: locale })
+    .then(function () { server.tell("initialized", {}); });
+  return {
+    async at(document, position) {
+      const uri = document.uri.toString();
+      const text = document.getText();
+      const version = document.version;
+      await ready;
+      if (!versions.has(uri)) {
+        server.tell("textDocument/didOpen", { textDocument: { uri: uri, languageId: document.languageId, version: version, text: text } });
+      } else if (versions.get(uri) !== version) {
+        server.tell("textDocument/didChange", { textDocument: { uri: uri, version: version }, contentChanges: [{ text: text }] });
+      }
+      versions.set(uri, version);
+      return server.ask("textDocument/hover", { textDocument: { uri: uri }, position: { line: position.line, character: position.character } });
+    },
+    close(uri) {
+      if (versions.delete(uri)) server.tell("textDocument/didClose", { textDocument: { uri: uri } });
+    }
+  };
+}
+
 function activate(context) {
   const vscode = require("vscode");
   const diagnostics = vscode.languages.createDiagnosticCollection("glyph");
@@ -217,6 +318,41 @@ function activate(context) {
   const lang = diagnosticLanguage(vscode.env.language);
   let glyphPromise;
   let errorReported = false;
+  let server = null;
+  let pins = null;
+  let hoverStopped = false;
+
+  /* a hover with no engine to ask shows nothing, and says why once: the rest
+     of the extension works without it */
+  function stopHover(reason) {
+    if (hoverStopped) return;
+    hoverStopped = true;
+    vscode.window.showWarningMessage("Glyph: no hover on a PIN. " + reason);
+  }
+
+  async function hoverAt(document, position) {
+    if (hoverStopped || !/pin/i.test(document.lineAt(position.line).text)) return null;
+    if (!pins) {
+      const binary = glyphBinary(process.env, process.platform);
+      if (!binary) {
+        stopHover("It asks the installed glyph: set GLYPH_BIN to it.");
+        return null;
+      }
+      server = languageServer(binary, ["--lsp"]);
+      pins = pinHover(server, vscode.env.language);
+    }
+    try {
+      const said = await pins.at(document, position);
+      return said && new vscode.Hover(
+        new vscode.MarkdownString().appendCodeblock(said.contents.value, "text"),
+        new vscode.Range(said.range.start.line, said.range.start.character,
+                         said.range.end.line, said.range.end.character)
+      );
+    } catch (error) {
+      stopHover(error.message);
+      return null;
+    }
+  }
 
   function getGlyph() {
     if (!glyphPromise) glyphPromise = loadGlyphCore(context.extensionPath);
@@ -269,6 +405,8 @@ function activate(context) {
         }
       }
     ),
+    vscode.languages.registerHoverProvider(LANGUAGE_IDS.slice(), { provideHover: hoverAt }),
+    { dispose() { hoverStopped = true; if (server) server.stop(); } },
     vscode.workspace.onDidOpenTextDocument(schedule),
     vscode.workspace.onDidChangeTextDocument(function (event) {
       schedule(event.document);
@@ -279,6 +417,7 @@ function activate(context) {
       if (timer) clearTimeout(timer);
       timers.delete(key);
       diagnostics.delete(document.uri);
+      if (pins) pins.close(key);
     })
   );
 
@@ -295,5 +434,8 @@ module.exports = {
   diagnosticLanguage,
   diagnosticsFor,
   formatGlyph,
-  loadGlyphCore
+  glyphBinary,
+  languageServer,
+  loadGlyphCore,
+  pinHover
 };

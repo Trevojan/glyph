@@ -3,7 +3,8 @@
 This local VS Code extension recognises `.pgml` and `.hgml`, highlights Glyph
 syntax, formats documents, and verifies open documents with the repository's
 own parser. It is editor support, not another engine: every diagnostic and
-every token comes from `scripts/glyph-parser.js`.
+every token comes from `scripts/glyph-parser.js`, and what a PIN pins from the
+installed `glyph`.
 
 ## Diagnostics
 
@@ -12,6 +13,15 @@ and `note` is a warning. A diagnostic that carries a source span is placed on
 it; one without a span sits at the start of the document. The messages follow
 the language VS Code is displayed in: pt-BR when it is Portuguese, en-EU
 otherwise.
+
+## The hover on a PIN
+
+Over a `[pin`, the hover says what it pins, each element by its line, and says
+so where it pins nothing. The match is the Rust engine's alone, so the extension
+starts `glyph --lsp`, a language server on stdio, at the first hover on a line
+that holds a PIN: the binary `GLYPH_BIN` names, or the one `glyph --install`
+writes. Where neither exists, or the server ends, one warning says why, and the
+rest of the extension works without it.
 
 ## Highlighting
 
@@ -49,8 +59,8 @@ From the repository root, launch an Extension Development Host:
 code --extensionDevelopmentPath="$PWD\vscode-extension" .
 ```
 
-Open a `.pgml` or `.hgml` file in that VS Code window. No `glyph.cmd` process,
-package installation, or runtime dependency is needed. The extension reads the
+Open a `.pgml` or `.hgml` file in that VS Code window. No package installation
+or runtime dependency is needed, and only the hover on a PIN starts a process. The extension reads the
 parser and its three data stores from the neighbouring repository directories,
 so keep this folder inside the Glyph repository.
 
@@ -61,6 +71,7 @@ npm run test:vscode-extension
 ```
 
 `npm run check` runs the same test. It checks the language registrations, that
-every grammar pattern compiles, the severity mapping and source spans, and,
+every grammar pattern compiles, the severity mapping and source spans, the client
+of the language server, and,
 over every `.pgml` and `.hgml` the repository keeps, that formatting holds the
 XML and the diagnostics and that a second pass changes nothing.

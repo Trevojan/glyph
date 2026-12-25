@@ -27,6 +27,7 @@ dependencies = [
  "glyph-envelope",
  "glyph-inverse",
  "glyph-json",
+ "glyph-lsp",
  "glyph-parse",
  "glyph-protocol",
  "glyph-schema",
@@ -109,10 +110,12 @@ dependencies = [
 name = "glyph-lsp"
 version = "0.0.0"
 dependencies = [
+ "glyph-json",
  "glyph-lex",
  "glyph-parse",
  "glyph-stores",
  "glyph-trace",
+ "glyph-version",
  "glyph-vocab",
 ]
 

@@ -662,11 +662,19 @@ pub fn uninstall(register: bool) -> Result<Places, String> {
 pub fn route(argv: &[String]) -> Option<i32> {
     if !matches!(
         argv.first().map(String::as_str),
-        Some("--serve" | "--install" | "--uninstall")
+        Some("--serve" | "--install" | "--uninstall" | "--lsp")
     ) {
         return None;
     }
     let has = |f: &str| argv.iter().any(|a| a == f);
+    /* the language server on stdio, for an editor (EMS-004 ORD-0007, PS-8 c) */
+    if has("--lsp") {
+        let (mut from, mut to) = (std::io::stdin().lock(), std::io::stdout().lock());
+        return Some(glyph_lsp::serve(&mut from, &mut to).unwrap_or_else(|e| {
+            eprintln!("the language server stopped: {e}");
+            1
+        }));
+    }
     let open = !has("--no-open");
     let register = !has("--no-register");
     if has("--install") {

@@ -6,6 +6,8 @@ license.workspace = true
 publish = false
 
 [dependencies]
+glyph-json = { path = "../glyph-json" }
+glyph-version = { path = "../glyph-version" }
 glyph-vocab = { path = "../glyph-vocab" }
 glyph-stores = { path = "../glyph-stores" }
 glyph-lex = { path = "../glyph-lex" }

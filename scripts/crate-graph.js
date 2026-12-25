@@ -71,7 +71,7 @@ const TOOLS = {
   "glyph-bundle": { oracle: "scripts/glyph-zip.js + glyph-cli.js --bundle", tools: [] },
   "glyph-protocol": { oracle: "scripts/glyph-protocol.js", tools: [] },
   "glyph-cli":    { oracle: "scripts/glyph-cli.js",
-                    tools: ["glyph-schema", "glyph-diff", "glyph-trace", "glyph-bundle", "glyph-protocol"] },
+                    tools: ["glyph-schema", "glyph-diff", "glyph-trace", "glyph-bundle", "glyph-protocol", "glyph-lsp"] },
   "glyph-lsp":    { oracle: "— (new capability; M12–M15)", tools: ["glyph-trace"] },
   "glyph-vpath":  { oracle: "— (new capability; .plan §0, EMS-002 ORD-0001)", tools: [] },
   "glyph-icons":  { oracle: "— (new capability; the icon set, EMS-003 ORD-0002)", tools: [] }

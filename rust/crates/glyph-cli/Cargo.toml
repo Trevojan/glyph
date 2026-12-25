@@ -26,6 +26,7 @@ glyph-bundle = { path = "../glyph-bundle" }
 glyph-protocol = { path = "../glyph-protocol" }
 glyph-schema = { path = "../glyph-schema" }
 glyph-util = { path = "../glyph-util" }
+glyph-lsp = { path = "../glyph-lsp" }
 
 [dev-dependencies]
 glyph-json = { path = "../glyph-json" }

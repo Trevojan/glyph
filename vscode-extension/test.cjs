@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { diagnosticLanguage, diagnosticsFor, formatGlyph, loadGlyphCore } = require("./extension.cjs");
+const { diagnosticLanguage, diagnosticsFor, formatGlyph, glyphBinary, languageServer, loadGlyphCore, pinHover } = require("./extension.cjs");
 
 const extensionPath = __dirname;
 const root = path.resolve(extensionPath, "..");
@@ -199,10 +199,66 @@ async function verifyParserIntegration() {
   const deep = "[a\n".repeat(8000) + "]".repeat(8000);
   assert.equal(format(format(deep)), format(deep));
 
-  console.log("VS Code Glyph extension checks passed.");
 }
 
-verifyParserIntegration().catch(error => {
+/* the client of `glyph --lsp`, against a server that answers what it was sent;
+   what the real one answers is held in rust/crates/glyph-lsp */
+const ECHO = `
+  let held = Buffer.alloc(0);
+  const sent = [];
+  const write = m => {
+    const body = Buffer.from(JSON.stringify(m)), head = Buffer.from("Content-Length: " + body.length + "\\r\\n\\r\\n");
+    const all = Buffer.concat([head, body]);
+    process.stdout.write(all.subarray(0, 9));
+    setTimeout(() => process.stdout.write(all.subarray(9)), 5);
+  };
+  process.stdin.on("data", d => {
+    held = Buffer.concat([held, d]);
+    for (;;) {
+      const at = held.indexOf("\\r\\n\\r\\n");
+      if (at === -1) return;
+      const to = at + 4 + Number(/\\d+/.exec(held.toString("latin1", 0, at))[0]);
+      if (held.length < to) return;
+      const m = JSON.parse(held.toString("utf8", at + 4, to));
+      held = held.subarray(to);
+      if (m.method === "textDocument/hover" && m.params.position.line === 9) process.exit(3);
+      sent.push([m.method, m.params.textDocument && m.params.textDocument.text || m.params.contentChanges || m.params.locale]);
+      if (m.id) write({ jsonrpc: "2.0", id: m.id, result: sent.splice(0) });
+    }
+  });
+`;
+
+async function verifyHoverClient() {
+  assert.equal(glyphBinary({ GLYPH_BIN: "/g" }, "linux"), "/g");
+  assert.equal(glyphBinary({}, "linux"), null);
+  assert.match(glyphBinary({ LOCALAPPDATA: "C:" }, "win32"), /Programs.Glyph.glyph\.exe$/);
+
+  const server = languageServer(process.execPath, ["-e", ECHO]);
+  const hover = pinHover(server, "pt-br");
+  const document = (version, text) =>
+    ({ uri: "u", languageId: "pgml", version: version, getText: () => text });
+  const here = { line: 0, character: 1 };
+  try {
+    assert.deepEqual(await hover.at(document(1, "[pin'é']"), here),
+      [["initialized", null], ["textDocument/didOpen", "[pin'é']"], ["textDocument/hover", null]]);
+    assert.deepEqual(await hover.at(document(1, "[pin'é']"), here), [["textDocument/hover", null]]);
+    assert.deepEqual(await hover.at(document(2, "[pin]"), here),
+      [["textDocument/didChange", [{ text: "[pin]" }]], ["textDocument/hover", null]]);
+    hover.close("u");
+    assert.deepEqual(await hover.at(document(2, "[pin]"), here),
+      [["textDocument/didClose", null], ["textDocument/didOpen", "[pin]"], ["textDocument/hover", null]]);
+    /* a server that ends refuses what waits and what comes after */
+    await assert.rejects(hover.at(document(2, "[pin]"), { line: 9, character: 0 }), /ended with 3/);
+    await assert.rejects(hover.at(document(2, "[pin]"), here), /ended with 3/);
+  } finally {
+    server.stop();
+  }
+  await assert.rejects(pinHover(languageServer("no-such-glyph", ["--lsp"]), "en").at(document(1, ""), here), /no-such-glyph/);
+}
+
+verifyParserIntegration().then(verifyHoverClient).then(() => {
+  console.log("VS Code Glyph extension checks passed.");
+}).catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
