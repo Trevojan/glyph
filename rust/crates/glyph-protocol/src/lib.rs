@@ -460,6 +460,7 @@ fn run(stores: &Context, req: &Json) -> Result<Json, String> {
                         });
                         Json::Obj(vec![
                             ("at".into(), span(p.id)),
+                            ("nth".into(), Json::Num(p.nth as f64)),
                             ("form".into(), said(&p.form)),
                             ("selector".into(), said(&p.selector)),
                             ("types".into(), Json::Arr(types.collect())),

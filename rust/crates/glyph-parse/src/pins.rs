@@ -16,6 +16,9 @@ use glyph_util::tree::{Diag, Id, Node, Tree};
 #[derive(Debug, Clone, PartialEq)]
 pub struct Pin {
     pub id: Id,
+    /// Which `[pin` of the package it is, counted over the whole tree: what a
+    /// reader of the envelope, which has no id, finds its node by.
+    pub nth: usize,
     /// `if`, `else` or `case`, whose snippet is its own: it pins no type.
     pub form: Option<String>,
     /// The binding its literal names.
@@ -109,6 +112,12 @@ pub fn pins<X: Clone>(tree: &Tree<X>) -> Vec<Pin> {
             && n.slot_name != Some(true)
             && !(n.chain_element == Some(true) && n.parent.is_some_and(is_pin))
     };
+    let every: Vec<Id> = tree
+        .segments
+        .iter()
+        .flat_map(|sg| tree.walk(&sg.children))
+        .filter(|&id| is_pin(id))
+        .collect();
     let mut out = Vec::new();
     for (at, &id) in all.iter().enumerate() {
         let nd = &tree.nodes[id];
@@ -167,6 +176,7 @@ pub fn pins<X: Clone>(tree: &Tree<X>) -> Vec<Pin> {
         }
         out.push(Pin {
             id,
+            nth: every.iter().position(|&x| x == id).unwrap_or_default(),
             form,
             selector,
             types,

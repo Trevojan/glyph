@@ -35,7 +35,7 @@ import * as STORES from "./core/stores.js";
 import { ck } from "./core/emit-ast.js";
 import { depsOf } from "./read-expansions.js";
 import { graphOf, envelopeOf, CONNECTORS } from "./glyph-graph.js";
-import { layout, render, walkOrder, legend, STYLE } from "./glyph-plane.js";
+import { layout, render, walkOrder, legend, pinsOf, STYLE } from "./glyph-plane.js";
 import { nextOrder, skeleton, destinations, view, categoryOf } from "./glyph-series.js";
 import { apply as editApply, admits, keyed, idOf, index as editIndex, WRITES, OPERATIONS } from "./glyph-edit.js";
 import { expandInvocations, checkTemplateConstraints } from "./core/templates.js";
@@ -3500,6 +3500,19 @@ function runPlaneChecks() {
   const moved = layout(marked, { n2: { x: 500, y: 400 } });
   ok("PL-08", "where a position is stored, the stored one wins over the computed row",
      moved.row.n2.x !== 500 || moved.row.n2.y !== 400 ? "the row stayed at " + moved.row.n2.x + "," + moved.row.n2.y : null);
+
+  /* EMS-004 ORD-0007, PS-8 c: the first [pin is a link of the chain and pins
+     nothing of its own, so the text of the second stays on the second */
+  const two = graphOf(G.toAST("[rev'a'][nt-pin][pin-rev]", opts));
+  const pinsOn = two.nodes.filter(n => n.data.canonical === "PIN").map(n => n.id);
+  const by = pinsOf(two, { 1: "pins rev · line 1: [rev'a\npins <b>" });
+  const psvg = render(two, layout(two), null, null, by), bare = render(two, layout(two), null);
+  ok("PL-09", "the tile of a PIN shows what it pins on hover and says it to a screen reader, and no other tile does",
+     pinsOn.length !== 2 ? "the source writes " + pinsOn.length + " [pin"
+       : Object.keys(by).join() !== pinsOn[1] ? "the text is on " + Object.keys(by).join()
+       : psvg.indexOf("<title>pins rev · line 1: [rev'a\npins &lt;b&gt;</title>") === -1 ? "no title on the tile"
+       : !/aria-label="[^"]*pins rev · line 1: \[rev'a; pins &lt;b&gt;"/.test(psvg) ? "not said to a screen reader"
+       : count(psvg, /<title>/g) - count(bare, /<title>/g) !== 1 ? "a tile that is no PIN shows it" : null);
 
   return D.length;
 }

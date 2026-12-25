@@ -100,7 +100,9 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     });
     plane.words(planeWords());
     lastEnv = Core.serializeAST(res.segments, res.gaps, { projection: "full" });
-    var got = plane.update(lastEnv);
+    var src = srcEl.value, said = {};
+    (Core.pins ? Core.pins(src, OPTS) : []).forEach(function (p) { said[p.nth] = pinTitle(src, p).trim(); });
+    var got = plane.update(lastEnv, said);
     document.getElementById("planeCount").textContent = got ? t("planeCount", got.nodes + got.chips, got.connectors) : "";
   }
   /* aberto depois, o cartão desenha a última leitura */

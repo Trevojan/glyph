@@ -108,7 +108,7 @@ function classifyFrom(t, name, opts) {
 /* `given` and `send` are what a test hands in; the page has neither */
 export function relayCore(given, send) {
   const request = send || ask;
-  let defs = null;
+  let defs = null, pinned = null;       /* what was asked last */
   const tables = () => given || engineTables();
   const from = new WeakMap();           /* tokens or segments → the source and its options */
   let differ = null;                    /* what the page merged that the engine holds otherwise */
@@ -166,7 +166,9 @@ export function relayCore(given, send) {
     pins(src, o) {
       const text = String(src == null ? "" : src);
       if (!/pin/i.test(text)) return [];
-      try { return request(stores({ call: "pins", src: text, lang: lang(o), ...session(o) })); }
+      const q = stores({ call: "pins", src: text, lang: lang(o), ...session(o) }), key = JSON.stringify(q);
+      if (pinned && pinned.key === key) return pinned.said;      /* the source editor and the plane ask it of one reading */
+      try { return (pinned = { key: key, said: request(q) }).said; }
       catch (e) { if (/no such call/.test(e.message)) return []; throw e; }
     },
     toHGML: (src, o) => request(stores({ call: "toHGML", src: src, lang: lang(o) })),

@@ -12,6 +12,8 @@
                       rows, never by crossings. No stored position exists yet
                       (EMS.json is step 2 of the trail); `positions`, when one
                       is given, wins over the computed row.
+   pinsOf(g, said)    what each PIN pins, by the node of its tile: `said`
+                      holds it by the PIN's place among the `[pin` of the tree
    render(g, L, ...)  the SVG: frames, connectors, then rows, each row and
                       each connector a stop of the keyboard walk with the text
                       a screen reader says
@@ -216,10 +218,20 @@ export function walkOrder(g, L) {
   return order;
 }
 
+/* the hover on a PIN's tile (EMS-004 ORD-0007, PS-8 c) */
+export function pinsOf(g, said) {
+  var by = {};
+  g.nodes.filter(function (it) { return it.kind === "Command" && it.data.canonical === "PIN"; })
+    .forEach(function (it, nth) { if (said && said[nth]) by[it.id] = said[nth]; });
+  return by;
+}
+
 /* The SVG of a graph. `icons` is the table glyph-icons writes; `words` the
-   interface's words for the types and the severities. */
-export function render(g, L, icons, words) {
+   interface's words for the types and the severities; `pins` what pinsOf
+   gives, shown on hover and said to a screen reader. */
+export function render(g, L, icons, words, pins) {
   words = words || WORDS;
+  pins = pins || {};
   var byId = {};
   g.containers.concat(g.nodes).forEach(function (it) { byId[it.id] = it; });
   var marks = {};
@@ -252,9 +264,11 @@ export function render(g, L, icons, words) {
     var sev = ms.reduce(function (a, m) { return (RANK[m.severity] || 0) > (RANK[a] || 0) ? m.severity : a; }, "");
     var said = [r.label + (it.data.gloss ? ", " + it.data.gloss : "")];
     r.chips.forEach(function (c) { said.push(words.operand + " " + c.text); });
+    if (pins[r.id]) said.push(pins[r.id].replace(/\n/g, "; "));
     ms.forEach(function (m) { said.push(words.sev[m.severity] + ": " + m.code); });
     o.push('<g class="pn' + (sev ? " sev-" + sev : "") + '" id="pn-' + r.id + '" data-node="' + r.id + '" transform="translate(' +
            r.x + " " + r.y + ')" tabindex="-1" role="treeitem" aria-level="' + (r.depth + 1) + '" aria-label="' + esc(said.join("; ")) + '">');
+    if (pins[r.id]) o.push("<title>" + esc(pins[r.id]) + "</title>");
     if (sev) o.push('<rect class="ring" x="-3" y="-3" width="' + (GEOM.TILE_W + 6) + '" height="' + (GEOM.TILE_H + 6) + '" rx="5"/>');
     if (r.tile) {
       var stem = it.kind === "Command" && icons && icons.icons ? icons.icons[it.data.canonical] : null;
@@ -489,8 +503,9 @@ export function mountPlane(el, srcEl, opts) {
   }
 
   return {
-    /* draw the envelope's graph; a refusal is shown, never swallowed */
-    update: function (env) {
+    /* draw the envelope's graph, and what each PIN of it pins; a refusal is
+       shown, never swallowed */
+    update: function (env, said) {
       try {
         g = graphOf(env);
       } catch (e) {
@@ -523,7 +538,7 @@ export function mountPlane(el, srcEl, opts) {
           }).join("") + "</div>"
         : "";
       el.innerHTML = (opts.edit ? '<div class="ptools" role="toolbar" aria-label="' + esc(words.tools.bar) + '"></div>' : "") +
-        legend(words) + head + '<div class="pscroll">' + render(g, L, icons, words) + "</div>";
+        legend(words) + head + '<div class="pscroll">' + render(g, L, icons, words, pinsOf(g, said)) + "</div>";
       if (order.indexOf(current) === -1) current = order[0] || null;
       el.querySelectorAll(".pn, .pc").forEach(function (n) { n.addEventListener("focus", function () { current = n.getAttribute("data-node") || n.getAttribute("data-conn"); }); });
       scale();

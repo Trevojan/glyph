@@ -106,12 +106,54 @@ fn pins_answers_what_each_pin_pins() {
     assert_eq!(ask("[rev'a']"), r#"{"ok":[]}"#);
     assert_eq!(
         ask("[rev'a'][pin-rev]"),
-        r#"{"ok":[{"at":{"s":8,"e":12},"form":null,"selector":null,"types":[{"type":"rev","pins":[{"s":0,"e":4}]}]}]}"#
+        r#"{"ok":[{"at":{"s":8,"e":12},"nth":0,"form":null,"selector":null,"types":[{"type":"rev","pins":[{"s":0,"e":4}]}]}]}"#
     );
     assert_eq!(
         ask("[pin-if'ok'[nt'x']][pin-rev'core']"),
-        r#"{"ok":[{"at":{"s":0,"e":4},"form":"if","selector":null,"types":[]},{"at":{"s":19,"e":23},"form":null,"selector":"core","types":[{"type":"rev","pins":[]}]}]}"#
+        r#"{"ok":[{"at":{"s":0,"e":4},"nth":0,"form":"if","selector":null,"types":[]},{"at":{"s":19,"e":23},"nth":1,"form":null,"selector":"core","types":[{"type":"rev","pins":[]}]}]}"#
     );
+}
+
+/// `nth` is the place of the PIN among the `[pin` of the envelope, which has no
+/// id: through a definition, its call, a chain and a hole.
+#[test]
+fn the_nth_pin_is_the_nth_of_the_envelope() {
+    fn walk(n: &Json, out: &mut Vec<Json>) {
+        if n.get("canonical").and_then(Json::str) == Some("PIN") {
+            out.push(n.get("at").cloned().unwrap_or(Json::Null));
+        }
+        for k in n.get("body").and_then(Json::arr).unwrap_or(&[]) {
+            walk(k, out);
+        }
+    }
+    let ask = |call: &str, src: &str| {
+        let q = Json::Obj(vec![
+            ("call".into(), Json::Str(call.into())),
+            ("src".into(), Json::Str(src.into())),
+        ]);
+        let said = parse(&answer(&glyph_json::stringify(&q))).unwrap();
+        said.get("ok").cloned().unwrap()
+    };
+    let src = "[--mark=[pin-rev]]\n[rev'a'][nt-pin][pin-rev];[--mark][pin-if'x'[pin-nt]][pin]";
+    let env = ask("toAST", src);
+    let mut at = Vec::new();
+    for sg in env.get("segments").and_then(Json::arr).unwrap() {
+        walk(sg, &mut at);
+    }
+    let pins = ask("pins", src);
+    let pins = pins.arr().unwrap();
+    assert!(pins.len() >= 4 && at.len() > pins.len(), "{pins:?} {at:?}");
+    let mut last = None;
+    for p in pins {
+        let nth = p.get("nth").and_then(Json::num).unwrap() as usize;
+        assert!(last < Some(nth), "{pins:?}");
+        last = Some(nth);
+        /* one an expansion wrote is said at its call */
+        let call = src.find("[--mark][").unwrap() as f64;
+        if p.get("at").unwrap().get("s").and_then(Json::num) != Some(call) {
+            assert_eq!(p.get("at"), Some(&at[nth]), "{nth}");
+        }
+    }
 }
 
 /// EMS-004 ORD-0006, SC-3 a: the definition of each command, whole.
