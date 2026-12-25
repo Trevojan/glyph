@@ -36,7 +36,7 @@ import { ck } from "./core/emit-ast.js";
 import { depsOf } from "./read-expansions.js";
 import { graphOf, envelopeOf, CONNECTORS } from "./glyph-graph.js";
 import { layout, render, walkOrder, legend, pinsOf, STYLE } from "./glyph-plane.js";
-import { nextOrder, skeleton, destinations, view, categoryOf } from "./glyph-series.js";
+import { nextOrder, skeleton, destinations, view, categoryOf, seriesGraph, seriesPlane, KINDS } from "./glyph-series.js";
 import { apply as editApply, admits, keyed, idOf, index as editIndex, WRITES, OPERATIONS } from "./glyph-edit.js";
 import { expandInvocations, checkTemplateConstraints } from "./core/templates.js";
 import { checkRules, compileRules } from "./core/rules.js";
@@ -3598,6 +3598,45 @@ function runSeriesChecks() {
      view({ ...cat, list: { ...kept, repair: [{ at: "EMS-003", orders: [{ ...entry, path: "EMS-003/ORD-0001" }] }] },
             menu: "EMS-003/ORD-0001", dest: "EMS-003/ORD-0001" }, words).includes('data-do="category"')
        ? "the menu offers it where it should not, or not where it should" : null);
+
+  /* EMS-003 ORD-0006, the val "the series": every Order and every declared edge,
+     counted against the bundles of the repository */
+  const off = [];
+  let drawnOrders = 0, drawnEdges = 0;
+  ["EMS-001", "EMS-002", "EMS-003", "EMS-004"].forEach(id => {
+    const dir = px.join(ROOT, ".guidelines", ".orders", id), held = [];
+    ["", "on-hold", "open", "queued", "rework"].forEach(at => {
+      const from = px.join(dir, at);
+      if (!fsx.existsSync(from)) return;
+      fsx.readdirSync(from).filter(n => /^ORD-\d{4}$/.test(n)).forEach(n => held.push({
+        path: at ? at + "/" + n : n, name: n + "-x",
+        relates: JSON.parse(fsx.readFileSync(px.join(from, n, n + ".manifest.json"), "utf8")).relates || [] }));
+    });
+    const html = seriesPlane({ id: id, title: "a <b>", held: held }, {}, words);
+    const nodes = (html.match(/data-do="load"/g) || []).length, edges = (html.match(/data-kind="/g) || []).length;
+    const wanted = held.reduce((n, h) => n + h.relates.length, 0);
+    drawnOrders += nodes; drawnEdges += edges;
+    if (nodes !== held.length || edges !== wanted || html.includes("srAway") || html.includes("<b>"))
+      off.push(id + ": " + nodes + " of " + held.length + " Orders, " + edges + " of " + wanted + " edges");
+  });
+  ok("SF-10", "the plane of a series draws every Order and every edge its bundles declare — " + drawnOrders + " Orders, " + drawnEdges + " edges",
+     off.length ? off.join("; ") : drawnOrders < 60 || drawnEdges < 9 ? "nearly nothing was drawn" : null);
+
+  const related = { id: "EMS-009", title: "t", spec: "x", held: [
+    { path: "ORD-0002", name: "ORD-0002-b", relates: [{ order: "EMS", kind: "reference", reason: "" }, { order: "ORD-0001", kind: "derive-from", reason: "why <it>" }] },
+    { path: "open/ORD-0003", name: null, relates: [{ order: "ORD-0099", kind: "override", reason: "" }] },
+    { path: "ORD-0001", name: "ORD-0001-a", relates: [] }] };
+  const graph = seriesGraph(related), held = { "EMS-009/ORD-0001": { findings: [{ message: "strays" }] } };
+  const drawing = seriesPlane(related, held, words);
+  ok("SF-11", "an edge ends on the Order it names, on the series, or on a node that says it is not here; a misplaced Order says why and does not load",
+     graph.nodes.map(n => n.id).join() !== "EMS-009,ORD-0001,ORD-0002,open/ORD-0003,ORD-0099" ? graph.nodes.map(n => n.id).join()
+       : graph.edges.map(e => e.from + ">" + e.to).join() !== "ORD-0002>EMS-009,ORD-0002>ORD-0001,open/ORD-0003>ORD-0099" ? "an edge ends elsewhere"
+       : !drawing.includes("derive-from → ORD-0001-a: why &lt;it&gt;") || !drawing.includes("ORD-0003 · open") || !drawing.includes("ORD-0099; srAway") ? "a node does not say it"
+       : !/sev-fix" data-node="ORD-0001" role="img"[^>]*aria-label="[^"]*strays/.test(drawing) ? "the misplaced Order loads or is silent"
+       : new Set(Object.values(KINDS).map(k => k.dash + k.end)).size !== 6 ? "two kinds look the same" : null);
+  const planed = view({ ...cat, plane: true, open: { ...related, id: "EMS-003", orders: ["ORD-0001"] } }, words);
+  ok("SF-12", "an open series shows its list or its plane, and the way to the other",
+     !planed.includes("plane-svg") || !planed.includes(">srList<") || shown.includes("plane-svg") || !shown.includes(">srPlane<") ? "the card shows the wrong one" : null);
 
   /* EMS-004 ORD-0006, SC-4 a: the palette of the conventions, read from the stylesheet */
   const css = require("fs").readFileSync(require("path").resolve(__dirname, "../glyph-engine.css"), "utf8");

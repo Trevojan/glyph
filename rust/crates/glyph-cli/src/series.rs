@@ -5,7 +5,8 @@
 //! The reads answer the folder as it is on disk: `GET /orders` lists the series
 //! by title and category, the loose Orders, those of `NEM/` and the queue `--repair` wrote
 //! (ORD-0005), `GET /orders/EMS-###` reads a series — its
-//! `EMS.json`, register and spec, and the Orders it holds — and
+//! `EMS.json`, register and spec, and the Orders it holds, each with its name
+//! and the edges its manifest declares (EMS-003 ORD-0006) — and
 //! `GET /orders/<series>/ORD-####`, or `GET /orders/ORD-…` for a loose one, reads
 //! an Order's files. The runs answer what the command line answers: `POST
 //! /orders/check`, `/orders/repair` and `/orders/bundle` run this binary with
@@ -228,10 +229,37 @@ fn list(o: &Opened) -> Json {
     ])
 }
 
+/// What the plane of a series draws of an Order: its path, the name its source
+/// declares, and the `relates` of its manifest, empty where it carries none.
+fn held(dir: &Path, path: &str) -> Json {
+    let id = path.rsplit('/').next().unwrap_or(path);
+    let read = |kind: &str| {
+        std::fs::read_to_string(dir.join(path).join(format!("{id}.{kind}"))).unwrap_or_default()
+    };
+    /* `name` on the block of a package of today, `binds` alone on an older one */
+    let xml = read("xml");
+    let name = xml
+        .split_once(&format!("=\"{id}-"))
+        .and_then(|(_, rest)| rest.split_once('"'))
+        .map_or(Json::Null, |(name, _)| s(&format!("{id}-{name}")));
+    let relates = glyph_json::parse(&read("manifest.json"))
+        .ok()
+        .and_then(|m| m.get("relates").cloned())
+        .filter(|r| r.arr().is_some())
+        .unwrap_or(Json::Arr(Vec::new()));
+    Json::Obj(vec![
+        ("path".into(), s(path)),
+        ("name".into(), name),
+        ("relates".into(), relates),
+    ])
+}
+
 /// `GET /orders/EMS-###`: the configuration, the register, the spec, and the
 /// Orders the series holds, in every category.
 fn series(id: &str, dir: &Path) -> Json {
-    let orders = orders_of(dir, true).iter().map(|p| s(p)).collect();
+    let paths = orders_of(dir, true);
+    let orders = paths.iter().map(|p| s(p)).collect();
+    let held = paths.iter().map(|p| held(dir, p)).collect();
     Json::Obj(vec![
         ("id".into(), s(id)),
         ("title".into(), said_of(dir, "title")),
@@ -240,6 +268,7 @@ fn series(id: &str, dir: &Path) -> Json {
         ("register".into(), read_text(&dir.join("README.md"))),
         ("spec".into(), read_text(&dir.join(format!("{id}.pgml")))),
         ("orders".into(), Json::Arr(orders)),
+        ("held".into(), Json::Arr(held)),
     ])
 }
 

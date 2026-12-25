@@ -243,6 +243,33 @@ fn the_reads_answer_the_folder_as_it_is_on_disk() {
     let (st, _) = get(app.port, "/orders/EMS-003/queued/ORD-0006");
     assert_eq!(st, "HTTP/1.1 200 OK");
 
+    /* EMS-003 ORD-0006: every Order of the series, by the name its source
+    declares, with every edge its manifest declares */
+    for series in ["EMS-001", "EMS-002", "EMS-003", "EMS-004"] {
+        let (_, said) = get(app.port, &format!("/orders/{series}"));
+        let held = said.get("held").and_then(Json::arr).expect("held");
+        let paths: Vec<_> = held.iter().map(|h| h.get("path").cloned()).collect();
+        let orders = said.get("orders").and_then(Json::arr).expect("orders");
+        assert_eq!(paths, orders.iter().cloned().map(Some).collect::<Vec<_>>());
+        for h in held {
+            let path = h.get("path").and_then(Json::str).expect("a path");
+            let id = path.rsplit('/').next().expect("an id");
+            let at = folder.join(series).join(path);
+            let read = |kind: &str| {
+                std::fs::read_to_string(at.join(format!("{id}.{kind}"))).expect("the bundle reads")
+            };
+            let name = h.get("name").and_then(Json::str).expect("a name");
+            assert!(read("pgml").contains(&format!("[block'{name}'")), "{path}");
+            let manifest = parse(&read("manifest.json")).expect("a manifest");
+            let none = Json::Arr(Vec::new());
+            assert_eq!(
+                h.get("relates"),
+                Some(manifest.get("relates").unwrap_or(&none)),
+                "{path}"
+            );
+        }
+    }
+
     let (_, o1) = get(app.port, "/orders/EMS-004/ORD-0001");
     let files = o1.get("files").expect("files");
     let on_disk = tree(&dir.join("ORD-0001"));

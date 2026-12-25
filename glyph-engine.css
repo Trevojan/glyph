@@ -368,6 +368,8 @@
   .srSeries .nm { color:var(--h-op); }
   .srSeries .gl { font-family:var(--mono); color:var(--el); }
   .srOpen { padding:2px 0 10px 12px; border-left:2px solid var(--line); }
+  .srNode .ring { stroke:var(--line); stroke-width:1; fill:var(--surface); }
+  .srNode[role="img"] { cursor:default; }
   .srHead { margin-top:12px; font-size:11px; color:var(--el); }
   .srWrong .nm, .srWrong .gl { color:var(--fix); }
   .srMenu { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:8px 12px;

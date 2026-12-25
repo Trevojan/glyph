@@ -190,7 +190,8 @@ export function pathOf(c, L, k) {
          mid(to) + "," + (to.x - 2) + " " + mid(to);
 }
 
-function markers() {
+/* the end mark of a connector, by its style */
+export function marker(id, s) {
   var shape = {
     arrow:   '<path d="M0 0L8 4L0 8Z"/>',
     open:    '<path d="M0 0L8 4L0 8" fill="none" stroke-width="1.4"/>',
@@ -199,11 +200,11 @@ function markers() {
     square:  '<rect x="1" y="1" width="6" height="6"/>',
     bar:     '<rect x="3" y="0" width="2" height="8"/>'
   };
-  return CONNECTORS.map(function (t) {
-    var s = STYLE[t];
-    return '<marker id="pm-' + t + '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"' +
+  return '<marker id="' + id + '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"' +
            ' style="fill:var(' + s.token + ');stroke:var(' + s.token + ')">' + shape[s.end] + "</marker>";
-  }).join("");
+}
+function markers() {
+  return CONNECTORS.map(function (t) { return marker("pm-" + t, STYLE[t]); }).join("");
 }
 
 /* the walk: every row in reading order, each followed by the connectors that

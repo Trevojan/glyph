@@ -10,8 +10,13 @@
    moves, removes or adapts an Order shows what the command line would do first,
    and writes only when the user confirms it (RP-2 a).
 
+   An open series is a list of its Orders, or a plane of them (EMS-003
+   ORD-0006): each Order a node, and each edge its manifest declares a connector.
+
    The builders are pure and exported, so the suite reads them with no page.
    ============================================================ */
+
+import { GEOM, marker } from "./glyph-plane.js";
 
 export function esc(s) {
   return String(s == null ? "" : s)
@@ -80,6 +85,84 @@ const isSeries = e => /^EMS-\d{3}$/.test(e.path);
 /* a bundle the claim refused, which `--repair` offers to adapt (RP-1 b) */
 export const adaptable = said => !!said && said.code !== 0 && /^repair: /m.test(said.err || "");
 
+/* each kind an Order relates by, told by its stroke, its dash and its end mark,
+   never by colour alone */
+export const KINDS = {
+  "reference":   { dash: "6 3 1.5 3", end: "dot",     token: "--h-lit" },
+  "derive-from": { dash: "",          end: "arrow",   token: "--h-cmd" },
+  "override":    { dash: "8 3",       end: "bar",     token: "--ask" },
+  "instead-of":  { dash: "5 3",       end: "square",  token: "--h-op" },
+  "deprecated":  { dash: "1.5 3",     end: "diamond", token: "--fix" },
+  "see-also":    { dash: "3 2",       end: "open",    token: "--el" }
+};
+
+/* the graph of a series: itself, its Orders by their number, and what an edge
+   names and the series does not hold, so no edge is dropped */
+export function seriesGraph(series) {
+  const last = p => String(p).split("/").pop();
+  const orders = (series.held || []).map(h => ({ id: h.path, label: h.name || last(h.path), relates: h.relates || [] }))
+    .sort((a, b) => (last(a.id) < last(b.id) ? -1 : last(a.id) > last(b.id) ? 1 : 0));
+  const by = { EMS: series.id }, away = [], edges = [];
+  orders.forEach(o => { by[last(o.id)] = by[last(o.id)] || o.id; });
+  orders.forEach(o => o.relates.forEach(r => {
+    if (!by[r.order]) { by[r.order] = r.order; away.push({ id: r.order, label: r.order, away: true, relates: [] }); }
+    edges.push({ from: o.id, to: by[r.order], kind: r.kind, reason: r.reason || "" });
+  }));
+  return { nodes: [{ id: series.id, label: series.title || series.id, series: true, relates: [] }].concat(orders, away), edges: edges };
+}
+
+/* the plane of a series: a row for each node, the edges to the series on the
+   left of the rows and those between Orders on the right, further out the
+   further they reach. `wrong` is the queue by path, and such an Order says why
+   and does not load, as in the list */
+export function seriesPlane(series, wrong, t) {
+  const g = seriesGraph(series), { ROW, PAD, CH, TILE_H } = GEOM, IN = 34;
+  const row = {}, says = {};
+  g.nodes.forEach((n, i) => {
+    const text = n.series ? n.label : n.label + (categoryOf(n.id) ? " · " + categoryOf(n.id) : "");
+    row[n.id] = { i: i, x: PAD + (n.series ? 0 : IN), y: PAD + i * ROW, text: text };
+    row[n.id].right = row[n.id].x + text.length * CH + 16;
+    says[n.id] = [text];
+    if (n.away) says[n.id].push(t("srAway"));
+    if (wrong[series.id + "/" + n.id]) says[n.id].push(...wrong[series.id + "/" + n.id].findings.map(f => f.message));
+  });
+  g.edges.forEach(e => says[e.from].push(e.kind + " → " + row[e.to].text + (e.reason ? ": " + e.reason : "")));
+  const edgeOf = Math.max(...g.nodes.map(n => row[n.id].right)), mid = r => r.y + TILE_H / 2;
+  let width = edgeOf;
+  const line = e => {
+    const a = row[e.from], b = row[e.to];
+    if (e.to === series.id) return "M" + a.x + " " + mid(a) + "H" + (PAD + 10) + "V" + (b.y + TILE_H + 2);
+    const out = edgeOf + 16 + Math.min(Math.abs(a.i - b.i), 24) * 10;
+    width = Math.max(width, out);
+    return "M" + a.right + " " + mid(a) + "C" + out + " " + mid(a) + "," + out + " " + mid(b) + "," + (b.right + 2) + " " + mid(b);
+  };
+  const kinds = Object.keys(KINDS).filter(k => g.edges.some(e => e.kind === k));
+  const drawn = g.edges.map(e => {
+    const k = KINDS[e.kind] || KINDS.reference;
+    return '<path class="pc" data-kind="' + esc(e.kind) + '" d="' + line(e) + '" style="stroke:var(' + k.token + ')"' +
+      (k.dash ? ' stroke-dasharray="' + k.dash + '"' : "") + ' marker-end="url(#sm-' + (KINDS[e.kind] ? e.kind : "reference") + ')"/>';
+  }).join("");
+  const nodes = g.nodes.map(n => {
+    const r = row[n.id], off = wrong[series.id + "/" + n.id];
+    const act = n.series ? (series.spec ? "spec" : "") : n.away || off ? "" : "load";
+    return '<g class="pn srNode' + (off || n.away ? " sev-" + (off ? "fix" : "ask") : "") + '" data-node="' + esc(n.id) + '"' +
+      (act ? ' data-do="' + act + '" tabindex="0" role="button"' : ' role="img"') +
+      (n.series || n.away ? "" : ' data-path="' + esc(series.id + "/" + n.id) + '"') +
+      ' transform="translate(' + r.x + " " + r.y + ')" aria-label="' + esc(says[n.id].join("; ")) + '">' +
+      "<title>" + esc(says[n.id].join("\n")) + "</title>" +
+      '<rect class="ring" width="' + (r.right - r.x) + '" height="' + TILE_H + '" rx="5"/>' +
+      '<text class="pl' + (n.series ? " pl-segment" : "") + '" x="8" y="16">' + esc(r.text) + "</text></g>";
+  }).join("");
+  const w = Math.ceil(width + PAD), h = PAD * 2 + g.nodes.length * ROW;
+  return '<div class="plane"><div class="plegend">' + kinds.map(k =>
+      '<span class="pkey"><svg width="34" height="10" aria-hidden="true"><line x1="1" y1="5" x2="26" y2="5"' +
+      (KINDS[k].dash ? ' stroke-dasharray="' + KINDS[k].dash + '"' : "") + ' style="stroke:var(' + KINDS[k].token + ')" marker-end="url(#sm-' + k + ')"/></svg>' +
+      esc(k) + "</span>").join("") + "</div>" +
+    '<div class="pscroll"><svg class="plane-svg" xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h +
+    '" role="group" aria-label="' + esc(t("srPlaneOf", series.title || series.id)) + '"><defs>' +
+    Object.keys(KINDS).map(k => marker("sm-" + k, KINDS[k])).join("") + "</defs>" + drawn + nodes + "</svg></div></div>";
+}
+
 const btn = (act, label, more) =>
   '<button class="btn mini" type="button" data-do="' + act + '"' + (more || "") + ">" + esc(label) + "</button>";
 
@@ -139,8 +222,9 @@ export function view(st, t) {
     if (!open) return;
     out.push('<div class="srOpen" data-series="' + esc(s.id) + '"><div class="stepbar">' +
       btn("new", t("srNew")) + btn("emit", t("srEmit")) +
-      (st.open.spec ? btn("spec", t("srSpec")) : "") + "</div>");
-    out.push(st.open.orders.map(id => order(s.id + "/" + id, id)).join("") || '<div class="none">' + esc(t("srNone")) + "</div>");
+      (st.open.spec ? btn("spec", t("srSpec")) : "") +
+      (st.open.orders.length ? btn("plane", st.plane ? t("srList") : t("srPlane")) : "") + "</div>");
+    out.push(st.plane && st.open.orders.length ? seriesPlane(st.open, wrong, t) : st.open.orders.map(id => order(s.id + "/" + id, id)).join("") || '<div class="none">' + esc(t("srNone")) + "</div>");
     out.push("</div>");
   });
   const loose = (st.list.loose || []).map(id => [id, id]).concat((st.list.nem || []).map(id => ["NEM/" + id, id]));
@@ -213,6 +297,7 @@ export function mountSeries(root, host) {
       if (text == null) st.said = { thrown: o.thrown || host.t("srNoSource", path) }; else host.load(text);
     },
     spec() { host.load(st.open.spec); },
+    plane() { st.plane = !st.plane; st.menu = st.dest = null; },
     new() { host.load(skeleton(st.open, st.list.folder)); },
     async emit() {
       const q = { src: host.source(), into: st.open.id };
@@ -249,6 +334,13 @@ export function mountSeries(root, host) {
   root.addEventListener("click", ev => {
     const el = ev.target.closest ? ev.target.closest("[data-do]") : null;
     if (el && !el.disabled) doing(() => acts[el.getAttribute("data-do")](el));
+  });
+  /* a node of the plane is no button of the page's, and takes its keys */
+  root.addEventListener("keydown", ev => {
+    const el = ev.target.closest ? ev.target.closest("g[data-do]") : null;
+    if (!el || (ev.key !== "Enter" && ev.key !== " ")) return;
+    ev.preventDefault();
+    doing(() => acts[el.getAttribute("data-do")](el));
   });
   doing(refresh);
   return { draw: draw, check: () => doing(check) };
