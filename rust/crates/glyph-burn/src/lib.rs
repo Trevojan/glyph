@@ -33,6 +33,9 @@ pub enum Burnt {
         blended: bool,
         subject: String,
         slot_name: Option<String>,
+        /// The id its command carries, `[rev#core`, on the head line too; a
+        /// composite's goes to its formula's head, as its operands do.
+        mark: Option<String>,
     },
     Literal(Option<String>),
     Text(Option<String>),
@@ -195,6 +198,7 @@ pub fn apply_blends(list: Vec<Burnt>, compiled: Option<&Compiled>, st: &mut Burn
                 blended: true,
                 subject: s,
                 slot_name: None,
+                mark: None,
             });
             out = kept;
         }
@@ -291,6 +295,7 @@ pub fn burn_list(
                 blended: false,
                 subject: own,
                 slot_name: Some(nd.raw.as_deref().unwrap_or("").to_lowercase()),
+                mark: None,
             });
             continue;
         }
@@ -303,6 +308,7 @@ pub fn burn_list(
                 blended: false,
                 subject: own,
                 slot_name: None,
+                mark: nd.mark.clone(),
             });
             continue;
         }
@@ -317,6 +323,7 @@ pub fn burn_list(
                 blended: false,
                 subject: own,
                 slot_name: None,
+                mark: nd.mark.clone(),
             });
             continue;
         }
@@ -362,7 +369,15 @@ pub fn burn_list(
             Some(&own),
             st,
         )?;
-        out.extend(inject_subject(burned, operands));
+        let mut burned = inject_subject(burned, operands);
+        if let Some(id) = &nd.mark
+            && let Some(Burnt::Atom { mark, .. }) = burned
+                .iter_mut()
+                .find(|b| b.canonical().is_some_and(|c| !c.is_empty()))
+        {
+            *mark = Some(id.clone());
+        }
+        out.extend(burned);
     }
     Ok(apply_blends(out, compiled, st))
 }
@@ -454,6 +469,7 @@ pub fn hgml_lines(list: &[Burnt], d: usize, l: &mut Vec<String>) {
             Burnt::Atom {
                 canonical,
                 children,
+                mark,
                 ..
             } => {
                 let name = if canonical.is_empty() {
@@ -467,7 +483,9 @@ pub fn hgml_lines(list: &[Burnt], d: usize, l: &mut Vec<String>) {
                     } => Some(s.as_str()),
                     _ => None,
                 });
-                let head = slot.map_or_else(|| format!("[{name}"), |s| format!("[{name}-{s}"));
+                let id = mark.as_ref().map_or(String::new(), |m| format!("#{m}"));
+                let head =
+                    slot.map_or_else(|| format!("[{name}{id}"), |s| format!("[{name}{id}-{s}"));
                 if children.iter().all(is_slot_name) {
                     l.push(format!("{}{head}[/{name}]", pad(d)));
                 } else {

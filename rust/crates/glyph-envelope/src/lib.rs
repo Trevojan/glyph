@@ -277,6 +277,8 @@ pub fn ast_shallow(tree: &Tree<Extra>, id: Id, names: &Names) -> Json {
         obj(vec![
             ("type", Some(s("Command"))),
             ("raw", opt_str(&nd.raw)),
+            /* the id written after the name, on a command that has one */
+            ("mark", opt_str(&nd.mark)),
             ("canonical", opt_str(&nd.canonical)),
             ("tier", opt_str(&nd.tier)),
             ("gloss", gloss),

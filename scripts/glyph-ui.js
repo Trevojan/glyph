@@ -163,7 +163,8 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
         var bad = (cl.tier === "unknown" || cl.tier === "empty") ? " unk" : "";
         var ttl = cl.tier === "unknown" ? t("notExist") : (cmdGloss(cl.canonical) || cl.gloss || "") +
                   (defOf(cl.canonical) ? "\n" + defOf(cl.canonical) : "") + (pinned[tk.s] || "");
-        if (tk.k === "open") out.push('<span class="b">[</span><span class="c' + bad + '" title="' + esc(ttl) + '">' + esc(tk.v) + "</span>");
+        if (tk.k === "open") out.push('<span class="b">[</span><span class="c' + bad + '" title="' + esc(ttl) + '">' + esc(tk.v) + "</span>" +
+                                       (tk.mark ? '<span class="tp">#' + esc(tk.mark) + "</span>" : ""));
         else out.push('<span class="c' + bad + '" title="' + esc(ttl) + '">' + esc(frag) + "</span>");
       }
       else if (tk.k === "logic") out.push('<span class="lg">' + esc(frag) + "</span>");

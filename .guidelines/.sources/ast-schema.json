@@ -84,7 +84,8 @@
         "at"
       ],
       "optional": [
-        "slot"
+        "slot",
+        "mark"
       ],
       "origin": [
         "root",
@@ -93,7 +94,7 @@
         "item",
         null
       ],
-      "note": "`origin` records which operator produced the edge to the parent and `chainElement` records whether the node was written bare. They are independent: `[in-rwk]` and `[in-[rwk]]` share an origin and differ in bareness. Conflating them is the defect release 2.4.5.01 exists to close. `binds` is the name the command binds — its first literal, when it is name-shaped and a bracketed command is nested under it — or null; it is the XML's `binds`, read from the same table (EMS-003 ORD-0003, V6 b of 2026-11-21)."
+      "note": "`mark` is the id written straight after the name, `[rev#core`, on a command that has one: the Rust only (EMS-004 ORD-0007). `origin` records which operator produced the edge to the parent and `chainElement` records whether the node was written bare. They are independent: `[in-rwk]` and `[in-[rwk]]` share an origin and differ in bareness. Conflating them is the defect release 2.4.5.01 exists to close. `binds` is the name the command binds — its first literal, when it is name-shaped and a bracketed command is nested under it — or null; it is the XML's `binds`, read from the same table (EMS-003 ORD-0003, V6 b of 2026-11-21)."
     },
     "Literal": {
       "required": [

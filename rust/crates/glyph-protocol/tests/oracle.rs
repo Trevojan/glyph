@@ -106,11 +106,15 @@ fn pins_answers_what_each_pin_pins() {
     assert_eq!(ask("[rev'a']"), r#"{"ok":[]}"#);
     assert_eq!(
         ask("[rev'a'][pin-rev]"),
-        r#"{"ok":[{"at":{"s":8,"e":12},"nth":0,"form":null,"selector":null,"types":[{"type":"rev","pins":[{"s":0,"e":4}]}]}]}"#
+        r#"{"ok":[{"at":{"s":8,"e":12},"nth":0,"form":null,"selector":null,"limit":null,"types":[{"type":"rev","pins":[{"s":0,"e":4}]}]}]}"#
+    );
+    assert_eq!(
+        ask("[block'b'[rev#r'a']][pin-rev[block]]"),
+        r#"{"ok":[{"at":{"s":20,"e":24},"nth":0,"form":null,"selector":null,"limit":"block","types":[{"type":"rev","pins":[{"s":9,"e":15}]}]}]}"#
     );
     assert_eq!(
         ask("[pin-if'ok'[nt'x']][pin-rev'core']"),
-        r#"{"ok":[{"at":{"s":0,"e":4},"nth":0,"form":"if","selector":null,"types":[]},{"at":{"s":19,"e":23},"nth":1,"form":null,"selector":"core","types":[{"type":"rev","pins":[]}]}]}"#
+        r#"{"ok":[{"at":{"s":0,"e":4},"nth":0,"form":"if","selector":null,"limit":null,"types":[]},{"at":{"s":19,"e":23},"nth":1,"form":null,"selector":"core","limit":null,"types":[{"type":"rev","pins":[]}]}]}"#
     );
 }
 

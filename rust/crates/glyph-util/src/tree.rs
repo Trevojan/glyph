@@ -83,6 +83,9 @@ pub struct Node<X> {
     /// the depth when the store holds a number (`null` otherwise).
     pub species: Option<String>,
     pub composition_depth: Option<Option<f64>>,
+    /// The id written after the command's name, `[rev#core` (EMS-004
+    /// ORD-0007, PY-1 a).
+    pub mark: Option<String>,
     /// The literal that names its command's result.
     pub is_binder: Option<bool>,
     /// A name outside the vocabulary: the neighbour meant, or `null`.

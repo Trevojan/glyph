@@ -200,14 +200,14 @@ The part no question blocks, committed as `8e5ac51`, the Rust only, on the Regen
 |---|---|
 | PN-1 a, PS-3 a | `PIN` takes `pin_on`; the plane sets `pin_off` on a PIN that asks |
 | PN-2 a | `ask PinWithoutForm`, with `<needs>the form of the pin</needs>` |
-| PS-1 c, in part | the literal names a binding; the `id` is PY-1 |
+| PS-1 c | the literal names a binding; the `id` is PY-1, in §10 |
 | PS-2 | the last of the type before the PIN, and every one where none stands before it |
 | PS-3 a | `ask PinMatchesNothing`, with `<needs>the rev it pins</needs>` |
-| PS-4, in part | the last of the type inside the binding; the id and the limit are PY-1 and PY-2 |
+| PS-4 | the last of the type inside the binding; the id and the limit are PY-1 and PY-2, in §10 |
 | PS-5 b | each type of a chain pins, and asks, for itself; the hover says so |
 | PX-1 a, in part | a level written as a placeholder stands for its part in a PIN's literal; `[ref'h1']` does not read it |
 | PS-8 c | the protocol answers `pins`, and the source editor shows the match on hover; the plane shows it on the tile of the PIN (`91f53d5`), and VS Code through `glyph --lsp` (`22c2c53`), both of 2026-12-25 |
-| PX-2 a | not built: PY-3 |
+| PX-2 a | PY-3, in §10 |
 
 `rust/crates/glyph-parse/tests/pins.rs` holds a probe for each answer, written from §5 and §7,
 and the testkit names the two asks as the difference from the JS.
@@ -216,7 +216,7 @@ and the testkit names the two asks as the difference from the JS.
 
 Measured with the `glyph` binary at `8e5ac51`.
 
-| written | read today |
+| written | read at `8e5ac51` |
 |---|---|
 | `[rev#core'x']` | `<review>` holding `<off>#core</off>`, with no diagnostic |
 | `[rev[id'core'],'x']` | `fix UnknownCommand`: `id` is no command |
@@ -248,3 +248,16 @@ Measured with the `glyph` binary at `8e5ac51`.
 - **PY-3 a** lets the model follow every PIN, as PX-2 a asks, with nothing more to type.
 
 **Answered on 2026-12-26:** PY-1 a, PY-2 a, PY-3 a.
+
+## 10. What the answers of §9 built — 2026-12-26
+
+The Rust only. `rust/crates/glyph-inverse/tests/marks.rs` holds a probe for each answer, written
+from §9.
+
+| answer | what stands |
+|---|---|
+| PY-1 a | `[rev#core'x']` is `<review id="core">`, and the envelope's `mark`; `[pin-rev'core']` pins that element where it is of the type, and the last of the type inside it where it is not. The id starts with a letter and holds letters, digits, `_` and `.`; it is read on a command written with `[`, and `#` anywhere else stays prose. An id written twice, or one a binding already took, is `fix DuplicateBinding`. The burn carries it on the head line |
+| PY-2 a | `[pin-rev[block]]` and `[pin-rev[section]]`, written `<pin type="rev" within="block">`; one that finds none asks `PinMatchesNothing` |
+| PY-3 a | the `<pin>` carries `ref`, the names of what it pins with a space between two. An element with neither a name nor an id takes its type and its number among those of its type, `rev-01`, and so does one whose name holds a space. The way back drops the engine's id, which it knows by its `-` |
+
+`[pin-block]` and `[pin-section]` name a type, so neither is refused for having no name.

@@ -16,7 +16,7 @@
 
 use glyph_json::Json;
 use glyph_json::number;
-use glyph_parse::pins::{Pin, pins};
+use glyph_parse::pins::{Pin, limit_of, number_of, pins};
 use glyph_parse::{
     Extra, Opts, binding_of, collect_bindings, deep_inference, parse, part_outside_block,
     unbound_refs,
@@ -341,6 +341,66 @@ fn pin_of(tree: &Tree<Extra>, id: Id) -> Option<(Vec<String>, Vec<Id>)> {
 pub struct Scope<'a> {
     pub binds: &'a [String],
     pub pins: &'a [Pin],
+    /// The id the engine gives an element a PIN pins, where the source gives
+    /// it neither a name nor an id (EMS-004 ORD-0007, PY-3 a).
+    pub ids: &'a [(Id, String)],
+    /// What each PIN's `ref` says: the name of every element it pins.
+    pub refs: &'a [(Id, String)],
+}
+
+/// The name an element's tag carries for a `ref`: its id, its `name` or its
+/// `binds`. One with a space in it can't stand in a list of names.
+fn tag_name_of(tree: &Tree<Extra>, id: Id, binds: &[String]) -> Option<String> {
+    let nd = &tree.nodes[id];
+    let named = || {
+        operand_attr(tree, id, binds)
+            .filter(|(a, _)| *a == "name")
+            .map(|(_, lit)| tree.nodes[lit].v.clone().unwrap_or_default())
+            .filter(|v| !v.chars().any(js_space))
+    };
+    let bound = || {
+        nd.children
+            .iter()
+            .map(|&c| &tree.nodes[c])
+            .find(|k| k.is_binder == Some(true))
+            .map(|k| js_trim(k.v.as_deref().unwrap_or("")))
+    };
+    nd.mark.clone().or_else(named).or_else(bound)
+}
+
+/// `ids` and `refs` of the scope: an element pinned with no name takes its
+/// type and its number among the elements of that type, `rev-01`. No id a
+/// source writes holds a `-`, so the way back knows the engine's by it.
+type Named = Vec<(Id, String)>;
+fn pin_refs(tree: &Tree<Extra>, pins: &[Pin], binds: &[String]) -> (Named, Named) {
+    let (mut ids, mut refs): (Named, Named) = Default::default();
+    if pins
+        .iter()
+        .all(|p| p.types.iter().all(|(_, m)| m.is_empty()))
+    {
+        return (ids, refs);
+    }
+    for pin in pins {
+        let mut said: Vec<String> = Vec::new();
+        for (ty, matches) in &pin.types {
+            for &m in matches {
+                let known = tag_name_of(tree, m, binds)
+                    .or_else(|| ids.iter().find(|(i, _)| *i == m).map(|(_, n)| n.clone()));
+                let name = known.unwrap_or_else(|| {
+                    let id = format!("{ty}-{}", item_number(number_of(tree, m)));
+                    ids.push((m, id.clone()));
+                    id
+                });
+                if !said.contains(&name) {
+                    said.push(name);
+                }
+            }
+        }
+        if !said.is_empty() {
+            refs.push((pin.id, said.join(" ")));
+        }
+    }
+    (ids, refs)
 }
 
 pub fn emit(
@@ -352,7 +412,14 @@ pub fn emit(
     describe: bool,
     scope: &Scope,
 ) {
-    let Scope { binds, pins } = *scope;
+    let Scope {
+        binds,
+        pins,
+        ids,
+        refs,
+    } = *scope;
+    let of =
+        |list: &[(Id, String)], id: Id| list.iter().find(|(i, _)| *i == id).map(|(_, n)| n.clone());
     let mut stack = vec![Frame::Node(root, start)];
     while let Some(f) = stack.pop() {
         let (id, d, head) = match f {
@@ -469,10 +536,21 @@ pub fn emit(
         /* a hole that holds nothing but its name and its question is its
         <needs> line alone; one that holds more is a <placeholder> */
         let hole = (nd.canonical.as_deref() == Some("PH")).then(|| hole_of(tree, id));
+        /* the id the source writes, or the one a PIN needs it to have; before
+        every other attribute, since the operator of a link closes its tag */
+        let mark = nd
+            .mark
+            .clone()
+            .or_else(|| of(ids, id))
+            .map(|m| format!("id=\"{}\"", xesc(&m)));
         if let Some(Hole {
             needs, kids: None, ..
         }) = &hole
         {
+            let needs = match &mark {
+                Some(m) => needs.replacen("<needs", &format!("<needs {m}"), 1),
+                None => needs.clone(),
+            };
             l.push(format!("{}{needs}", pad(d)));
             continue;
         }
@@ -503,8 +581,15 @@ pub fn emit(
         } else {
             None
         };
+        /* the limit of a PIN is said by its tag, and is no block of its own */
+        let limit = if canonical == "PIN" {
+            limit_of(tree, id)
+        } else {
+            None
+        };
         let (open, close) = if tier == "unknown" || tier == "empty" {
             let mut at = vec![format!("tag=\"{}\"", xesc(nd.raw.as_deref().unwrap_or("")))];
+            at.extend(mark.clone());
             if let Some(Some(s)) = &nd.suggestion {
                 at.push(format!("nearest=\"{}\"", xesc(&s.name.to_lowercase())));
             }
@@ -519,7 +604,7 @@ pub fn emit(
             )
         } else {
             let el = el_name(&canonical, &tier, gloss_arg(&nd.gloss));
-            let mut attrs: Vec<String> = Vec::new();
+            let mut attrs: Vec<String> = Vec::from_iter(mark.clone());
             if nd.editorial == Some(true) {
                 attrs.push("force=\"editorial\"".into());
             }
@@ -536,6 +621,12 @@ pub fn emit(
             }
             if let Some((a, _)) = &pin {
                 attrs.extend(a.iter().cloned());
+            }
+            if let Some((_, word)) = limit {
+                attrs.push(format!("within=\"{word}\""));
+            }
+            if let Some(r) = of(refs, id) {
+                attrs.push(format!("ref=\"{}\"", xesc(&r)));
             }
             /* a primitive that received an operand */
             if stands_alone(&canonical, ctx)
@@ -609,6 +700,7 @@ pub fn emit(
             .filter(|&c| {
                 moved.is_none_or(|(_, lit)| c != lit)
                     && pin.as_ref().is_none_or(|(_, d)| !d.contains(&c))
+                    && limit.is_none_or(|(l, _)| c != l)
             })
             .collect();
         let empty = hole
@@ -930,9 +1022,12 @@ pub fn build_xml(tree: &mut Tree<Extra>, ctx: &Context, describe: bool) -> Strin
     written later as readily as to one written earlier */
     let binds = collect_bindings(tree, &mut |_| {});
     let pins = pins(tree);
+    let (ids, refs) = pin_refs(tree, &pins, &binds);
     let scope = Scope {
         binds: &binds,
         pins: &pins,
+        ids: &ids,
+        refs: &refs,
     };
     let mut l = vec![
         format!("<glyph-package engine=\"{VERSION}\">"),

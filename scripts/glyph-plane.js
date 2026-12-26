@@ -75,7 +75,7 @@ export function labelOf(it, segIndex) {
   var d = it.data;
   switch (it.kind) {
     case "Segment": return "§" + (segIndex + 1);
-    case "Command": return "[" + String(d.canonical || d.raw || "").toLowerCase();
+    case "Command": return "[" + String(d.canonical || d.raw || "").toLowerCase() + (d.mark ? "#" + d.mark : "");
     case "Template": return "[--" + d.name + (d.isDefinition ? "=" : "");
     case "Literal": case "Raw": return "'" + cut(d.value) + "'";
     case "Text": return cut(d.value);

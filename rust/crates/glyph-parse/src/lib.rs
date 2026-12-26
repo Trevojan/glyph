@@ -312,6 +312,7 @@ impl State<'_, '_> {
         let mut nd = Node {
             id: Some(self.uid),
             raw: named.map(str::to_string).or_else(|| tk.v.clone()),
+            mark: tk.mark.clone(),
             tier: Some(cl.tier.into()),
             canonical: Some(cl.canonical.clone()),
             gloss,
@@ -1061,10 +1062,28 @@ pub fn inside_definitions<X: Clone>(tree: &Tree<X>) -> Vec<bool> {
     inside
 }
 
+/// `DuplicateBinding`: the second naming, where the name is written twice.
+fn twice(name: &str) -> Diag {
+    let name = esc(name);
+    Diag::new(
+        "fix",
+        "nome repetido",
+        format!(
+            "<code>{name}</code> nomeia mais de um resultado — uma referência não pode dizer qual."
+        ),
+        "DuplicateBinding",
+    )
+    .en(
+        "name bound twice",
+        format!("<code>{name}</code> names more than one result — a reference cannot say which."),
+    )
+}
+
 /// `collectBindings`: one name, one result, over the whole package. Read
 /// inside a definition too, one call would name every result twice.
 pub fn collect_bindings<X: Clone>(tree: &mut Tree<X>, g: &mut dyn FnMut(Diag)) -> Vec<String> {
     let mut order: Vec<String> = Vec::new();
+    let mut marks: Vec<String> = Vec::new();
     let declared = inside_definitions(tree);
     let ids: Vec<Id> = tree
         .segments
@@ -1075,15 +1094,24 @@ pub fn collect_bindings<X: Clone>(tree: &mut Tree<X>, g: &mut dyn FnMut(Diag)) -
         if declared[id] {
             continue;
         }
-        let Some(name) = binding_of(tree, id) else {
+        let bound = binding_of(tree, id);
+        /* an id names its element as a binding names its result, so the two
+        share the names a PIN may write (EMS-004 ORD-0007, PY-1 a); one
+        element may carry the same word as both */
+        if let Some(mark) = tree.nodes[id].mark.clone() {
+            if marks.contains(&mark) || order.contains(&mark) {
+                g(twice(&mark).at(tree.source_at(id)));
+            } else {
+                marks.push(mark);
+            }
+        }
+        let Some(name) = bound else {
             continue;
         };
         /* `binds` is a plain object: a member of the prototype is there already */
-        if order.contains(&name) || inherited(&name) {
-            g(Diag::new("fix", "nome repetido",
-                        format!("<code>{}</code> nomeia mais de um resultado — uma referência não pode dizer qual.", esc(&name)),
-                        "DuplicateBinding")
-                .en("name bound twice", format!("<code>{}</code> names more than one result — a reference cannot say which.", esc(&name)))
+        let mine = tree.nodes[id].mark.as_deref() == Some(name.as_str());
+        if order.contains(&name) || inherited(&name) || (marks.contains(&name) && !mine) {
+            g(twice(&name)
                 /* the second naming, where the conflict is written (D2 a) */
                 .at(literal_at(tree, id, &name)));
         } else {
@@ -1272,7 +1300,7 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
         .collect::<Vec<_>>()
     {
         let nd = n(&tree, id);
-        if !has_num(NAMED_STRUCT, &js_str(&nd.canonical)) {
+        if !has_num(NAMED_STRUCT, &js_str(&nd.canonical)) || pins::is_nameless(&tree, id) {
             continue;
         }
         let first = nd.children.iter().map(|&c| &tree.nodes[c]).find(|c| {
@@ -1322,7 +1350,11 @@ pub fn parse(src: &str, o: &Opts) -> Result<Parse, Thrown> {
             }
             let canonical = nd.canonical.clone().unwrap_or_default();
             let tier = nd.tier.as_deref().unwrap_or("");
-            if canonical == "PH" || tier == "unknown" || tier == "empty" {
+            if canonical == "PH"
+                || tier == "unknown"
+                || tier == "empty"
+                || pins::is_limit(&tree, id)
+            {
                 continue;
             }
             let c = esc(&canonical.to_lowercase());

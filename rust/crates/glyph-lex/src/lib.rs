@@ -34,6 +34,9 @@ pub struct Token {
     pub colon: Option<usize>,
     /// A `[logic]` fence: where its body starts, for the spans of its lines.
     pub body_at: Option<usize>,
+    /// `[rev#core`: the id written straight after a command's name (EMS-004
+    /// ORD-0007, PY-1 a, the Rust only).
+    pub mark: Option<String>,
 }
 
 fn tok(k: &'static str, v: String, s: usize, e: usize) -> Token {
@@ -388,8 +391,17 @@ pub fn tokenize(src: &str) -> Vec<Token> {
             while j < n && name_ch(u[j]) {
                 j += 1;
             }
-            t.push(tok("open", slice(&u, ns, j), i, j));
-            i = j;
+            /* `#` and a word that starts with a letter, touching the name, is
+            the command's id; `#` anywhere else stays prose. The id takes no
+            `-`, which opens the chain: `[pin#p-rev]` */
+            let mark = (j > ns && is(u.get(j), b'#') && u.get(j + 1).is_some_and(|&c| alpha(c)))
+                .then(|| (j + 1..n).find(|&k| !name_ch(u[k])).unwrap_or(n));
+            let e = mark.unwrap_or(j);
+            t.push(Token {
+                mark: mark.map(|e| slice(&u, j + 1, e)),
+                ..tok("open", slice(&u, ns, j), i, e)
+            });
+            i = e;
             continue;
         }
 

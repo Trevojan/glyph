@@ -563,6 +563,19 @@ fn chain_op_of(el: &El, diag: &mut Vec<Diag>) -> Option<&'static str> {
     Some(if op == "item" { "," } else { "-" })
 }
 
+/// The id of an element as the source writes it, straight after the name. One
+/// that holds a `-` is the engine's own, given to what a PIN pins, and the way
+/// back writes none (EMS-004 ORD-0007, PY-3 a).
+fn mark_of(el: &El) -> String {
+    el.attr("id")
+        .filter(|m| {
+            m.starts_with(|c: char| c.is_ascii_alphabetic())
+                && m.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.')
+        })
+        .map_or(String::new(), |m| format!("#{m}"))
+}
+
 fn from_xml_node(el: &El, diag: &mut Vec<Diag>, depth: usize) -> Result<String, Thrown> {
     if depth > STACK_DEPTH {
         return Err(overflow());
@@ -592,7 +605,11 @@ fn from_xml_node(el: &El, diag: &mut Vec<Diag>, depth: usize) -> Result<String, 
             return from_xml_template(el, diag, depth);
         }
         "unresolved" => {
-            let t = lit_safe_xml(el.attr("tag").unwrap_or(""));
+            let t = format!(
+                "{}{}",
+                lit_safe_xml(el.attr("tag").unwrap_or("")),
+                mark_of(el)
+            );
             if let Some(op) = chain_op_of(el, diag) {
                 return Ok(format!("{op}{t}"));
             }
@@ -602,8 +619,12 @@ fn from_xml_node(el: &El, diag: &mut Vec<Diag>, depth: usize) -> Result<String, 
         again from the vocabulary are not source */
         "needs" => {
             return Ok(match el.attr("slot").filter(|s| alpha_first(s)) {
-                Some(slot) if xml_text(el) == NO_ANSWER => format!("[ph-{slot}]"),
-                Some(slot) => format!("[ph-{slot}`{}`]", lit_safe_xml(&xml_text(el))),
+                Some(slot) if xml_text(el) == NO_ANSWER => format!("[ph{}-{slot}]", mark_of(el)),
+                Some(slot) => format!(
+                    "[ph{}-{slot}`{}`]",
+                    mark_of(el),
+                    lit_safe_xml(&xml_text(el))
+                ),
                 None => String::new(),
             });
         }
@@ -693,14 +714,21 @@ fn from_xml_node(el: &El, diag: &mut Vec<Diag>, depth: usize) -> Result<String, 
             };
             format!("-{form}{}", said.map_or(String::new(), as_literal))
         }
-        (true, None, Some(t)) => format!("-{t}"),
+        /* the limit its match stays inside is the command with no name */
+        (true, None, Some(t)) => format!(
+            "-{t}{}",
+            el.attr("within")
+                .filter(|w| matches!(*w, "block" | "section"))
+                .map_or(String::new(), |w| format!("[{w}]"))
+        ),
         _ => String::new(),
     };
+    let mark = mark_of(el);
     /* a literal ends at its quote, so a link written after it is the link it is */
     Ok(format!(
         "{lead}{}",
         not_switch(format!(
-            "[{name}{named}{operand}{was}{pinned}{}]",
+            "[{name}{mark}{named}{operand}{was}{pinned}{}]",
             xml_kids(el, diag, depth)?
         ))
     ))
@@ -749,7 +777,8 @@ fn from_xml_placeholder(el: &El, diag: &mut Vec<Diag>, depth: usize) -> Result<S
         ""
     };
     Ok(format!(
-        "[ph{}{named}{gap}{rest}]",
+        "[ph{}{}{named}{gap}{rest}]",
+        mark_of(el),
         slot.map_or(String::new(), |s| format!("-{s}"))
     ))
 }
@@ -1302,6 +1331,10 @@ pub fn from_ast(env: &Json) -> Back {
                 if truthy(n.get("chainElement")) {
                     return format!("{}{name}", if item { "," } else { "-" });
                 }
+                let mark = match n.get("mark").and_then(Json::str) {
+                    Some(m) if !m.is_empty() => format!("#{m}"),
+                    _ => String::new(),
+                };
                 /* a `name` an envelope carries is an operand literal, where it stood */
                 let named = if truthy(n.get("name")) {
                     as_literal(&text_of(n.get("name")))
@@ -1328,7 +1361,7 @@ pub fn from_ast(env: &Json) -> Back {
                     not_switch(format!(
                         "{}]",
                         apart(
-                            format!("[{name}{named}{gap}"),
+                            format!("[{name}{mark}{named}{gap}"),
                             &kids(n.get("body"), diag, lit)
                         )
                     ))

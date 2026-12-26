@@ -36,6 +36,7 @@ fn token_json(t: &Token) -> Json {
     put("s", Some(Json::Num(t.s as f64)));
     put("e", Some(Json::Num(t.e as f64)));
     put("closed", t.closed.map(Json::Bool));
+    put("mark", t.mark.as_deref().map(text));
     put("colon", t.colon.map(|c| Json::Num(c as f64)));
     put("stray", t.stray.map(Json::Bool));
     put("form", t.form.map(|f| Json::Str(f.into())));
@@ -463,6 +464,7 @@ fn run(stores: &Context, req: &Json) -> Result<Json, String> {
                             ("nth".into(), Json::Num(p.nth as f64)),
                             ("form".into(), said(&p.form)),
                             ("selector".into(), said(&p.selector)),
+                            ("limit".into(), said(&p.limit)),
                             ("types".into(), Json::Arr(types.collect())),
                         ])
                     })

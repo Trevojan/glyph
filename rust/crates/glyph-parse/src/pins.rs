@@ -6,7 +6,11 @@
 //! source, and every one of the package where none stands before it (PS-2). A
 //! literal names a binding, and the PIN pins the last of the type inside it
 //! (PS-1, PS-4); the name of a level written as a placeholder stands for its
-//! part (PX-1 a). A chain pins each of its types (PS-5 b).
+//! part (PX-1 a). It names an id as well, `[rev#core'x']` by `[pin-rev'core']`:
+//! the element that carries it, or the last of the type inside it (PY-1 a). A
+//! `[block]` or a `[section]` with no name inside the PIN is a limit: the match
+//! is the last of the type inside the last one before the PIN (PY-2 a). A
+//! chain pins each of its types (PS-5 b).
 
 use glyph_util::esc;
 use glyph_util::js_trim;
@@ -23,6 +27,8 @@ pub struct Pin {
     pub form: Option<String>,
     /// The binding its literal names.
     pub selector: Option<String>,
+    /// `block` or `section`: the limit its match stays inside.
+    pub limit: Option<String>,
     /// Each type it names, with the elements it pins of it.
     pub types: Vec<(String, Vec<Id>)>,
 }
@@ -64,8 +70,53 @@ fn selector_of<X>(tree: &Tree<X>, id: Id) -> Option<String> {
     (!v.is_empty()).then_some(v)
 }
 
-/// The element a name stands for: the one whose literal binds it, or the part
-/// one of whose levels is the placeholder of that name.
+/// The word of a limit, `block` or `section`, for a command that is one: with
+/// nothing in it, nested straight inside a PIN that names a type and no name.
+fn limit_word<X>(tree: &Tree<X>, id: Id) -> Option<&'static str> {
+    let nd = &tree.nodes[id];
+    let word = match nd.canonical.as_deref() {
+        Some("BLOCK") => "block",
+        Some("SECTION") => "section",
+        _ => return None,
+    };
+    let pin = nd.parent?;
+    let typed = tree.nodes[pin]
+        .children
+        .first()
+        .map(|&c| &tree.nodes[c])
+        .is_some_and(|k| {
+            k.chain_element == Some(true)
+                && k.slot_name != Some(true)
+                && origin(k) == Some("extend")
+        });
+    (nd.children.is_empty()
+        && nd.chain_element != Some(true)
+        && nd.mark.is_none()
+        && tree.nodes[pin].canonical.as_deref() == Some("PIN")
+        && typed
+        && selector_of(tree, pin).is_none())
+    .then_some(word)
+}
+
+/// Whether a command is the limit of the PIN that holds it, which is written
+/// with no name (PY-2 a). A PIN has one: its first.
+pub fn is_limit<X>(tree: &Tree<X>, id: Id) -> bool {
+    limit_word(tree, id).is_some()
+        && tree.nodes[id]
+            .parent
+            .is_some_and(|p| limit_of(tree, p).is_some_and(|(l, _)| l == id))
+}
+
+/// The limit a PIN holds, and its word.
+pub fn limit_of<X>(tree: &Tree<X>, pin: Id) -> Option<(Id, &'static str)> {
+    tree.nodes[pin]
+        .children
+        .iter()
+        .find_map(|&c| limit_word(tree, c).map(|w| (c, w)))
+}
+
+/// The element a name stands for: the one that carries it as its id, the
+/// one whose literal binds it, or the part one of whose levels is the placeholder of that name.
 fn bound_by<X: Clone>(tree: &Tree<X>, all: &[Id], name: &str) -> Option<Id> {
     let kids = |id: Id| tree.nodes[id].children.iter().map(|&c| &tree.nodes[c]);
     let binds = |&id: &Id| {
@@ -84,10 +135,51 @@ fn bound_by<X: Clone>(tree: &Tree<X>, all: &[Id], name: &str) -> Option<Id> {
                     })
             })
     };
+    let marked = |&id: &Id| tree.nodes[id].mark.as_deref() == Some(name);
     all.iter()
         .copied()
-        .find(binds)
+        .find(marked)
+        .or_else(|| all.iter().copied().find(binds))
         .or_else(|| all.iter().copied().find(level))
+}
+
+/// Whether a node is a type chained to a PIN, `block` in `[pin-block]`: it
+/// says what the PIN pins, and is no element.
+fn is_type_word<X>(tree: &Tree<X>, id: Id) -> bool {
+    let n = &tree.nodes[id];
+    n.chain_element == Some(true)
+        && n.parent
+            .is_some_and(|p| tree.nodes[p].canonical.as_deref() == Some("PIN"))
+}
+
+/// Whether a structure is written with no name by right: the type a PIN pins
+/// and the limit it pins inside (PY-2 a).
+pub fn is_nameless<X>(tree: &Tree<X>, id: Id) -> bool {
+    is_type_word(tree, id) || is_limit(tree, id)
+}
+
+/// Whether a node is an element of the type a PIN may pin: a command, and
+/// never the word of a PIN's own chain nor its limit.
+fn is_element<X>(tree: &Tree<X>, id: Id, ty: &str) -> bool {
+    let n = &tree.nodes[id];
+    n.canonical.as_deref() == Some(ty)
+        && n.slot_name != Some(true)
+        && !is_type_word(tree, id)
+        && !is_limit(tree, id)
+}
+
+/// The number of an element among those of its type, from 1, in the order of
+/// the source; what a definition holds is no element of the package.
+pub fn number_of<X: Clone>(tree: &Tree<X>, id: Id) -> usize {
+    let ty = tree.nodes[id].canonical.clone().unwrap_or_default();
+    let declared = crate::inside_definitions(tree);
+    tree.segments
+        .iter()
+        .flat_map(|sg| tree.walk(&sg.children))
+        .take_while(|&x| x != id)
+        .filter(|&x| !declared[x] && is_element(tree, x, &ty))
+        .count()
+        + 1
 }
 
 /// Every PIN of the package in the order of the source, read after the
@@ -105,13 +197,7 @@ pub fn pins<X: Clone>(tree: &Tree<X>) -> Vec<Pin> {
         .flat_map(|sg| tree.walk(&sg.children))
         .filter(|&id| !declared[id])
         .collect();
-    /* what may be pinned: a command, and never the word of a PIN's own chain */
-    let pinned = |id: Id, ty: &str| {
-        let n = &tree.nodes[id];
-        n.canonical.as_deref() == Some(ty)
-            && n.slot_name != Some(true)
-            && !(n.chain_element == Some(true) && n.parent.is_some_and(is_pin))
-    };
+    let pinned = |id: Id, ty: &str| is_element(tree, id, ty);
     let every: Vec<Id> = tree
         .segments
         .iter()
@@ -144,6 +230,7 @@ pub fn pins<X: Clone>(tree: &Tree<X>) -> Vec<Pin> {
             continue;
         }
         let selector = selector_of(tree, id).filter(|_| typed);
+        let limit = limit_of(tree, id).filter(|_| typed).map(|(_, w)| w);
         let find = |ty: &str| -> Vec<Id> {
             let last = |ids: &[Id]| {
                 ids.iter()
@@ -151,12 +238,30 @@ pub fn pins<X: Clone>(tree: &Tree<X>) -> Vec<Pin> {
                     .copied()
                     .find(|&x| x != id && pinned(x, ty))
             };
-            match &selector {
-                Some(name) => bound_by(tree, &all, name)
-                    .and_then(|scope| last(&tree.walk(&[scope])))
+            let inside = |scope: Id| last(&tree.walk(&[scope]));
+            match (&selector, limit) {
+                (Some(name), _) => bound_by(tree, &all, name)
+                    .and_then(|scope| {
+                        let itself = tree.nodes[scope].mark.as_deref() == Some(name);
+                        if itself && scope != id && pinned(scope, ty) {
+                            Some(scope)
+                        } else {
+                            inside(scope)
+                        }
+                    })
                     .into_iter()
                     .collect(),
-                None => match last(&all[..at]) {
+                (None, Some(word)) => all[..at]
+                    .iter()
+                    .rev()
+                    .copied()
+                    .find(|&x| {
+                        tree.nodes[x].chain_element != Some(true) && pinned(x, &word.to_uppercase())
+                    })
+                    .and_then(|scope| last(&tree.walk(&tree.nodes[scope].children)))
+                    .into_iter()
+                    .collect(),
+                (None, None) => match last(&all[..at]) {
                     Some(x) => vec![x],
                     None => all
                         .iter()
@@ -179,6 +284,7 @@ pub fn pins<X: Clone>(tree: &Tree<X>) -> Vec<Pin> {
             nth: every.iter().position(|&x| x == id).unwrap_or_default(),
             form,
             selector,
+            limit: limit.map(str::to_string),
             types,
         });
     }
@@ -208,7 +314,8 @@ pub fn check_pins<X: Clone>(tree: &Tree<X>, g: &mut dyn FnMut(Diag)) {
         }
         for (ty, _) in pin.types.iter().filter(|(_, m)| m.is_empty()) {
             let t = esc(ty);
-            let (pt, en) = match &pin.selector {
+            let limit = pin.limit.as_ref().map(|l| format!("[{l}]"));
+            let (pt, en) = match pin.selector.as_ref().or(limit.as_ref()) {
                 Some(s) => (
                     format!(" em <code>{}</code>", esc(s)),
                     format!(" in <code>{}</code>", esc(s)),

@@ -27,8 +27,11 @@ element          = command
                  | free_text ;
 
 (* --- Standard Commands & Slots (resolutions C-03, C-05, C-08) --- *)
-command          = "[" , cmd_name , [ cmd_body ] , "]" ;
+command          = "[" , cmd_name , [ cmd_id ] , [ cmd_body ] , "]" ;
 cmd_name         = letter , { letter | digit | "_" | "." } ;
+(* The id touches the name, and a PIN's literal names it: `[rev#core'x']`,
+   `[pin-rev'core']`. A "#" anywhere else is free_text. The Rust only. *)
+cmd_id           = "#" , letter , { letter | digit | "_" | "." } ;
 cmd_body         = slot_list | inline_content ;
 
 slot_list        = slot_value , { "," , slot_value } ;
@@ -36,7 +39,7 @@ slot_value       = literal | element | cmd_name ;
 inline_content   = element_sequence ;
 
 (* --- Chained Extension Operator "-" (C-01: the "/" divider was removed) --- *)
-chained_command  = "[" , cmd_name , "-" , chain_item , { "-" , chain_item } , [ "]" ] ;
+chained_command  = "[" , cmd_name , [ cmd_id ] , "-" , chain_item , { "-" , chain_item } , [ "]" ] ;
 chain_item       = cmd_name | literal ;
 
 (* A link wherever a "-" that starts a word touches a name the vocabulary
