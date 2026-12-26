@@ -13,12 +13,20 @@
 //! the flags the command line takes, and answer its exit code, its standard
 //! output and its standard error, byte for byte, as `{"code","out","err"}`.
 //!
+//! `POST /orders/series` starts a series by `--new-series`, and a bundle with
+//! `over` saves an Order by `--over` (EMS-004 ORD-0005, EM-1 a and EM-2 c).
+//! `POST /orders/folder` opens the folder the page names, and the app keeps it
+//! (EM-3 a). A series lists its drafts, `GET /orders/EMS-###/drafts/<name>`
+//! reads one, and `POST /orders/draft` writes one, a `.pgml` under `drafts/`
+//! and nowhere else (EM-4 b).
+//!
 //! A route reads and writes only under the opened folder: a path that leaves it
 //! is refused by name, `OutsideFolder`, and so is a request from another origin,
 //! `ForeignOrigin`, or a run sent without a JSON body, which a page of another
 //! site could send without asking (`NotJson`). With no folder opened, every
 //! route answers `NoFolder`.
 
+use crate::app::Folder;
 use crate::coherence::{CATEGORY_FOLDERS, home_dir, is_series};
 use glyph_json::{Json, stringify};
 use std::path::{Component, Path, PathBuf};
@@ -254,6 +262,15 @@ fn held(dir: &Path, path: &str) -> Json {
     ])
 }
 
+/// The drafts of a series: the names of the `.pgml` files under its `drafts/`.
+fn drafts_of(dir: &Path) -> Vec<String> {
+    names(&dir.join("drafts"))
+        .into_iter()
+        .filter(|(_, d)| !d)
+        .filter_map(|(n, _)| n.strip_suffix(".pgml").map(str::to_string))
+        .collect()
+}
+
 /// `GET /orders/EMS-###`: the configuration, the register, the spec, and the
 /// Orders the series holds, in every category.
 fn series(id: &str, dir: &Path) -> Json {
@@ -269,6 +286,10 @@ fn series(id: &str, dir: &Path) -> Json {
         ("spec".into(), read_text(&dir.join(format!("{id}.pgml")))),
         ("orders".into(), Json::Arr(orders)),
         ("held".into(), Json::Arr(held)),
+        (
+            "drafts".into(),
+            Json::Arr(drafts_of(dir).iter().map(|n| s(n)).collect()),
+        ),
     ])
 }
 
@@ -308,6 +329,69 @@ fn order(id: &str, at: &Path) -> Option<Json> {
             ("files".into(), Json::Obj(files)),
         ])
     })
+}
+
+/// `GET /orders/EMS-###/drafts/<name>`: the draft, answered as an Order is.
+fn draft(rel: &str, at: &Path) -> Option<Json> {
+    let [series, "drafts", name] = rel.split('/').collect::<Vec<_>>()[..] else {
+        return None;
+    };
+    let file = format!("{name}.pgml");
+    let text = read_text(&at.parent()?.join(&file));
+    (is_series(series) && text != Json::Null).then(|| {
+        Json::Obj(vec![
+            ("id".into(), s(name)),
+            ("files".into(), Json::Obj(vec![(file, text)])),
+        ])
+    })
+}
+
+/// `POST /orders/draft`, `{"into","name","src","over"}`: the source written to
+/// `<series>/drafts/<name>.pgml`. A draft that is there is written over only
+/// with `over`.
+fn save_draft(o: &Opened, q: &Json) -> Result<Json, Refusal> {
+    let into = field(q, "into").unwrap_or("");
+    let name = field(q, "name").unwrap_or("");
+    let named = name
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'));
+    if name.is_empty() || !named {
+        return Err(Refusal::bad(
+            "DraftName",
+            format!("{name:?} is no name of a draft: letters, digits, - and _"),
+        ));
+    }
+    if !is_series(into) || !o.inside(into)?.is_dir() {
+        return Err(Refusal::bad(
+            "DraftInto",
+            format!("{into} is no series of the opened folder"),
+        ));
+    }
+    let dir = o.inside(&format!("{into}/drafts"))?;
+    let rel = format!("{into}/drafts/{name}.pgml");
+    let at = o.inside(&rel)?;
+    if at.exists() && !flag(q, "over") {
+        return Err(Refusal {
+            status: "409 Conflict",
+            code: "DraftExists",
+            msg: format!("{rel} is there already"),
+        });
+    }
+    let src = q.get("src").and_then(Json::str).unwrap_or("");
+    let part = dir.join(format!(".{name}.{}", std::process::id()));
+    std::fs::create_dir_all(&dir)
+        .and_then(|_| std::fs::write(&part, src))
+        .and_then(|_| std::fs::rename(&part, &at))
+        .map_err(|e| Refusal {
+            status: "500 Internal Server Error",
+            code: "DraftUnwritten",
+            msg: format!("{rel}: {e}"),
+        })?;
+    Ok(Json::Obj(vec![
+        ("code".into(), Json::Num(0.0)),
+        ("out".into(), s(&rel)),
+        ("err".into(), s("")),
+    ]))
 }
 
 /// This binary, run with the command line's flags: its code and its bytes.
@@ -375,12 +459,24 @@ pub fn command(o: &Opened, what: &str, q: &Json) -> Result<Vec<String>, Refusal>
                 ));
             }
             a.extend(["--bundle".into(), "--out".into(), o.spelled(into)]);
+            if let Some(t) = field(q, "over") {
+                a.extend(["--over".into(), t.into()]);
+            }
             for k in ["zip", "repair", "yes"] {
                 if flag(q, k) {
                     a.push(format!("--{k}"));
                 }
             }
             a.push(src.to_string());
+        }
+        "series" => {
+            let title = field(q, "title").unwrap_or("");
+            a.extend([
+                "--new-series".into(),
+                title.into(),
+                "--out".into(),
+                o.given.clone(),
+            ]);
         }
         _ => unreachable!(),
     }
@@ -400,7 +496,7 @@ fn same_origin(sent: &Sent) -> bool {
 
 /// A request under `/orders`, answered as a status and a JSON body; `None` when
 /// the path is not one of these routes.
-pub fn answer(opened: Option<&Opened>, sent: &Sent) -> Option<(&'static str, String)> {
+pub fn answer(folder: &Folder, sent: &Sent) -> Option<(&'static str, String)> {
     let rest = if sent.path == "/orders" {
         ""
     } else {
@@ -414,39 +510,59 @@ pub fn answer(opened: Option<&Opened>, sent: &Sent) -> Option<(&'static str, Str
             msg: "the routes of the series answer the app's own origin".into(),
         });
     }
-    let Some(o) = opened else {
+    let ok = |j: Json| Some(("200 OK", stringify(&j)));
+    let asked = || -> Result<Json, Refusal> {
+        if !sent.json {
+            return Err(Refusal::bad(
+                "NotJson",
+                "a run is sent as application/json".into(),
+            ));
+        }
+        let body = String::from_utf8_lossy(sent.body);
+        if body.trim().is_empty() {
+            return Ok(Json::Obj(Vec::new()));
+        }
+        match glyph_json::parse(&body) {
+            Ok(q @ Json::Obj(_)) => Ok(q),
+            _ => Err(Refusal::bad("BadRequest", "not a JSON object".into())),
+        }
+    };
+    if (sent.method, rest) == ("POST", "folder") {
+        let q = match asked() {
+            Ok(q) => q,
+            Err(r) => return refused(r),
+        };
+        let path = field(&q, "path").unwrap_or("").trim();
+        let opened = if Path::new(path).is_absolute() {
+            folder.open(path)
+        } else {
+            Err(format!("{path:?} is no whole path to a folder"))
+        };
+        return match opened {
+            Ok(()) => ok(Json::Obj(vec![("folder".into(), s(path))])),
+            Err(e) => refused(Refusal::bad("FolderPath", e)),
+        };
+    }
+    let opened = folder.get();
+    let Some(o) = opened.as_deref() else {
         return refused(Refusal {
             status: "409 Conflict",
             code: "NoFolder",
-            msg: "the app opened no folder of Orders: glyph --serve --orders <folder>".into(),
+            msg: "the app has no folder of Orders open: name one on the page, or run glyph --serve --orders <folder>".into(),
         });
     };
-    let ok = |j: Json| Some(("200 OK", stringify(&j)));
     match (sent.method, rest) {
         ("GET", "") => ok(list(o)),
-        ("POST", what @ ("check" | "repair" | "bundle")) => {
-            if !sent.json {
-                return refused(Refusal::bad(
-                    "NotJson",
-                    "a run is sent as application/json".into(),
-                ));
-            }
-            let body = String::from_utf8_lossy(sent.body);
-            let q = if body.trim().is_empty() {
-                Json::Obj(Vec::new())
-            } else {
-                match glyph_json::parse(&body) {
-                    Ok(q @ Json::Obj(_)) => q,
-                    _ => {
-                        return refused(Refusal::bad("BadRequest", "not a JSON object".into()));
-                    }
-                }
-            };
-            match command(o, what, &q) {
+        ("POST", what @ ("check" | "repair" | "bundle" | "series")) => {
+            match asked().and_then(|q| command(o, what, &q)) {
                 Ok(args) => ok(run(&args)),
                 Err(r) => refused(r),
             }
         }
+        ("POST", "draft") => match asked().and_then(|q| save_draft(o, &q)) {
+            Ok(j) => ok(j),
+            Err(r) => refused(r),
+        },
         ("GET", rel) => {
             let at = match o.inside(rel) {
                 Ok(p) => p,
@@ -455,6 +571,8 @@ pub fn answer(opened: Option<&Opened>, sent: &Sent) -> Option<(&'static str, Str
             let last = rel.rsplit('/').next().unwrap_or(rel);
             let found = if is_series(rel) && at.is_dir() {
                 Some(series(rel, &at))
+            } else if rel.contains("/drafts/") {
+                draft(rel, &at)
             } else if is_order(last) {
                 order(last, &at)
             } else {

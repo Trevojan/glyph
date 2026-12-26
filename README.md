@@ -93,9 +93,12 @@ output goes to another program or with `--no-open`. `--port N` and
 series, the loose Orders, those of `NEM/` and the repair queue,
 `GET /orders/EMS-###` reads a series (its `EMS.json`, register, spec and Orders),
 and `GET /orders/EMS-###/ORD-####` an Order's files.
-`POST /orders/check`, `/orders/repair` and `/orders/bundle` (`application/json`)
-run the matching command over that folder and answer `{"code","out","err"}`, byte
-for byte what the command line answers. A path outside the folder is refused as
+`POST /orders/check`, `/orders/repair`, `/orders/bundle` and `/orders/series`
+(`application/json`) run the matching command over that folder and answer
+`{"code","out","err"}`, byte for byte what the command line answers.
+`POST /orders/draft` writes a `.pgml` under a series' `drafts/` and nowhere else.
+Without `--orders` the page asks for the folder once, and the app keeps the last
+one named there, in `orders.json` beside its stores. A path outside the folder is refused as
 `OutsideFolder`, another origin as `ForeignOrigin`, and with no folder opened every
 route answers `NoFolder`.
 
@@ -232,6 +235,16 @@ writes it. An Order's category is its folder inside the series or `NEM/` — `op
 top. The Rust `--bundle --out EMS-###` writes into `open/`, `--out EMS-###/<category>`
 into that one, and the number counts every category; closing an Order moves its folder up.
 Each act shows what it would write and writes nothing until `--yes`.
+
+```bash
+glyph --new-series "the title" --out .guidelines/.orders            # EMS-### with the next number
+glyph --file edited.pgml --bundle --over ORD-0007 --out .guidelines/.orders/EMS-002
+```
+
+`--over` saves a source over an Order. One in `queued/` has not started, and is
+written over under its own number; any other stays as it is, and the source is
+emitted as a new Order that claims it, `[ovr[ref'ORD-0007']]`. The difference is
+shown first, and nothing is written until `--yes`.
 
 `emitted` in the manifest is `SOURCE_DATE_EPOCH` when that variable exists, and
 the zip's clock is UTC: the same source at the same moment gives the same bytes.

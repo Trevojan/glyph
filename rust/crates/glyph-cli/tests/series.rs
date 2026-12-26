@@ -542,3 +542,151 @@ fn a_path_outside_the_opened_folder_is_refused_by_name() {
     let _ = std::fs::remove_dir_all(&folder);
     let _ = std::fs::remove_dir_all(&scratch);
 }
+
+/// EMS-004 ORD-0005, the answers of 2026-12-26: the folder the page names is
+/// opened and kept (EM-3 a), a series started there (EM-1 a), a draft written
+/// under `drafts/` and nowhere else (EM-4 b), and an Order saved (EM-2 c).
+#[test]
+fn the_page_opens_a_folder_starts_a_series_and_saves_a_draft_and_an_order() {
+    let at = std::env::temp_dir().join(format!("glyph-series-page-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&at);
+    let (scratch, folder) = (at.join("home"), at.join("orders"));
+    std::fs::create_dir_all(&folder).expect("the folder");
+    let ask = |port: u16, what: &str, q: Vec<(&str, Json)>| {
+        let q = Json::Obj(q.into_iter().map(|(k, v)| (k.to_string(), v)).collect());
+        let (st, body) = http(
+            port,
+            "POST",
+            &format!("/orders/{what}"),
+            &["Content-Type: application/json"],
+            &glyph_json::stringify(&q),
+        );
+        (st, parse(&body).expect("a JSON answer"))
+    };
+    let t = |v: &str| Json::Str(v.to_string());
+    let thrown = |j: &Json| {
+        j.get("thrown")
+            .and_then(Json::str)
+            .unwrap_or("")
+            .to_string()
+    };
+
+    let app = serve(&scratch, None);
+    for bad in ["", "orders", &at.join("gone").display().to_string()] {
+        let (st, said) = ask(app.port, "folder", vec![("path", t(bad))]);
+        assert!(
+            st.contains("400") && thrown(&said).starts_with("FolderPath"),
+            "{said:?}"
+        );
+    }
+    let spelled = folder.display().to_string();
+    let (st, _) = ask(app.port, "folder", vec![("path", t(&spelled))]);
+    assert_eq!(st, "HTTP/1.1 200 OK");
+    let (_, started) = ask(app.port, "series", vec![("title", t("the first"))]);
+    assert_eq!(
+        started.get("code").and_then(Json::num),
+        Some(0.0),
+        "{started:?}"
+    );
+    drop(app);
+
+    /* the next launch opens the folder kept, and --orders still wins over it */
+    let app = serve(&scratch, None);
+    let (_, all) = get(app.port, "/orders");
+    assert_eq!(all.get("folder"), Some(&t(&spelled)));
+    let title = all.get("series").and_then(Json::arr).expect("series")[0].get("title");
+    assert_eq!(title, Some(&t("the first")));
+
+    let draft = |name: &str, src: &str, over: bool| {
+        ask(
+            app.port,
+            "draft",
+            vec![
+                ("into", t("EMS-001")),
+                ("name", t(name)),
+                ("src", t(src)),
+                ("over", Json::Bool(over)),
+            ],
+        )
+    };
+    let (st, _) = draft("ORD-0001", "[nt'a']", false);
+    assert_eq!(st, "HTTP/1.1 200 OK");
+    let (st, said) = draft("ORD-0001", "[nt'b']", false);
+    assert!(
+        st.contains("409") && thrown(&said).starts_with("DraftExists"),
+        "{said:?}"
+    );
+    assert_eq!(draft("ORD-0001", "[nt'b']", true).0, "HTTP/1.1 200 OK");
+    for name in ["", "../EMS", "a/b", "a.b", "..\\x"] {
+        let (st, said) = draft(name, "x", true);
+        assert!(
+            st.contains("400") && thrown(&said).starts_with("DraftName"),
+            "{name}: {said:?}"
+        );
+    }
+    for into in ["", "NEM", "EMS-009"] {
+        let (st, said) = ask(
+            app.port,
+            "draft",
+            vec![("into", t(into)), ("name", t("a")), ("src", t("x"))],
+        );
+        assert!(
+            st.contains("400") && thrown(&said).starts_with("DraftInto"),
+            "{into}: {said:?}"
+        );
+    }
+    let (_, s1) = get(app.port, "/orders/EMS-001");
+    assert_eq!(s1.get("drafts"), Some(&Json::Arr(vec![t("ORD-0001")])));
+    let (_, one) = get(app.port, "/orders/EMS-001/drafts/ORD-0001");
+    let text = one.get("files").and_then(|f| f.get("ORD-0001.pgml"));
+    assert_eq!(text, Some(&t("[nt'b']")));
+
+    /* the Order is saved by the route as by the command line, dry first */
+    let run = |src: &str, more: Vec<(&str, Json)>| {
+        let mut q = vec![("src", t(src)), ("into", t("EMS-001"))];
+        q.extend(more);
+        ask(app.port, "bundle", q).1
+    };
+    run("[block'ORD-0001-a' [ref'EMS']]", vec![]);
+    let edited = "[block'ORD-0001-a' [ref'EMS'] [tgt'x']]";
+    let dry = run(edited, vec![("over", t("ORD-0001"))]);
+    assert_eq!(dry.get("code").and_then(Json::num), Some(0.0), "{dry:?}");
+    assert!(
+        !folder.join("EMS-001/open/ORD-0002").exists(),
+        "a dry run wrote"
+    );
+    run(
+        edited,
+        vec![("over", t("ORD-0001")), ("yes", Json::Bool(true))],
+    );
+    assert!(folder.join("EMS-001/open/ORD-0002").is_dir());
+    drop(app);
+    let _ = std::fs::remove_dir_all(&at);
+}
+
+/// A `drafts/` that is a link out of the folder takes no draft.
+#[cfg(unix)]
+#[test]
+fn a_draft_never_follows_a_link_out_of_the_folder() {
+    let at = std::env::temp_dir().join(format!("glyph-series-link-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&at);
+    let (folder, away) = (at.join("orders"), at.join("away"));
+    std::fs::create_dir_all(folder.join("EMS-001")).expect("the series");
+    std::fs::create_dir_all(&away).expect("elsewhere");
+    std::os::unix::fs::symlink(&away, folder.join("EMS-001/drafts")).expect("a link");
+    let app = serve(&at.join("home"), Some(&folder));
+    let (st, body) = http(
+        app.port,
+        "POST",
+        "/orders/draft",
+        &["Content-Type: application/json"],
+        r#"{"into":"EMS-001","name":"a","src":"x"}"#,
+    );
+    assert!(
+        st.contains("403") && body.contains("OutsideFolder"),
+        "{body}"
+    );
+    assert_eq!(std::fs::read_dir(&away).expect("elsewhere").count(), 0);
+    drop(app);
+    let _ = std::fs::remove_dir_all(&at);
+}

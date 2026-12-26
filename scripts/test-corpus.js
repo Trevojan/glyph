@@ -36,7 +36,7 @@ import { ck } from "./core/emit-ast.js";
 import { depsOf } from "./read-expansions.js";
 import { graphOf, envelopeOf, CONNECTORS } from "./glyph-graph.js";
 import { layout, render, walkOrder, legend, pinsOf, STYLE } from "./glyph-plane.js";
-import { nextOrder, skeleton, destinations, view, categoryOf, seriesGraph, seriesPlane, KINDS } from "./glyph-series.js";
+import { nextOrder, skeleton, destinations, view, categoryOf, seriesGraph, seriesPlane, draftName, KINDS } from "./glyph-series.js";
 import { apply as editApply, admits, keyed, idOf, index as editIndex, WRITES, OPERATIONS } from "./glyph-edit.js";
 import { expandInvocations, checkTemplateConstraints } from "./core/templates.js";
 import { checkRules, compileRules } from "./core/rules.js";
@@ -3637,6 +3637,20 @@ function runSeriesChecks() {
   const planed = view({ ...cat, plane: true, open: { ...related, id: "EMS-003", orders: ["ORD-0001"] } }, words);
   ok("SF-12", "an open series shows its list or its plane, and the way to the other",
      !planed.includes("plane-svg") || !planed.includes(">srList<") || shown.includes("plane-svg") || !shown.includes(">srPlane<") ? "the card shows the wrong one" : null);
+
+  /* the answers of 2026-12-26: EM-1 a to EM-4 b */
+  const none = view({ refused: "NoFolder" }, words), kept4 = { ...cat, open: { ...cat.open, drafts: ["ORD-0009"] } };
+  const drafted = view(kept4, words), loaded = view({ ...kept4, loaded: { series: "EMS-003", order: "ORD-0001" } }, words);
+  ok("SF-13", "with no folder open the page asks for one; a series is started, an Order is saved only where it was loaded, and the drafts are listed",
+     !/class="srPath"/.test(none) || !/data-do="folder"/.test(none) ? "it does not ask for the folder"
+       : !/data-do="series"/.test(drafted) || /class="srName"/.test(drafted) || !/class="srName"/.test(view({ ...kept4, start: true }, words)) ? "no way to start a series"
+       : /data-do="save"/.test(drafted) || !/data-do="save"/.test(loaded) || /data-do="save"/.test(view({ ...kept4, loaded: { series: "EMS-001", order: "ORD-0001" } }, words)) ? "the save stands elsewhere"
+       : !drafted.includes('data-path="EMS-003/drafts/ORD-0009"') || shown.includes("/drafts/") ? "the drafts are not listed" : null);
+  const nine = { id: "EMS-003", orders: ["ORD-0008"] };
+  const named = [["[block'ORD-0012-a'", null], ["[block'free_name' x", null], ["[nt[ctx]]", null], ["[block'ORD-0012-a'", { series: "EMS-003", draft: "mine" }],
+    ["[block'ORD-0012-a'", { series: "EMS-001", draft: "mine" }]].map(([src, from]) => draftName(src, from, nine)).join();
+  ok("SF-14", "a draft keeps the name it was loaded by, else takes the Order's number, the name it declares, or the next number",
+     named === "ORD-0012,free_name,ORD-0009,mine,ORD-0012" ? null : named);
 
   /* EMS-004 ORD-0006, SC-4 a and SC-5 a: the palette of the conventions, read from the stylesheet */
   const css = require("fs").readFileSync(require("path").resolve(__dirname, "../glyph-engine.css"), "utf8");

@@ -45,7 +45,7 @@ fn proposal(root: &Path, home: &Home, here: &Path, codes: &[(&'static str, Strin
 }
 
 /// The folder an Order lies in: its directory, or a category folder of it.
-fn order_dir<'a>(home: &'a Home, o: &'a Order) -> &'a Path {
+pub fn order_dir<'a>(home: &'a Home, o: &'a Order) -> &'a Path {
     o.files
         .first()
         .and_then(|f| f.parent())
@@ -222,7 +222,7 @@ fn categorise(root: &Path, u: &Unfit, state: &str, yes: bool, said: &mut Said) {
 /// renumbered, the claim to its series or to `nem`, and a block name a series
 /// declares as `<prefix>…` given to the first block that lacks it, in place of
 /// the `ORD-####-` it opens with, where it does.
-fn adapt(src: &str, old: &str, new: &str, dest: &Path) -> String {
+pub fn adapt(src: &str, old: &str, new: &str, dest: &Path) -> String {
     let mut s = src.replace(&format!("'{old}-"), &format!("'{new}-"));
     let dest = &home_dir(dest);
     let series = is_series(&name_of(dest));
@@ -258,19 +258,48 @@ fn adapt(src: &str, old: &str, new: &str, dest: &Path) -> String {
     s
 }
 
-/// The lines that differ, as `-` and `+`.
-fn difference(old: &str, new: &str) -> Vec<String> {
-    old.lines()
-        .zip(new.lines())
-        .filter(|(a, b)| a != b)
-        .flat_map(|(a, b)| [format!("  - {a}"), format!("  + {b}")])
-        .collect()
+/// The lines that differ, as `-` and `+`: what is not in the longest run of
+/// lines the two share.
+pub fn difference(old: &str, new: &str) -> Vec<String> {
+    let (mut a, mut b): (Vec<&str>, Vec<&str>) = (old.lines().collect(), new.lines().collect());
+    let head = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+    a.drain(..head);
+    b.drain(..head);
+    while !a.is_empty() && a.last() == b.last() {
+        a.pop();
+        b.pop();
+    }
+    /* shared[i][j]: how many lines a[i..] and b[j..] have in common, in order */
+    let mut shared = vec![vec![0u32; b.len() + 1]; a.len() + 1];
+    for i in (0..a.len()).rev() {
+        for j in (0..b.len()).rev() {
+            shared[i][j] = if a[i] == b[j] {
+                shared[i + 1][j + 1] + 1
+            } else {
+                shared[i + 1][j].max(shared[i][j + 1])
+            };
+        }
+    }
+    let (mut i, mut j, mut out) = (0, 0, Vec::new());
+    while i < a.len() || j < b.len() {
+        if i < a.len() && j < b.len() && a[i] == b[j] {
+            i += 1;
+            j += 1;
+        } else if j == b.len() || (i < a.len() && shared[i + 1][j] >= shared[i][j + 1]) {
+            out.push(format!("  - {}", a[i]));
+            i += 1;
+        } else {
+            out.push(format!("  + {}", b[j]));
+            j += 1;
+        }
+    }
+    out
 }
 
 /// The adapted source bundled into `dest` by this binary: `dest` made when it
 /// is missing — `NEM/` by the first loose Order (C4 a) — and taken back when
 /// the bundle refuses, the refusal coming back as its lines.
-fn bundle_there(adapted: &str, dest: &Path) -> Result<std::process::Output, Vec<String>> {
+pub fn bundle_there(adapted: &str, dest: &Path) -> Result<std::process::Output, Vec<String>> {
     let made = !dest.exists();
     if made && let Err(err) = std::fs::create_dir_all(dest) {
         return Err(vec![format!(

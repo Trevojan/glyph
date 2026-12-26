@@ -22,7 +22,7 @@ pub const HELD_FROM: &str = "2026-11-22T20:06:46.248Z";
 const RELATIONS: [&str; 5] = ["OVR", "INSTOF", "DEPR", "DRVF", "SEEAL"];
 
 /// The kinds that put an Order in place of its target: they make no cycle.
-const SUPERSEDING: [&str; 3] = ["override", "instead-of", "deprecated"];
+pub const SUPERSEDING: [&str; 3] = ["override", "instead-of", "deprecated"];
 
 /// The four categories of an Order and of an Emission (ST-1 to ST-4 of
 /// INTAKE-ORDER-STATES.md): an Emission's is the `state` of its `EMS.json`.

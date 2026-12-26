@@ -2,8 +2,7 @@
 
 > **The measured proposal for `EMS-004/ORD-0005`**, F5 of [`INTAKE-FRONTEND.md`](INTAKE-FRONTEND.md)
 > §2 and step 11 of the trail ([`INTAKE-EXPLORER.md`](INTAKE-EXPLORER.md) §5). The part no
-> question blocks is built; §3 holds four questions, undecided. Measured at `96e6ea5`, engine
-> 4.7.10.09.
+> question blocks is built, and what the four answers of §3 decide with it. Engine 4.7.10.09.
 
 ## 1. What the page does
 
@@ -18,16 +17,20 @@ The card *Orders* stands on the routes of `ORD-0004`, and every act runs what th
 | a refused bundle, shown adapted and confirmed | `--bundle --repair`, then `--yes` |
 | the category of a series and of an Order | `GET /orders`, the `state` and the folder ([`INTAKE-ORDER-STATES.md`](INTAKE-ORDER-STATES.md) §8) |
 | `-Repair-`: *Move to*, *Add to EMS*, *Move to category*, *Remove* | `POST /orders/repair`, dry first, then confirmed |
+| the folder of Orders, asked once and kept in `orders.json` beside the stores (EM-3 a) | `POST /orders/folder` |
+| start an EMS (EM-1 a) | `POST /orders/series`, `--new-series "<title>"` |
+| save a loaded Order, shown and confirmed (EM-2 c) | `POST /orders/bundle` with `over`, `--bundle --over ORD-####` |
+| the drafts of a series, loaded and saved (EM-4 b) | `GET /orders/EMS-###/drafts/<name>`, `POST /orders/draft` |
+
+An Order has not started while it lies in `queued/`: that folder is what `--over` reads to write
+one over in place. Every other Order is started.
 
 ## 2. What it does not do
 
 | what | why |
 |---|---|
-| start an EMS | no command writes a series: `--bundle` asks for one that has its `EMS.json`, and the three files, the `EMS.json`, the spec and the register, are written by hand (EM-1) |
-| save an edited Order as itself | an Order is immutable save by version, and no command writes a version; emitting a loaded Order gives it the next number of the series (EM-2) |
-| open a folder from the installed app | the shortcut runs `glyph --serve` with no `--orders`, so every route answers `NoFolder` (EM-3) |
-| list a draft | `drafts/` is in no category, and `GET /orders` leaves it out (EM-4) |
 | warn of a path that stopped resolving | step 8 of the trail, outside the batch (FE-1 b) |
+| save a loose Order from the page | the page saves into an open series; `--over` takes a loose Order too, on the command line |
 
 ## 3. The questions
 

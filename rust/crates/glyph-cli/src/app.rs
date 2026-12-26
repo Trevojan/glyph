@@ -51,7 +51,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 
 pub const PORT: u16 = 8732;
 const ENTRY: &str = "/glyph-engine-alias.html";
@@ -142,6 +142,51 @@ pub fn machine_context() -> Result<Context, String> {
     ))
 }
 
+/// The folder of Orders the app has open, and where it keeps the last one the
+/// page opened, so the next launch opens it (EM-3 a).
+pub struct Folder {
+    now: RwLock<Option<Arc<Opened>>>,
+    kept: Option<PathBuf>,
+}
+
+impl Folder {
+    /// The folder `--orders` names, else the one kept, where it still stands.
+    fn new(orders: Option<&str>) -> Result<Folder, String> {
+        let kept = stores_dir().and_then(|d| Some(d.parent()?.join("orders.json")));
+        let last = || {
+            let text = std::fs::read_to_string(kept.as_ref()?).ok()?;
+            let folder = glyph_json::parse(&text).ok()?;
+            Opened::new(folder.get("folder").and_then(Json::str)?).ok()
+        };
+        let now = match orders {
+            Some(given) => Some(Opened::new(given)?),
+            None => last(),
+        };
+        Ok(Folder {
+            now: RwLock::new(now.map(Arc::new)),
+            kept,
+        })
+    }
+
+    pub fn get(&self) -> Option<Arc<Opened>> {
+        self.now.read().ok()?.clone()
+    }
+
+    /// The folder the page names, opened and kept.
+    pub fn open(&self, given: &str) -> Result<(), String> {
+        let opened = Arc::new(Opened::new(given)?);
+        if let Some(at) = &self.kept {
+            let said = Json::Obj(vec![("folder".into(), Json::Str(given.into()))]);
+            at.parent()
+                .map_or(Ok(()), std::fs::create_dir_all)
+                .and_then(|_| std::fs::write(at, glyph_json::stringify(&said) + "\n"))
+                .map_err(|e| format!("{}: {e}", at.display()))?;
+        }
+        *self.now.write().map_err(|e| e.to_string())? = Some(opened);
+        Ok(())
+    }
+}
+
 fn respond(out: &mut TcpStream, status: &str, ctype: &str, body: &[u8]) -> std::io::Result<()> {
     /* one write: a head and a body in two would wait on the peer's delayed ACK */
     let mut whole = format!("HTTP/1.1 {status}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: no-store\r\n\r\n",
@@ -150,7 +195,7 @@ fn respond(out: &mut TcpStream, status: &str, ctype: &str, body: &[u8]) -> std::
     out.write_all(&whole)
 }
 
-fn connection(stream: TcpStream, ctx: Arc<Context>, opened: Arc<Option<Opened>>, port: u16) {
+fn connection(stream: TcpStream, ctx: Arc<Context>, opened: Arc<Folder>, port: u16) {
     let Ok(read_half) = stream.try_clone() else {
         return;
     };
@@ -197,7 +242,7 @@ fn connection(stream: TcpStream, ctx: Arc<Context>, opened: Arc<Option<Opened>>,
         let path = target.split(['?', '#']).next().unwrap_or("/");
         /* the series on the served origin (EMS-004 ORD-0004) */
         let routed = series::answer(
-            opened.as_ref().as_ref(),
+            &opened,
             &series::Sent {
                 method,
                 path,
@@ -373,7 +418,7 @@ fn already_serving(port: u16) -> bool {
 }
 
 pub fn serve(port: u16, open: bool, orders: Option<&str>) -> i32 {
-    let opened = match orders.map(Opened::new).transpose() {
+    let opened = match Folder::new(orders) {
         Ok(o) => Arc::new(o),
         Err(e) => {
             eprintln!("--orders: {e}");

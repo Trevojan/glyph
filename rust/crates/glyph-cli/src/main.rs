@@ -56,6 +56,7 @@ mod app;
 mod coherence;
 mod repair;
 mod series;
+mod surface;
 
 fn main() {
     let argv: Vec<String> = std::env::args_os()
@@ -198,6 +199,7 @@ fn cli(argv: Vec<String>) {
         (None, false, None);
     let mut zip = false;
     let (mut repair_it, mut yes) = (false, false);
+    let (mut over, mut title): (Option<String>, Option<String>) = (None, None);
     let mut i = 0;
     while i < argv.len() {
         let a = argv[i].as_str();
@@ -226,6 +228,15 @@ fn cli(argv: Vec<String>) {
             // what a refused bundle offers, and its confirmation (EMS-002 ORD-0042)
             "--repair" => repair_it = true,
             "--yes" => yes = true,
+            // an Order saved over another, and a series started (EMS-004 ORD-0005)
+            "--over" => {
+                i += 1;
+                over = Some(argv.get(i).cloned().unwrap_or_default());
+            }
+            "--new-series" => {
+                i += 1;
+                title = Some(argv.get(i).cloned().unwrap_or_default());
+            }
             // the coherence between Orders, the Rust's alone (EMS-002 ORD-0040)
             "--check" => {
                 let (said, code) = coherence::check(argv.get(i + 1).map_or("", String::as_str));
@@ -244,6 +255,12 @@ fn cli(argv: Vec<String>) {
             _ => src.push(argv[i].clone()),
         }
         i += 1;
+    }
+    if let Some(title) = &title {
+        let said = surface::new_series(title, out_dir.as_deref().unwrap_or("."));
+        said.out.iter().for_each(|l| o.log(l));
+        said.err.iter().for_each(|l| o.error(l));
+        o.exit(said.code);
     }
     let mut input = src.join(" ");
 
@@ -299,6 +316,23 @@ fn cli(argv: Vec<String>) {
 
     if bundle {
         let dir = out_dir.clone().unwrap_or_else(|| ".".into());
+        /* an Order that has not started is written over in place, and the one
+        that replaces a started Order is answered whole (EM-2 c) */
+        let mut in_place = None;
+        let mut dir = dir;
+        if let Some(old) = &over {
+            match surface::over(Path::new(&dir), old, &input, yes) {
+                surface::Over::Said(said) => {
+                    said.out.iter().for_each(|l| o.log(l));
+                    said.err.iter().for_each(|l| o.error(l));
+                    o.exit(said.code);
+                }
+                surface::Over::InPlace(order, at) => {
+                    dir = at.to_string_lossy().into_owned();
+                    in_place = Some(order);
+                }
+            }
+        }
         /* a new Order of a series is open (ST-6 a) */
         let dir = match coherence::landing(Path::new(&dir)) {
             at if at == Path::new(&dir) => dir,
@@ -314,7 +348,9 @@ fn cli(argv: Vec<String>) {
             o.exit(2);
         }
         let next = coherence::next_number(Path::new(&dir));
-        let id = format!("ORD-{next:04}");
+        let id = in_place
+            .as_ref()
+            .map_or_else(|| format!("ORD-{next:04}"), |o| o.id.clone());
         let compiled = to_xml(&input, &opts, false).and_then(|xml| {
             Ok((
                 xml,
@@ -414,6 +450,7 @@ fn cli(argv: Vec<String>) {
             ..coherence::Order::default()
         };
         let mut home = coherence::home_for(Path::new(&dir));
+        home.orders.retain(|o| o.id != id);
         home.orders.push(new.clone());
         let fixes: Vec<_> = coherence::findings(&home, &new)
             .into_iter()
@@ -427,6 +464,9 @@ fn cli(argv: Vec<String>) {
                 "{id}: the claim does not match {}: nothing written.",
                 home.name
             ));
+            if in_place.is_some() {
+                o.exit(2);
+            }
             let codes: Vec<(&'static str, String)> =
                 fixes.iter().map(|f| (f.code, f.msg.clone())).collect();
             let said = repair::offer(&home, Path::new(&dir), &codes, &input, &id, repair_it, yes);
@@ -514,7 +554,19 @@ fn cli(argv: Vec<String>) {
                     std::fs::write(Path::new(&part).join(name), text)?;
                     bytes += text.len();
                 }
-                std::fs::rename(&part, &dest)
+                /* the Order written over stands aside until the new one is in */
+                let aside = join(&dir, &format!(".{id}.{}.old", std::process::id()));
+                let had = in_place.is_some() && Path::new(&dest).is_dir();
+                if had {
+                    std::fs::rename(&dest, &aside)?;
+                }
+                std::fs::rename(&part, &dest).inspect_err(|_| {
+                    let _ = std::fs::rename(&aside, &dest);
+                })?;
+                if had {
+                    std::fs::remove_dir_all(&aside)?;
+                }
+                Ok(())
             });
             if let Err(e) = wrote {
                 let _ = std::fs::remove_dir_all(&part);
@@ -528,7 +580,8 @@ fn cli(argv: Vec<String>) {
         }
         // outside a series the zip is the bundle; in one, it comes beside the
         // folder only with --zip (EMS-002 ORD-0009)
-        if !series || zip {
+        let beside = in_place.is_some() && Path::new(&join(&dir, &format!("{id}.zip"))).is_file();
+        if !series || zip || beside {
             let entries: Vec<(&str, &[u8])> = five
                 .iter()
                 .map(|(n, t)| (n.as_str(), t.as_bytes()))
@@ -537,6 +590,12 @@ fn cli(argv: Vec<String>) {
             let dest = join(&dir, &format!("{id}.zip"));
             if let Err(e) = std::fs::write(&dest, &packed) {
                 o.thrown("Error", Thrown(e.to_string()));
+            }
+            /* a loose Order laid out as its five files is one zip from here on */
+            for f in in_place.iter().flat_map(|had| &had.files) {
+                if !series && f != Path::new(&dest) {
+                    let _ = std::fs::remove_file(f);
+                }
             }
             o.log(&format!("{dest}  ({} bytes, 5 arquivos)", packed.len()));
         }
