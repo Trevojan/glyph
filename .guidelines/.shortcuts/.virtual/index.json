@@ -3930,11 +3930,11 @@
     },
     ".guidelines/.orders/EMS-003/README.md": {
       "nodes": [
-        ["n3284", "", 0, 8799, 1, 42, "7f0bdc00bae76100", "", ""],
-        ["n3285", "ems-003--the-2d-view", 0, 8799, 1, 42, "7f0bdc00bae76100", "95dabe02bcc2a400", "n3284"],
-        ["n3286", "the-open-order", 659, 1492, 11, 12, "7c5e16a882febe00", "23e91e106e30d600", "n3285"],
-        ["n3287", "the-queue", 1492, 2340, 23, 11, "dbb17846a9abad00", "3e9bcbf8aa2e5200", "n3285"],
-        ["n3288", "closed-orders", 2340, 8799, 34, 9, "373f1138c2dc3600", "1c378bf6625c38f8", "n3285"]
+        ["n3284", "", 0, 9005, 1, 44, "201f88d840d16c80", "", ""],
+        ["n3285", "ems-003--the-2d-view", 0, 9005, 1, 44, "201f88d840d16c80", "e0e26e4a53a86800", "n3284"],
+        ["n3286", "the-open-order", 659, 1698, 11, 14, "3b7b61e0510fc400", "454c7480e59e2000", "n3285"],
+        ["n3287", "the-queue", 1698, 2546, 25, 11, "dbb17846a9abad00", "3e9bcbf8aa2e5200", "n3285"],
+        ["n3288", "closed-orders", 2546, 9005, 36, 9, "373f1138c2dc3600", "1c378bf6625c38f8", "n3285"]
       ]
     },
     ".guidelines/.orders/EMS-003/queued/ORD-0006/ORD-0006.hgml": {
@@ -4025,12 +4025,12 @@
     },
     ".guidelines/.orders/EMS-004/README.md": {
       "nodes": [
-        ["n4275", "", 0, 10277, 1, 151, "dcd42a4084cc7e00", "", ""],
-        ["n4276", "ems-004--the-explorer", 0, 10277, 1, 151, "dcd42a4084cc7e00", "937162b61a79d400", "n4275"],
-        ["n4277", "the-open-order", 691, 7998, 13, 93, "ee82c636d5a91c00", "80b4edb87ea76400", "n4276"],
-        ["n4278", "the-queue", 7998, 8993, 106, 17, "633ff5b84700fc00", "4958a93ef10dfce0", "n4276"],
-        ["n4279", "the-version-computed-at-once", 8993, 10253, 123, 26, "6edcae1802e89680", "3e3d788c3eedb600", "n4276"],
-        ["n4280", "closed-orders", 10253, 10277, 149, 3, "4e1ab5a06a521e00", "867600c89167fe00", "n4276"]
+        ["n4275", "", 0, 10462, 1, 152, "ad00fd087674f400", "", ""],
+        ["n4276", "ems-004--the-explorer", 0, 10462, 1, 152, "ad00fd087674f400", "337705748a8d5800", "n4275"],
+        ["n4277", "the-open-order", 691, 8183, 13, 94, "d8591e8077b9d800", "13c6ef5862d00c00", "n4276"],
+        ["n4278", "the-queue", 8183, 9178, 107, 17, "633ff5b84700fc00", "4958a93ef10dfce0", "n4276"],
+        ["n4279", "the-version-computed-at-once", 9178, 10438, 124, 26, "6edcae1802e89680", "3e3d788c3eedb600", "n4276"],
+        ["n4280", "closed-orders", 10438, 10462, 150, 3, "4e1ab5a06a521e00", "867600c89167fe00", "n4276"]
       ]
     },
     ".guidelines/.orders/EMS-004/drafts/ORD-0001.pgml": {
@@ -5163,8 +5163,8 @@
     },
     ".guidelines/.plan/README.md": {
       "nodes": [
-        ["n1142", "", 0, 37703, 1, 408, "634863502414fe00", "", ""],
-        ["n1143", "plano--o-que-vem-a-seguir", 0, 37703, 1, 408, "634863502414fe00", "cbf20e70400adf00", "n1142"],
+        ["n1142", "", 0, 36628, 1, 404, "3d779f400e917680", "", ""],
+        ["n1143", "plano--o-que-vem-a-seguir", 0, 36628, 1, 404, "3d779f400e917680", "b33c4650087e0900", "n1142"],
         ["n1144", "autorizado-pelo-regente-ainda-não-construído", 217, 22991, 7, 268, "0ece800006792000", "6c535c10c4e21600", "n1143"],
         ["n1870", "0-caminhos-virtuais--guidelinesshortcutsvirtual--construído-as-sete-camadas-pela-ems-002", 269, 5363, 9, 81, "da71f09e759c7600", "cb44836834464e80", "n1144"],
         ["n1146", "1-section-de-cabeçalho-irmã-do-schema--decidido-faltando-fazer", 5363, 6025, 90, 13, "29a759a8aecd1500", "f13677d632797d00", "n1144"],
@@ -5173,14 +5173,14 @@
         ["n1149", "5-o-glyph-em-rust--a-série-ems-001", 9831, 22991, 133, 142, "eb6b43c00925e200", "6843f38ca60df200", "n1144"],
         ["n3146", "a-trilha-até-o-explorer-final", 12468, 20067, 174, 57, "55a03810f6352a80", "becbd6a6fc821c80", "n1149"],
         ["n3147", "a-fila-de-antes-do-portão", 20067, 22991, 231, 44, "63fa9fce3adbe200", "255ad2dcb0b2e400", "n1149"],
-        ["n1150", "aberto-esperando-o-regente", 22991, 33956, 275, 79, "893e4770b52d3100", "f6eafb2635ba4400", "n1143"],
-        ["n4343", "open-after-the-answers-of-2026-12-10", 23868, 27996, 293, 21, "ff70297853d02c00", "6b2f2f00334b1b20", "n1150"],
-        ["n3039", "os-dois-itens-dos-caminhos-virtuais", 27996, 28292, 314, 7, "af5baff8e545a880", "2661b508a96ce000", "n1150"],
-        ["n3040", "duas-medições-devidas-e-nenhuma-tem-instrumento-escrito", 28292, 29644, 321, 10, "4da84a305b4b3400", "dec23cd845112e00", "n1150"],
-        ["n3043", "pendências-de-registro-sem-casa-hoje", 29644, 30712, 331, 13, "1e3de714c0ea1800", "39550bfca33efc00", "n1150"],
-        ["n3044", "o-resto", 30712, 33956, 344, 10, "ac482c3809870600", "dbad8b260db8c400", "n1150"],
-        ["n1151", "adiado-por-decisão-não-por-esquecimento", 33956, 37145, 354, 46, "30a1687e7d96c580", "bfbcde2e1b43a900", "n1143"],
-        ["n3045", "reaberto-por-decisão", 37145, 37703, 400, 9, "b4a3f77e80503400", "079763f80c948a00", "n1143"]
+        ["n1150", "aberto-esperando-o-regente", 22991, 32881, 275, 75, "7587fdfc59fc9000", "4e2d6ebeb4ecca00", "n1143"],
+        ["n4343", "open-after-the-answers-of-2026-12-10", 23868, 26921, 293, 17, "ae9960e0e0038800", "f11ddd4868adec00", "n1150"],
+        ["n3039", "os-dois-itens-dos-caminhos-virtuais", 26921, 27217, 310, 7, "af5baff8e545a880", "2661b508a96ce000", "n1150"],
+        ["n3040", "duas-medições-devidas-e-nenhuma-tem-instrumento-escrito", 27217, 28569, 317, 10, "4da84a305b4b3400", "dec23cd845112e00", "n1150"],
+        ["n3043", "pendências-de-registro-sem-casa-hoje", 28569, 29637, 327, 13, "1e3de714c0ea1800", "39550bfca33efc00", "n1150"],
+        ["n3044", "o-resto", 29637, 32881, 340, 10, "ac482c3809870600", "dbad8b260db8c400", "n1150"],
+        ["n1151", "adiado-por-decisão-não-por-esquecimento", 32881, 36070, 350, 46, "30a1687e7d96c580", "bfbcde2e1b43a900", "n1143"],
+        ["n3045", "reaberto-por-decisão", 36070, 36628, 396, 9, "b4a3f77e80503400", "079763f80c948a00", "n1143"]
       ]
     },
     ".guidelines/.plan/README.md.template": {
@@ -5240,14 +5240,14 @@
     },
     ".guidelines/.shortcuts/README.md": {
       "nodes": [
-        ["n1153", "", 0, 15262, 1, 89, "96492d26373ec000", "", ""],
-        ["n1154", "atalhos--comece-por-aqui", 0, 15262, 1, 89, "96492d26373ec000", "7a2fc418d2baa500", "n1153"],
-        ["n1155", "onde-estou", 442, 9212, 11, 14, "dbe9c92c8894f800", "40b2fd409615d680", "n1154"],
-        ["n1156", "os-sete-eixos", 9212, 10496, 25, 12, "00a4eb3c6cea0200", "120c4ce40f60fc00", "n1154"],
-        ["n1157", "o-mapa-do-motor-em-cinco-linhas", 10496, 11441, 37, 12, "fef2a4f026f43a00", "b0d1ba46f3be8000", "n1154"],
-        ["n1158", "os-documentos-que-mais-se-consulta", 11441, 13526, 49, 19, "8f437238ec9aa800", "1d1dc5788fc11000", "n1154"],
-        ["n1159", "os-outros-documentos", 13526, 14914, 68, 16, "64d35eac63761200", "35cfc74863da0e40", "n1154"],
-        ["n1160", "vocabulário-do-projeto", 14914, 15262, 84, 6, "b895f5b69b891000", "f6cb060882a72600", "n1154"]
+        ["n1153", "", 0, 15573, 1, 89, "29a26c5841da9a00", "", ""],
+        ["n1154", "atalhos--comece-por-aqui", 0, 15573, 1, 89, "29a26c5841da9a00", "45aae8fc6d205a80", "n1153"],
+        ["n1155", "onde-estou", 442, 9523, 11, 14, "2b784a842e5c5400", "2da99658e4ff8800", "n1154"],
+        ["n1156", "os-sete-eixos", 9523, 10807, 25, 12, "00a4eb3c6cea0200", "120c4ce40f60fc00", "n1154"],
+        ["n1157", "o-mapa-do-motor-em-cinco-linhas", 10807, 11752, 37, 12, "fef2a4f026f43a00", "b0d1ba46f3be8000", "n1154"],
+        ["n1158", "os-documentos-que-mais-se-consulta", 11752, 13837, 49, 19, "8f437238ec9aa800", "1d1dc5788fc11000", "n1154"],
+        ["n1159", "os-outros-documentos", 13837, 15225, 68, 16, "64d35eac63761200", "35cfc74863da0e40", "n1154"],
+        ["n1160", "vocabulário-do-projeto", 15225, 15573, 84, 6, "b895f5b69b891000", "f6cb060882a72600", "n1154"]
       ]
     },
     ".guidelines/.shortcuts/regency.json": {

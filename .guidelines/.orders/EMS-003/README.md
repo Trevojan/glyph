@@ -17,8 +17,10 @@ No Order of the series is open. `ORD-0006` waits for steps 2, 3 and 11 of the tr
 Order with its name and the `relates` of its manifest, and an open series of the Explorer shows
 its list or its plane, each Order a node that loads into the source and each declared edge a
 connector of its kind. `SF-10` counts them against the bundles: 66 Orders and 9 edges, all of the
-edges in the six Orders bundled since the claim entered the manifest. The positions wait for PV-1
-to PV-3 of [`INTAKE-2D-VIEW.md`](../INTAKE-2D-VIEW.md) §7.
+edges in the six Orders bundled since the claim entered the manifest. The positions are
+built as `825e48b` (2026-12-26, PV-1 a, PV-2 a and PV-3 a): a node is moved on the plane, and its
+place is kept in the `EMS.json` of the series or in the front-matter of a loose Order, as
+[`INTAKE-2D-VIEW.md`](../INTAKE-2D-VIEW.md) §8 says. It waits for the Regent's review.
 
 ## The queue
 

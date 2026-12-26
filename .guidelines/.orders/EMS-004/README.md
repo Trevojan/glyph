@@ -83,15 +83,16 @@ is built ahead of its bundle and committed as `0401ebf` (2026-12-23, on the same
 conventions of its series, emits it, and offers *Move to*, *Add to EMS*, *Move to category* and *Remove* under
 `-Repair-`, each shown before it is confirmed. `GET /orders` answers the NEM and the repair queue
 for it. The categories it reads are committed as `96e6ea5`
-([`INTAKE-ORDER-STATES.md`](../INTAKE-ORDER-STATES.md) §8). Starting an EMS, saving an edited Order, the folder the installed app opens and the
-drafts are the four questions of [`INTAKE-EMS-SURFACE.md`](../INTAKE-EMS-SURFACE.md) §3, and they
-keep the Order out of *open* (OR-3 a).
+([`INTAKE-ORDER-STATES.md`](../INTAKE-ORDER-STATES.md) §8). The answers of 2026-12-26 to [`INTAKE-EMS-SURFACE.md`](../INTAKE-EMS-SURFACE.md) §3
+are built too: a new Order lands in `open/`, as `dee3982` (ST-6 a), and a series is started, an
+Order saved, the folder named once and the drafts kept, as `ad38352` (EM-1 a, EM-2 c, EM-3 a,
+EM-4 b). It is bundled once he confirms the draft.
 
 [`ORD-0006`](drafts/ORD-0006.pgml), the screens' points, is drafted, and is built ahead of its
 bundle and of `ORD-0005`, committed as `ed445e6` (2026-12-24, on the same word): the dark theme
 in the palette of the conventions, held by `SF-09`, and the `def` of each command whole in the
 vocabulary and on the hover, by the call `defs`, the Rust only. SC-1 a and SC-2 a ask no new
-code. The light theme is SC-5 of [`INTAKE-FRONTEND.md`](../INTAKE-FRONTEND.md) §8.
+code. The page has one theme, as `be4c22b` (2026-12-26, SC-5 a of [`INTAKE-FRONTEND.md`](../INTAKE-FRONTEND.md) §8).
 
 [`ORD-0007`](drafts/ORD-0007.pgml), the PIN selector, is drafted, and the part no question blocks
 is built ahead of its bundle and of `ORD-0005`, committed as `8e5ac51` (2026-12-24, on the same
@@ -99,9 +100,9 @@ word), the Rust only: what each PIN pins, `ask PinWithoutForm` and `ask PinMatch
 call `pins` and the hover in the source editor, and `pin_on` and `pin_off` on the plane. The
 hover stands on the plane too, by `91f53d5`, and in VS Code, by `22c2c53` (2026-12-25): `glyph
 --lsp` is the language server, over `glyph-json` and no crate, and the extension starts it. The
-`id`, the limit and the `ref` on the `<pin>` are PY-1 to PY-3 of
-[`INTAKE-PIN-SELECTOR.md`](../INTAKE-PIN-SELECTOR.md) §9, and keep the Order out of *open*
-(OR-3 a).
+`id`, the limit and the `ref` on the `<pin>` are built as `52e1ea6` (2026-12-26, PY-1 a, PY-2 a
+and PY-3 a of [`INTAKE-PIN-SELECTOR.md`](../INTAKE-PIN-SELECTOR.md), §10). It is bundled once he
+confirms the draft.
 
 ## The queue
 
