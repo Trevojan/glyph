@@ -200,7 +200,7 @@ about 59% more XML.
 
 ### Orders — `--bundle`, `--check`, `--repair`
 
-Orders live in series, `.guidelines/.orders/EMS-###/ORD-####/`, numbered like
+Orders live in series, `.guidelines/.orders/EMS-###/`, each in a folder `ORD-####/`, numbered like
 ADRs: the next number is the highest `ORD-####` in that series plus one, and the
 count restarts in each series. Each Order carries the four formats and a
 manifest (`ORD-####.pgml` `.xml` `.json` `.hgml` `.manifest.json`). Outside a
@@ -229,8 +229,8 @@ A series says its category in its `EMS.json`, `"state"`: `open`, `on-hold`, `rew
 `closed`; `--check` refuses any other, and `--repair --apply EMS-### --to <category>`
 writes it. An Order's category is its folder inside the series or `NEM/` — `open/`,
 `on-hold/`, `rework/`, and `queued/`, which is open — and the closed ones stand at the
-top. `--bundle --out EMS-###/open` makes the folder, and the number counts every
-category.
+top. The Rust `--bundle --out EMS-###` writes into `open/`, `--out EMS-###/<category>`
+into that one, and the number counts every category; closing an Order moves its folder up.
 Each act shows what it would write and writes nothing until `--yes`.
 
 `emitted` in the manifest is `SOURCE_DATE_EPOCH` when that variable exists, and

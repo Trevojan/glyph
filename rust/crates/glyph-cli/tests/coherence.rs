@@ -72,7 +72,7 @@ fn a_claim_that_matches_is_written_as_relates() {
     series(&dir, "EMS-005", "EMS-005", &version());
     let first = bundle(&dir, "EMS-005", "[block'ORD-0001-first' [ref'EMS']]");
     assert_eq!(first.status.code(), Some(0), "{}", said(&first.stderr));
-    let m = manifest(&dir, "EMS-005/ORD-0001/ORD-0001.manifest.json");
+    let m = manifest(&dir, "EMS-005/open/ORD-0001/ORD-0001.manifest.json");
     let relates = m.get("relates").and_then(Json::arr).expect("relates");
     assert_eq!(relates.len(), 1);
     assert_eq!(relates[0].s("order"), "EMS");
@@ -85,7 +85,7 @@ fn a_claim_that_matches_is_written_as_relates() {
         "[block'ORD-0002-second' [ovr[ref'ORD-0001'],'it was wrong'] [drvf[ref'ORD-0001']]]",
     );
     assert_eq!(second.status.code(), Some(0), "{}", said(&second.stderr));
-    let m = manifest(&dir, "EMS-005/ORD-0002/ORD-0002.manifest.json");
+    let m = manifest(&dir, "EMS-005/open/ORD-0002/ORD-0002.manifest.json");
     let relates = m.get("relates").and_then(Json::arr).expect("relates");
     let pairs: Vec<(&str, &str, &str)> = relates
         .iter()
@@ -115,12 +115,15 @@ fn an_order_with_no_claim_is_bundled_as_before_and_asked_by_the_check() {
     let out = bundle(&dir, "EMS-005", "[block'ORD-0001-x' [crit'x']]");
     assert_eq!(out.status.code(), Some(0));
     assert_eq!(said(&out.stderr), "");
-    let m = manifest(&dir, "EMS-005/ORD-0001/ORD-0001.manifest.json");
+    let m = manifest(&dir, "EMS-005/open/ORD-0001/ORD-0001.manifest.json");
     assert!(m.get("relates").is_none(), "no claim, no relates");
     let check = glyph(&dir, &["--check", "."]);
     let text = said(&check.stdout);
     assert_eq!(check.status.code(), Some(0), "an ask is no refusal: {text}");
-    assert!(text.contains("ask  EMS-005/ORD-0001  Unclaimed"), "{text}");
+    assert!(
+        text.contains("ask  EMS-005/open/ORD-0001  Unclaimed"),
+        "{text}"
+    );
 }
 
 /// Each mismatch refuses the bundle, writes nothing, and names its code.
@@ -240,9 +243,9 @@ fn the_check_holds_the_engine_and_the_cycle_of_supersession() {
             "--ast",
         ],
     );
-    fs::write(dir.join("EMS-005/ORD-0001/ORD-0001.json"), &ast.stdout).expect("the AST");
+    fs::write(dir.join("EMS-005/open/ORD-0001/ORD-0001.json"), &ast.stdout).expect("the AST");
     // and the second says it was bundled with another engine
-    let at = dir.join("EMS-005/ORD-0002/ORD-0002.manifest.json");
+    let at = dir.join("EMS-005/open/ORD-0002/ORD-0002.manifest.json");
     let text = fs::read_to_string(&at).expect("the manifest");
     fs::write(&at, text.replace(&version(), "0.0.0.01")).expect("the manifest");
 
@@ -250,15 +253,15 @@ fn the_check_holds_the_engine_and_the_cycle_of_supersession() {
     let text = said(&check.stdout);
     assert_eq!(check.status.code(), Some(1), "{text}");
     assert!(
-        text.contains("fix  EMS-005/ORD-0001  SupersessionCycle — ORD-0001 supersedes itself through ORD-0001 → ORD-0002 → ORD-0001"),
+        text.contains("fix  EMS-005/open/ORD-0001  SupersessionCycle — ORD-0001 supersedes itself through ORD-0001 → ORD-0002 → ORD-0001"),
         "{text}"
     );
     assert!(
-        text.contains("fix  EMS-005/ORD-0002  SupersessionCycle"),
+        text.contains("fix  EMS-005/open/ORD-0002  SupersessionCycle"),
         "{text}"
     );
     assert!(
-        !text.contains("EMS-005/ORD-0002  ClaimEmsEngine"),
+        !text.contains("EMS-005/open/ORD-0002  ClaimEmsEngine"),
         "the engine is the configuration's, which only [ref'EMS'] claims: {text}"
     );
     assert!(text.contains("2 fix, 0 ask"), "{text}");
@@ -274,14 +277,14 @@ fn the_engine_of_a_claim_to_its_series_is_the_configurations() {
             .code(),
         Some(0)
     );
-    let at = dir.join("EMS-005/ORD-0001/ORD-0001.manifest.json");
+    let at = dir.join("EMS-005/open/ORD-0001/ORD-0001.manifest.json");
     let text = fs::read_to_string(&at).expect("the manifest");
     fs::write(&at, text.replace(&version(), "0.0.0.01")).expect("the manifest");
     let check = glyph(&dir, &["--check", "."]);
     let text = said(&check.stdout);
     assert_eq!(check.status.code(), Some(1), "{text}");
     assert!(
-        text.contains("fix  EMS-005/ORD-0001  ClaimEmsEngine"),
+        text.contains("fix  EMS-005/open/ORD-0001  ClaimEmsEngine"),
         "{text}"
     );
 }
@@ -305,7 +308,7 @@ fn the_closed_orders_are_read_as_emitted() {
             .code(),
         Some(0)
     );
-    let at = dir.join("EMS-005/ORD-0002/ORD-0002.manifest.json");
+    let at = dir.join("EMS-005/open/ORD-0002/ORD-0002.manifest.json");
     let text = fs::read_to_string(&at).expect("the manifest");
     let from = text.find("\"emitted\": \"").expect("emitted") + 12;
     let text = format!(
@@ -378,7 +381,13 @@ fn a_series_counts_the_orders_of_every_category() {
     ] {
         let run = bundle(&dir, into, &format!("[block'ORD-000{n}-x' [ref'EMS']]"));
         assert_eq!(run.status.code(), Some(0), "{into}: {}", said(&run.stderr));
-        let m = manifest(&dir, &format!("{into}/ORD-000{n}/ORD-000{n}.manifest.json"));
+        /* the top of a series holds what is closed: a new Order is open (ST-6 a) */
+        let at = if into == "EMS-005" {
+            "EMS-005/open"
+        } else {
+            into
+        };
+        let m = manifest(&dir, &format!("{at}/ORD-000{n}/ORD-000{n}.manifest.json"));
         assert_eq!(
             m.get("configuration").map(|c| c.s("of")),
             Some("EMS-005"),
@@ -388,6 +397,7 @@ fn a_series_counts_the_orders_of_every_category() {
     let check = glyph(&dir, &["--check", "."]);
     assert_eq!(check.status.code(), Some(0), "{}", said(&check.stdout));
     assert!(said(&check.stdout).contains("6 Orders under ., 6 held"));
+    assert!(!dir.join("EMS-005/ORD-0001").exists());
 
     /* from inside the category folder, as from above it */
     fs::write(dir.join("s.pgml"), "[block'ORD-0007-x' [ref'EMS']]").expect("the source");

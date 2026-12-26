@@ -337,6 +337,16 @@ pub fn home_dir(dir: &Path) -> PathBuf {
     }
 }
 
+/// Where an Order bundled into `dir` is written: the `open/` of a series, whose
+/// top holds what is closed (ST-6 a), and `dir` itself otherwise.
+pub fn landing(dir: &Path) -> PathBuf {
+    if is_series(&name_of(dir)) && dir.is_dir() {
+        dir.join("open")
+    } else {
+        dir.to_path_buf()
+    }
+}
+
 /// The directory `dir`, named `name`, as a home: a category folder belongs to
 /// the directory above it.
 pub fn home_at(dir: &Path, name: &str, shown: &str) -> Home {

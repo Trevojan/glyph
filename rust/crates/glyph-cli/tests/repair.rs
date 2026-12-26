@@ -158,7 +158,7 @@ fn an_order_moves_to_the_series_its_configuration_names_and_takes_its_number() {
     );
     let run = glyph(
         &dir,
-        &["--repair", ".", "--apply", "EMS-005/ORD-0001", "--yes"],
+        &["--repair", ".", "--apply", "EMS-005/open/ORD-0001", "--yes"],
     );
     let out = said(&run.stdout);
     assert_eq!(run.status.code(), Some(0), "{}", said(&run.stderr));
@@ -170,9 +170,9 @@ fn an_order_moves_to_the_series_its_configuration_names_and_takes_its_number() {
         out.contains("  + [block'ORD-0002-here' [ref'EMS']]"),
         "{out}"
     );
-    let src = fs::read_to_string(dir.join("EMS-007/ORD-0002/ORD-0002.pgml")).expect("moved");
+    let src = fs::read_to_string(dir.join("EMS-007/open/ORD-0002/ORD-0002.pgml")).expect("moved");
     assert_eq!(src, "[block'ORD-0002-here' [ref'EMS']]");
-    assert!(!dir.join("EMS-005/ORD-0001").exists());
+    assert!(!dir.join("EMS-005/open/ORD-0001").exists());
 }
 
 #[test]
@@ -187,12 +187,13 @@ fn a_block_the_series_does_not_declare_is_renamed_in_place() {
     assert!(out.contains("proposes EMS-005"), "{out}");
     let run = glyph(
         &dir,
-        &["--repair", ".", "--apply", "EMS-005/ORD-0001", "--yes"],
+        &["--repair", ".", "--apply", "EMS-005/open/ORD-0001", "--yes"],
     );
     assert_eq!(run.status.code(), Some(0), "{}", said(&run.stderr));
-    let src = fs::read_to_string(dir.join("EMS-005/ORD-0002/ORD-0002.pgml")).expect("re-bundled");
+    let src =
+        fs::read_to_string(dir.join("EMS-005/open/ORD-0002/ORD-0002.pgml")).expect("re-bundled");
     assert_eq!(src, "[block'ORD-0002-first' [ref'EMS']]");
-    assert!(!dir.join("EMS-005/ORD-0001").exists());
+    assert!(!dir.join("EMS-005/open/ORD-0001").exists());
     assert_eq!(glyph(&dir, &["--check", "."]).status.code(), Some(0));
 }
 

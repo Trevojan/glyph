@@ -120,6 +120,21 @@ fn undo_bundle(dir: &Path, stdout: &str, epoch: Option<&str>) -> String {
         .join("\n")
 }
 
+/// The JS writes a new Order of a series at its top, and the Rust into `open/`
+/// (EMS-004 ORD-0005, ST-6 a): each `open/` lifted into the series above it.
+fn lift_open(dir: &Path) {
+    for series in fs::read_dir(dir).expect("the folder").flatten() {
+        let open = series.path().join("open");
+        if !series.file_name().to_string_lossy().starts_with("EMS-") || !open.is_dir() {
+            continue;
+        }
+        for e in fs::read_dir(&open).expect("open/").flatten() {
+            fs::rename(e.path(), series.path().join(e.file_name())).expect("lifted");
+        }
+        fs::remove_dir(&open).expect("open/ is empty");
+    }
+}
+
 #[test]
 fn every_recorded_run_answers_the_same_bytes() {
     let cases = module("cli").a("cases");
@@ -167,8 +182,8 @@ fn every_recorded_run_answers_the_same_bytes() {
                     .get("env")
                     .and_then(|e| e.get("SOURCE_DATE_EPOCH"))
                     .and_then(Json::str);
-                out.stdout =
-                    undo_bundle(&dir, &String::from_utf8_lossy(&out.stdout), epoch).into_bytes();
+                let undone = undo_bundle(&dir, &String::from_utf8_lossy(&out.stdout), epoch);
+                out.stdout = oracle::known::landing(&undone).into_bytes();
             }
             let said = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
             let at = format!(
@@ -204,6 +219,7 @@ fn every_recorded_run_answers_the_same_bytes() {
                 ));
             }
         }
+        lift_open(&dir);
         let mut got = Vec::new();
         tree(&dir, "", &mut got);
         let want: Vec<(String, Option<Vec<u8>>)> = c

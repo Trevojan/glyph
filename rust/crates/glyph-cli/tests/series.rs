@@ -219,7 +219,7 @@ fn the_reads_answer_the_folder_as_it_is_on_disk() {
         .iter()
         .filter_map(Json::str)
         .collect();
-    assert_eq!(held, ["ORD-0001"]);
+    assert_eq!(held, ["open/ORD-0001"]);
 
     /* the category of a series, and the Orders of a category folder by their path */
     let states: Vec<Option<&str>> = all
@@ -270,9 +270,9 @@ fn the_reads_answer_the_folder_as_it_is_on_disk() {
         }
     }
 
-    let (_, o1) = get(app.port, "/orders/EMS-004/ORD-0001");
+    let (_, o1) = get(app.port, "/orders/EMS-004/open/ORD-0001");
     let files = o1.get("files").expect("files");
-    let on_disk = tree(&dir.join("ORD-0001"));
+    let on_disk = tree(&dir.join("open/ORD-0001"));
     assert!(!on_disk.is_empty());
     for (name, bytes) in &on_disk {
         assert_eq!(
@@ -401,8 +401,11 @@ fn the_list_carries_nem_and_the_repair_queue() {
             .expect("the CLI runs");
         assert!(out.status.success(), "{out:?}");
     }
-    std::fs::rename(folder.join("EMS-004/ORD-0002"), folder.join("NEM/ORD-0002"))
-        .expect("the stray");
+    std::fs::rename(
+        folder.join("EMS-004/open/ORD-0002"),
+        folder.join("NEM/ORD-0002"),
+    )
+    .expect("the stray");
 
     let app = serve(&scratch, Some(&folder));
     let nem = |j: &Json| -> Vec<String> {
@@ -445,14 +448,17 @@ fn the_list_carries_nem_and_the_repair_queue() {
     let q = |yes: bool| format!(r#"{{"apply":"{path}","to":"EMS-004","yes":{yes}}}"#);
     let dry = post(app.port, "repair", &q(false));
     assert_eq!(dry.get("code").and_then(Json::num), Some(0.0), "{dry:?}");
-    assert!(!folder.join("EMS-004/ORD-0002").exists(), "a dry run wrote");
+    assert!(
+        !folder.join("EMS-004/open/ORD-0002").exists(),
+        "a dry run wrote"
+    );
     let moved = post(app.port, "repair", &q(true));
     assert_eq!(
         moved.get("code").and_then(Json::num),
         Some(0.0),
         "{moved:?}"
     );
-    assert!(folder.join("EMS-004/ORD-0002").is_dir() && !folder.join("NEM/ORD-0002").exists());
+    assert!(folder.join("EMS-004/open/ORD-0002").is_dir() && !folder.join("NEM/ORD-0002").exists());
     let (_, after) = get(app.port, "/orders");
     assert_eq!(after.get("repair"), Some(&Json::Arr(Vec::new())));
     drop(app);

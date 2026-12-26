@@ -10,7 +10,7 @@
 
 use crate::coherence::{
     CATEGORIES, Home, Order, Unfit, field, findings, home_dir, home_for, homes_under, is_held,
-    is_series, name_of, next_number, order_named, unfit_series, with_state,
+    is_series, landing, name_of, next_number, order_named, unfit_series, with_state,
 };
 use glyph_json::{Json, stringify_indent};
 use std::path::{Path, PathBuf};
@@ -334,7 +334,7 @@ pub fn offer(
     let dest = proposal(&root, home, here, codes);
     let new = format!("ORD-{:04}", next_number(&dest));
     let adapted = adapt(src, id, &new, &dest);
-    let there = dest.to_string_lossy().replace('\\', "/");
+    let there = landing(&dest).to_string_lossy().replace('\\', "/");
     if !repair {
         said.err.push(format!(
             "repair: run again with --repair to bundle it into {there} instead, adapted to it."
@@ -523,16 +523,16 @@ pub fn run(args: &[String]) -> Said {
     };
     let new = format!("ORD-{:04}", next_number(&dest));
     let adapted = adapt(src, &o.id, &new, &dest);
-    let landing = home_for(&dest).orders;
+    let holds = home_for(&dest).orders;
     said.out.push(format!(
         "moves {} to {}/{new}, adapted to it, and removes it from where it is: {}. A move rewrites the Order; confirm only what the Regent has seen.",
         o.shown,
-        shown(&root, &dest),
+        shown(&root, &landing(&dest)),
         names.join(", ")
     ));
     said.out.extend(difference(src, &adapted));
     for c in o.claims.iter().filter(|c| order_named(&c.order)) {
-        if !landing.iter().any(|x| x.id == c.order) {
+        if !holds.iter().any(|x| x.id == c.order) {
             said.out.push(format!(
                 "  [ref'{}'] ({}) will not resolve in {}",
                 c.order,
@@ -565,7 +565,7 @@ pub fn run(args: &[String]) -> Said {
         said.err.push(format!(
             "glyph --repair: {} is bundled in {}, and the one where it was is not removed: {err}",
             o.shown,
-            shown(&root, &dest)
+            shown(&root, &landing(&dest))
         ));
         said.code = 2;
         return said;
@@ -574,7 +574,7 @@ pub fn run(args: &[String]) -> Said {
     said.out.push(format!(
         "moved {} to {}/{new}",
         o.shown,
-        shown(&root, &dest)
+        shown(&root, &landing(&dest))
     ));
     said
 }

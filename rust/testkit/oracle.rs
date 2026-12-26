@@ -751,6 +751,14 @@ pub mod known {
             .join("\n")
     }
 
+    /// EMS-004 ORD-0005, the Rust only (ST-6 a): a new Order of a series lands
+    /// in its `open/`, and the JS writes it at the top. The undo in the line a
+    /// bundle prints.
+    pub fn landing(rust: &str) -> String {
+        rust.replace("/open/ORD-", "/ORD-")
+            .replace("\\open\\ORD-", "\\ORD-")
+    }
+
     /// The burn of a fence (EMS-002 ORD-0045, the Rust only by F3 b): the
     /// Rust writes the open fence carrying what it holds — `[raw]` body
     /// `[/raw]`, `[logic-name]` its rules `[/logic]` — where the JS writes

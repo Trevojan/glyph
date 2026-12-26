@@ -4796,15 +4796,15 @@ function runPluginBundleChecks() {
 
     const rust = plugin("[block'ORD-0001-a' [ref'EMS']]", series, { GLYPH_BIN: bin });
     let man = null;
-    try { man = JSON.parse(fsx.readFileSync(px.join(series, "ORD-0001", "ORD-0001.manifest.json"), "utf8")); } catch (e) { /* none */ }
-    ok("PB-04", "the installed glyph writes the series bundle, and its manifest carries the claim as relates",
+    try { man = JSON.parse(fsx.readFileSync(px.join(series, "open", "ORD-0001", "ORD-0001.manifest.json"), "utf8")); } catch (e) { /* none */ }
+    ok("PB-04", "the installed glyph writes the series bundle into open/, and its manifest carries the claim as relates",
        rust.status !== 0 ? "exit " + rust.status + ": " + rust.stderr.trim()
          : !man || !Array.isArray(man.relates) || man.relates[0].order !== "EMS" ? "manifest: " + JSON.stringify(man) : null);
 
     const bad = plugin("[block'ORD-0002-b' [ref'nem']]", series, { GLYPH_BIN: bin });
     ok("PB-05", "a claim the series does not answer is refused through the plugin, and nothing is written",
        bad.status !== 2 || !/\[fix\] NemOutsideNem/.test(bad.stderr) ? "exit " + bad.status + ": " + bad.stderr.trim()
-         : fsx.existsSync(px.join(series, "ORD-0002")) ? "ORD-0002 was written" : null);
+         : fsx.existsSync(px.join(series, "open", "ORD-0002")) ? "ORD-0002 was written" : null);
 
     const loose = plugin("[block'x' [ref'EMS']]", flat, { GLYPH_BIN: px.join(tmp, "nowhere.exe") });
     ok("PB-06", "a bundle outside a series stays the JS's, with no installed glyph needed",

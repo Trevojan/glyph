@@ -299,6 +299,11 @@ fn cli(argv: Vec<String>) {
 
     if bundle {
         let dir = out_dir.clone().unwrap_or_else(|| ".".into());
+        /* a new Order of a series is open (ST-6 a) */
+        let dir = match coherence::landing(Path::new(&dir)) {
+            at if at == Path::new(&dir) => dir,
+            _ => join(&dir, "open"),
+        };
         /* the category folder of a series or of NEM belongs to the directory
         above it, and is made by the first Order it holds (ST-1 a) */
         let home_dir = coherence::home_dir(Path::new(&dir));

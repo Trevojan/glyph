@@ -12,7 +12,7 @@ waits for the Regent to read it, and `--bundle` carries it into every Order bund
 
 ## The open Order
 
-[`ORD-0001`](ORD-0001/ORD-0001.xml), the way back through the relay, is open: the Regent
+[`ORD-0001`](open/ORD-0001/ORD-0001.xml), the way back through the relay, is open: the Regent
 confirmed its draft on 2026-12-10, and the Rust `--bundle` wrote it from
 [`drafts/ORD-0001.pgml`](drafts/ORD-0001.pgml) with the series' `EMS.json` inside, one `ask`,
 the `UnboundReference` of its `[ref'EMS']`, the claim the manifest answers in `relates`.
