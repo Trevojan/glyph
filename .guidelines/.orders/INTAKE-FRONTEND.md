@@ -197,3 +197,5 @@ with `--text:#23212b`, `--text-dim:#4d4959` and `--muted:#6d6879`, which are gre
 
 **The session's recommendation:** a. U1 asks for a black background with no exception, and one
 theme is one palette to hold.
+
+**Answered on 2026-12-26:** a. The stylesheet has one theme, held by `SF-09`.

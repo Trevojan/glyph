@@ -160,3 +160,6 @@ where ST-1 a keeps the closed Orders: `EMS-004/ORD-0001` is open and lies there.
 
 **The session's recommendation:** a. The folder then says the category for every Order, as
 ST-1 a means it to.
+
+**Answered on 2026-12-26:** a. `--bundle` into a series, the move of a repair into one and the
+route of the app land in its `open/`, the Rust only; `EMS-004/ORD-0001` stands there until it closes.

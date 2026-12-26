@@ -13,6 +13,26 @@
 
 ---
 
+## 2026-12-26
+
+The Regent's answers to the open questions of the frontend, by one pick on a card, *"Accept all
+12"*, the session's recommendations as the card named them. In force.
+
+| decision | reason |
+|---|---|
+| **A command starts a series, `glyph --new-series "<title>"`, and a route of the app runs it** (EM-1 a) | the page writes nothing the command line would not write ([`INTAKE-EMS-SURFACE.md`](../.orders/INTAKE-EMS-SURFACE.md) §3) |
+| **An Order that has not started is written over in place, and a started one is emitted as a new Order that claims the one it replaces** (EM-2 c) | OR-1 b as it stands |
+| **The page asks for the folder of Orders once, and the app keeps the last one** (EM-3 a) | the installed app exists to spare a command line |
+| **The surface lists the drafts and saves them, by a route that writes a `.pgml` under `drafts/` and nowhere else** (EM-4 b) | a draft is what a session writes first and the Regent reads before an Order is bundled |
+| **`--bundle` into a series lands in `open/`, and closing an Order moves it up** (ST-6 a) | the folder says the category of every Order, as ST-1 a means it to ([`INTAKE-ORDER-STATES.md`](../.orders/INTAKE-ORDER-STATES.md) §8) |
+| **The Explorer is black whatever the system asks: the light theme goes** (SC-5 a) | one theme is one palette to hold ([`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §8) |
+| **A command carries an `id` by a mark straight after its name, `[rev#core'x']`, which a PIN's literal names** (PY-1 a) | one character beside the name it marks, and no word added ([`INTAKE-PIN-SELECTOR.md`](../.orders/INTAKE-PIN-SELECTOR.md) §9) |
+| **A PIN names a limit by a command with no name inside it, `[pin-rev[block]]` or `[pin-rev[section]]`** (PY-2 a) | the literal stays for names, and only a form refused before gains a meaning |
+| **A pinned element with neither a name nor an `id` gets one in the XML, `<review id="rev-01">`, and the `<pin>` carries `ref`** (PY-3 a) | the model follows every PIN with nothing more to type |
+| **A node in the stored positions is named by its own name and literals, numbered where two are alike** (PV-1 a) | an edit beside a node leaves it standing: 752 of 755 found again ([`INTAKE-2D-VIEW.md`](../.orders/INTAKE-2D-VIEW.md) §7) |
+| **A bundle leaves out the positions of its series: `<configuration>` and its digest are written without them** (PV-2 a) | a picture does not move what an Order says |
+| **The front-matter of a loose Order is JSON between two `---` lines at the head of its source, written into the bundle as its `<configuration>`** (PV-3 a) | `glyph-json` reads it, and the configuration of a loose Order stands where a series' does |
+
 ## 2026-12-17
 
 The Regent's answers in the cloud run of the same day. In force.

@@ -196,3 +196,5 @@ the outer block of each, as an edit on the plane places it:
 - **PV-1 a** is the only one that an edit beside a node leaves standing with nothing more to write.
 - **PV-2 a** keeps a picture from moving what an Order says.
 - **PV-3 a** is read by `glyph-json`, and puts the loose Order's configuration where a series' is.
+
+**Answered on 2026-12-26:** PV-1 a, PV-2 a, PV-3 a.

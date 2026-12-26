@@ -246,3 +246,5 @@ Measured with the `glyph` binary at `8e5ac51`.
 - **PY-2 a** keeps the literal for names, and gives a meaning to a form refused today, so no
   source that reads clean changes.
 - **PY-3 a** lets the model follow every PIN, as PX-2 a asks, with nothing more to type.
+
+**Answered on 2026-12-26:** PY-1 a, PY-2 a, PY-3 a.

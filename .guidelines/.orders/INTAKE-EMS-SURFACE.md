@@ -59,3 +59,5 @@ The card *Orders* stands on the routes of `ORD-0004`, and every act runs what th
 
 By OR-3 a the four keep `ORD-0005` out of *open*. EM-1 and EM-2 change what it builds; EM-3 and
 EM-4 may go to an Order of their own, if the Regent prefers `ORD-0005` closed sooner.
+
+**Answered on 2026-12-26:** EM-1 a, EM-2 c, EM-3 a, EM-4 b.

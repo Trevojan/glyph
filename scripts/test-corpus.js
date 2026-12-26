@@ -3638,11 +3638,11 @@ function runSeriesChecks() {
   ok("SF-12", "an open series shows its list or its plane, and the way to the other",
      !planed.includes("plane-svg") || !planed.includes(">srList<") || shown.includes("plane-svg") || !shown.includes(">srPlane<") ? "the card shows the wrong one" : null);
 
-  /* EMS-004 ORD-0006, SC-4 a: the palette of the conventions, read from the stylesheet */
+  /* EMS-004 ORD-0006, SC-4 a and SC-5 a: the palette of the conventions, read from the stylesheet */
   const css = require("fs").readFileSync(require("path").resolve(__dirname, "../glyph-engine.css"), "utf8");
   const tokens = body => Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):(#[0-9a-f]{6})/g)].map(m => [m[1], m[2]]));
   const system = tokens((/:root \{([^}]*)\}/.exec(css) || [])[1] || "");
-  const chosen = tokens((/:root\[data-theme="dark"\] \{([^}]*)\}/.exec(css) || [])[1] || "");
+  const themes = (css.match(/--ink:/g) || []).length, asks = /prefers-color-scheme|data-theme/.test(css);
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   const chroma = hex => Math.max(...rgb(hex)) - Math.min(...rgb(hex));
   const light = hex => rgb(hex).map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))
@@ -3652,9 +3652,9 @@ function runSeriesChecks() {
   const inks = Object.keys(system).filter(k => !grounds.includes(k) && !/^line/.test(k));
   const grey = inks.filter(k => chroma(system[k]) < 64);
   const faint = inks.flatMap(k => grounds.filter(g => contrast(system[k], system[g]) < 4.5).map(g => k + " on " + g));
-  ok("SF-09", "the dark theme is black, no text of it is greyish or under 4.5:1, and the system and the choice give the same one",
-    system.ink !== "#000000" || !inks.length || grey.length || faint.length || JSON.stringify(system) !== JSON.stringify(chosen)
-      ? JSON.stringify({ ink: system.ink, grey, faint }) : null);
+  ok("SF-09", "the page has one theme, black whatever the system asks, and no text of it is greyish or under 4.5:1",
+    system.ink !== "#000000" || !inks.length || grey.length || faint.length || themes !== 1 || asks
+      ? JSON.stringify({ ink: system.ink, grey, faint, themes, asks }) : null);
   return D.length;
 }
 const rSF = runSeriesChecks();
