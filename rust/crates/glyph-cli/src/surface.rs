@@ -177,6 +177,12 @@ pub fn over(dir: &Path, order: &str, src: &str, yes: bool) -> Over {
         err: Vec::new(),
         code: 0,
     };
+    /* the front-matter of an Order of a series is no part of what it holds: its
+    positions go to the EMS.json (EMS-003 ORD-0006) */
+    let (head, src) = match glyph_lex::front_matter(src) {
+        Some(Ok(f)) if is_series(&home.name) => src.split_at(src.len() - f.rest.len()),
+        _ => ("", src),
+    };
     if had == src {
         said.out
             .push(format!("{id} holds this source already: nothing written."));
@@ -209,7 +215,7 @@ pub fn over(dir: &Path, order: &str, src: &str, yes: bool) -> Over {
     if !started {
         return Over::InPlace(o.clone(), at.to_path_buf());
     }
-    match bundle_there(&written, &home.dir) {
+    match bundle_there(&format!("{head}{written}"), &home.dir) {
         Ok(r) => {
             let text = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
             said.out.extend(text(&r.stdout).lines().map(String::from));

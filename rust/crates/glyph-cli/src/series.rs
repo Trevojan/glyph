@@ -20,6 +20,9 @@
 //! reads one, and `POST /orders/draft` writes one, a `.pgml` under `drafts/`
 //! and nowhere else (EM-4 b).
 //!
+//! `POST /orders/positions` places a node of an Order on the plane, in the
+//! `EMS.json` of its series and in nothing else of it (EMS-003 ORD-0006).
+//!
 //! A route reads and writes only under the opened folder: a path that leaves it
 //! is refused by name, `OutsideFolder`, and so is a request from another origin,
 //! `ForeignOrigin`, or a run sent without a JSON body, which a page of another
@@ -394,6 +397,58 @@ fn save_draft(o: &Opened, q: &Json) -> Result<Json, Refusal> {
     ]))
 }
 
+/// `POST /orders/positions`, `{"series","order","node","x","y"}`: the node placed
+/// there, or, with no `x` and `y`, given back to the computed layout. It answers
+/// the positions the Order has then.
+fn place(o: &Opened, q: &Json) -> Result<Json, Refusal> {
+    let (id, order) = (
+        field(q, "series").unwrap_or(""),
+        field(q, "order").unwrap_or(""),
+    );
+    let node = field(q, "node").ok_or_else(|| {
+        Refusal::bad(
+            "PositionNode",
+            "a position is of a node, by its name".into(),
+        )
+    })?;
+    if !is_series(id) || !o.inside(id)?.is_dir() {
+        return Err(Refusal::bad(
+            "PositionSeries",
+            format!("{id} is no series of the opened folder"),
+        ));
+    }
+    let dir = o.inside(id)?;
+    let held = orders_of(&dir, true);
+    if !held.iter().any(|p| p.rsplit('/').next() == Some(order)) {
+        return Err(Refusal::bad(
+            "PositionOrder",
+            format!("{id} holds no {order}"),
+        ));
+    }
+    let at = |k: &str| {
+        q.get(k)
+            .and_then(Json::num)
+            .filter(|n| n.is_finite() && (0.0..=1e6).contains(n))
+            .map(|n| Json::Num(n.round()))
+    };
+    let to = match (at("x"), at("y")) {
+        (Some(x), Some(y)) => Some(Json::Obj(vec![("x".into(), x), ("y".into(), y)])),
+        _ if q.get("x").is_none() && q.get("y").is_none() => None,
+        _ => {
+            return Err(Refusal::bad(
+                "PositionPlace",
+                "x and y are two numbers, from 0".into(),
+            ));
+        }
+    };
+    let now = crate::positions::place(&dir, order, node, to).map_err(|e| Refusal {
+        status: "500 Internal Server Error",
+        code: "PositionUnwritten",
+        msg: e,
+    })?;
+    Ok(Json::Obj(vec![("positions".into(), now)]))
+}
+
 /// This binary, run with the command line's flags: its code and its bytes.
 fn run(args: &[String]) -> Json {
     let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("glyph"));
@@ -443,7 +498,8 @@ pub fn command(o: &Opened, what: &str, q: &Json) -> Result<Vec<String>, Refusal>
         "bundle" => {
             let src = q.get("src").and_then(Json::str).unwrap_or("");
             /* the source goes on the command line, where a flag would be read as one */
-            if src.trim().is_empty() || src.starts_with('-') {
+            let fronted = matches!(glyph_lex::front_matter(src), Some(Ok(_)));
+            if src.trim().is_empty() || (src.starts_with('-') && !fronted) {
                 return Err(Refusal::bad(
                     "BundleSource",
                     "a bundle takes a Glyph source, and a source does not open with -".into(),
@@ -560,6 +616,10 @@ pub fn answer(folder: &Folder, sent: &Sent) -> Option<(&'static str, String)> {
             }
         }
         ("POST", "draft") => match asked().and_then(|q| save_draft(o, &q)) {
+            Ok(j) => ok(j),
+            Err(r) => refused(r),
+        },
+        ("POST", "positions") => match asked().and_then(|q| place(o, &q)) {
             Ok(j) => ok(j),
             Err(r) => refused(r),
         },

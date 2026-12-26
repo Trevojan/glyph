@@ -27,6 +27,7 @@ dependencies = [
  "glyph-envelope",
  "glyph-inverse",
  "glyph-json",
+ "glyph-lex",
  "glyph-lsp",
  "glyph-parse",
  "glyph-protocol",

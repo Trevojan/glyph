@@ -1032,6 +1032,11 @@ fn from_xml_here(xml: &str) -> Result<Back, Thrown> {
             diag,
         });
     };
+    /* the configuration of a loose Order is its front-matter, and comes back at
+    the head of the source; a series' is the series' own (EMS-003 ORD-0006) */
+    let front = xml_child(glyph, "configuration")
+        .filter(|c| c.attr("of").is_some_and(|o| o.starts_with("ORD-")))
+        .map_or(String::new(), |c| format!("---\n{}\n---\n", xml_text(c)));
     let glyph = package_unpass(glyph, None, &mut diag, 1)?;
     let mut parts: Vec<(String, bool)> = Vec::new();
     for el in glyph.children.iter().filter(|e| e.tag != "#text") {
@@ -1072,8 +1077,11 @@ fn from_xml_here(xml: &str) -> Result<Back, Thrown> {
                 format!("{s}{}", if *brk { ";;" } else { ";" })
             }
         })
-        .collect();
-    Ok(Back { src, diag })
+        .collect::<String>();
+    Ok(Back {
+        src: front + &src,
+        diag,
+    })
 }
 
 /* ---- fromAST ---- */

@@ -17,6 +17,7 @@ path = "src/engine.rs"
 glyph-json = { path = "../glyph-json" }
 glyph-version = { path = "../glyph-version" }
 glyph-stores = { path = "../glyph-stores" }
+glyph-lex = { path = "../glyph-lex" }
 glyph-parse = { path = "../glyph-parse" }
 glyph-xml = { path = "../glyph-xml" }
 glyph-envelope = { path = "../glyph-envelope" }

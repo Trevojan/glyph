@@ -690,3 +690,51 @@ fn a_draft_never_follows_a_link_out_of_the_folder() {
     drop(app);
     let _ = std::fs::remove_dir_all(&at);
 }
+
+/// EMS-003 ORD-0006, V4: a node of an Order of a series is placed in the
+/// `EMS.json` of the series and in nothing else of it, and given back.
+#[test]
+fn a_node_is_placed_in_the_ems_json_of_its_series() {
+    let dir = std::env::temp_dir().join(format!("glyph-place-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let folder = dir.join("orders");
+    std::fs::create_dir_all(&folder).expect("the folder");
+    let app = serve(&dir, Some(&folder));
+    post(app.port, "series", r#"{"title":"a"}"#);
+    post(
+        app.port,
+        "bundle",
+        r#"{"src":"[block'ORD-0001-a' [ref'EMS'] [nt'a']]","into":"EMS-001"}"#,
+    );
+    let ems = folder.join("EMS-001/EMS.json");
+    let bare = std::fs::read_to_string(&ems).expect("it");
+    let q =
+        |more: &str| format!(r#"{{"series":"EMS-001","order":"ORD-0001","node":"nt'a'"{more}}}"#);
+    let said = post(app.port, "positions", &q(r#","x":80.4,"y":40"#));
+    let want = parse(r#"{"positions":{"nt'a'":{"x":80,"y":40}}}"#).expect("JSON");
+    assert_eq!(said, want);
+    let cfg = parse(&std::fs::read_to_string(&ems).expect("it")).expect("JSON");
+    assert_eq!(
+        cfg.get("positions").and_then(|p| p.get("ORD-0001")),
+        want.get("positions")
+    );
+    post(app.port, "positions", &q(""));
+    assert_eq!(std::fs::read_to_string(&ems).expect("it"), bare);
+    for (bad, code) in [
+        (q(r#","x":80"#), "PositionPlace"),
+        (q(r#","x":-1,"y":0"#), "PositionPlace"),
+        (q("").replace("ORD-0001", "ORD-0009"), "PositionOrder"),
+        (q("").replace("EMS-001", "../EMS-001"), "PositionSeries"),
+        (q("").replace("nt'a'", ""), "PositionNode"),
+    ] {
+        let (st, body) = http(
+            app.port,
+            "POST",
+            "/orders/positions",
+            &["Content-Type: application/json"],
+            &bad,
+        );
+        assert!(!st.contains("200") && body.contains(code), "{bad}: {body}");
+    }
+    assert_eq!(std::fs::read_to_string(&ems).expect("it"), bare);
+}

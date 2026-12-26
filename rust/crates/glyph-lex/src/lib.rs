@@ -208,11 +208,61 @@ fn return_mark(buf: &[u16], lower: bool) -> bool {
     matches!((a, b), (Some(a), Some(b)) if a == b && (buf[a] == b'R' as u16 || (lower && buf[a] == b'r' as u16)))
 }
 
+/// The front-matter of a source: the JSON object between two lines `---` at
+/// its head (EMS-003 ORD-0006, PV-3 a, the Rust only).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Front<'a> {
+    pub conf: Json,
+    /// The JSON as it is written.
+    pub text: &'a str,
+    /// The source after it.
+    pub rest: &'a str,
+}
+
+/// `None` where the source has none: no `---` line opens it, none closes it, or
+/// what stands between them opens no object, and it is prose as it always was.
+/// An object that is no JSON is refused with the reason.
+pub fn front_matter(src: &str) -> Option<Result<Front<'_>, String>> {
+    let line = |s: &str| {
+        s.strip_prefix("---")?
+            .trim_start_matches([' ', '\t', '\r'])
+            .starts_with('\n')
+            .then_some(())
+    };
+    line(src)?;
+    let body = src.find('\n')? + 1;
+    if !src[body..].trim_start().starts_with('{') {
+        return None;
+    }
+    let mut at = body;
+    while at < src.len() {
+        let end = src[at..].find('\n').map_or(src.len(), |k| at + k + 1);
+        if src[at..end].trim_end() == "---" {
+            let text = src[body..at].trim();
+            return Some(match glyph_json::parse(text) {
+                Ok(conf) => Ok(Front {
+                    conf,
+                    text,
+                    rest: &src[end..],
+                }),
+                Err(e) => Err(e.to_string()),
+            });
+        }
+        at = end;
+    }
+    None
+}
+
 pub fn tokenize(src: &str) -> Vec<Token> {
     let u: Vec<u16> = src.encode_utf16().collect();
     let n = u.len();
     let mut t: Vec<Token> = Vec::new();
-    let mut i = 0;
+    /* the front-matter is no source, and the spans count it, since they point
+    at the text the author wrote */
+    let mut i = match front_matter(src) {
+        Some(Ok(f)) => n - f.rest.encode_utf16().count(),
+        _ => 0,
+    };
     let (mut off, mut expect_bare) = (false, false);
     let mut text: Vec<u16> = Vec::new();
     let mut text_start: Option<usize> = None;

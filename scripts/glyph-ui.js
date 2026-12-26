@@ -4,7 +4,7 @@
    data in glyph-moulds.js. What is left here is only the app. */
 
 import { zipStore } from "./glyph-zip.js";
-import { mountPlane } from "./glyph-plane.js";
+import { mountPlane, frontOf, withPositions } from "./glyph-plane.js";
 import { mountSeries } from "./glyph-series.js";
 import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js";
 
@@ -59,23 +59,67 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
   var undoStack = [], redoStack = [], editing = false;
   var editEngine = function () { return { toAST: Core.toAST, fromAST: Core.fromAST, opts: OPTS }; };
   function setSource(text) {
-    if (!state.detached) { state.detached = true; srcEl.readOnly = false; drawMould(); drawMouldPick(); }
+    if (!state.detached) { state.detached = true; placed = null; srcEl.readOnly = false; drawMould(); drawMouldPick(); }
     editing = true;
     srcEl.value = text;
     run();
     editing = false;
   }
+  /* onde ficam as posições (EMS-003 ORD-0006, V4): as de uma Ordem de uma
+     série, no EMS.json dela, por `/orders/positions`; as de qualquer outra
+     fonte, no front-matter dela. `placed` é a Ordem carregada de uma série, e
+     o desfazer a devolve com a fonte. */
+  var placed = null, storing = Promise.resolve();
+  function kept() { return { src: srcEl.value, placed: placed }; }
+  function restore(was) { setSource(was.src); placed = was.placed; drawPlane(lastRes); }
+  function places() {
+    if (state.detached && placed) return placed.places;
+    var f = frontOf(srcEl.value);
+    return (f && f.conf.positions) || {};
+  }
+  function planeMove(key, to) {
+    if (state.detached && placed) {
+      var of = placed, q = { series: of.series, order: of.order, node: key };
+      if (to) { q.x = to.x; q.y = to.y; }
+      /* desenhada já, e desfeita se a rota a recusar */
+      var had = of.places, now = Object.assign({}, had);
+      if (to) now[key] = to; else delete now[key];
+      of.places = now;
+      drawPlane(lastRes);
+      /* uma de cada vez: cada uma lê e escreve o mesmo arquivo */
+      storing = storing.then(function () { return askOrders("POST", "/orders/positions", q); })
+        .catch(function (e) { return { thrown: String(e && e.message || e) }; }).then(function (a) {
+        if (!a.thrown) return;
+        if (of.places === now) of.places = had;
+        drawPlane(lastRes);
+        plane.say(a.thrown);
+      });
+      return;
+    }
+    var all = Object.assign({}, places());
+    if (to) all[key] = to; else delete all[key];
+    undoStack.push(kept());
+    redoStack = [];
+    setSource(withPositions(srcEl.value, all));
+  }
+  function askOrders(method, path, body) {
+    return fetch(path, method === "GET" ? {} :
+      { method: method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
   function planeEdit(op, args) {
     if (!lastEnv) return { refused: "EditNoTree", message: "" };
     var r = editTree(lastEnv, op, args, editEngine());
     if (r.refused) return r;
-    undoStack.push(srcEl.value);
+    /* a árvore não carrega o front-matter: ele fica onde estava */
+    var f = frontOf(srcEl.value);
+    undoStack.push(kept());
     redoStack = [];
-    setSource(r.src);
+    setSource((f ? f.head : "") + r.src);
     return { ok: true };
   }
-  function planeUndo() { if (undoStack.length) { redoStack.push(srcEl.value); setSource(undoStack.pop()); } }
-  function planeRedo() { if (redoStack.length) { undoStack.push(srcEl.value); setSource(redoStack.pop()); } }
+  function planeUndo() { if (undoStack.length) { redoStack.push(kept()); restore(undoStack.pop()); } }
+  function planeRedo() { if (redoStack.length) { undoStack.push(kept()); restore(redoStack.pop()); } }
   function planeWords() {
     return {
       types: { nest: t("pnNest"), chain: t("pnChain"), item: t("pnItem"), sequence: t("pnSequence"),
@@ -86,7 +130,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
       tools: { bar: t("edBar"), link: t("edLink"), pick: t("edPick"), operand: t("edOperand"), write: t("edWrite"),
                up: t("edUp"), down: t("edDown"), remove: t("edRemove"), lift: t("edLift"), drop: t("edDrop"),
                place: t("edPlace"), wrap: t("edWrap"), name: t("edName"), retype: t("edRetype"), cut: t("edCut"),
-               moveEnd: t("edMove"), undo: t("edUndo"), redo: t("edRedo"), refused: t("edRefused"), done: t("edDone"),
+               moveEnd: t("edMove"), undo: t("edUndo"), redo: t("edRedo"), back: t("edBack"), refused: t("edRefused"), done: t("edDone"),
                cancel: t("edCancel"), frames: { section: "[section", block: "[block", part: "[pt" } }
     };
   }
@@ -94,7 +138,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     var card = document.getElementById("planeCard");
     if (!res || !card || !card.open) return;
     if (!plane) plane = mountPlane(document.getElementById("plane"), document.getElementById("src"), {
-      icons: Icons, edit: planeEdit, undo: planeUndo, redo: planeRedo, writes: WRITES,
+      icons: Icons, edit: planeEdit, undo: planeUndo, redo: planeRedo, move: planeMove, writes: WRITES,
       known: Icons ? Object.keys(Icons.icons).concat(Icons.fallback).sort() : null,
       admits: function (i) { return lastEnv ? linkAdmits(lastEnv, i, editEngine()) : []; }
     });
@@ -102,7 +146,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     lastEnv = Core.serializeAST(res.segments, res.gaps, { projection: "full" });
     var src = srcEl.value, said = {};
     (Core.pins ? Core.pins(src, OPTS) : []).forEach(function (p) { said[p.nth] = pinTitle(src, p).trim(); });
-    var got = plane.update(lastEnv, said);
+    var got = plane.update(lastEnv, said, places());
     document.getElementById("planeCount").textContent = got ? t("planeCount", got.nodes + got.chips, got.connectors) : "";
   }
   /* aberto depois, o cartão desenha a última leitura */
@@ -543,7 +587,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
   // mudança de estrutura: trocar mould, somar/remover passo, ligar extra.
   function rebuild() {
     srcEl.readOnly = !state.detached;
-    if (!state.detached) srcEl.value = buildGlyph(state);
+    if (!state.detached) { srcEl.value = buildGlyph(state); placed = null; }
     drawMould();
     drawMouldPick();
     run();
@@ -1516,7 +1560,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
       edBar: "editar a árvore", edLink: "ligar", edPick: "escolha a outra ponta no plano", edOperand: "operando",
       edWrite: "escrever", edUp: "subir", edDown: "descer", edRemove: "remover", edLift: "subir o que ele guarda",
       edDrop: "remover tudo", edPlace: "colocar", edWrap: "envolver", edName: "nome", edRetype: "mudar o tipo",
-      edCut: "cortar", edMove: "mover a ponta", edUndo: "desfazer", edRedo: "refazer", edRefused: "recusado",
+      edCut: "cortar", edMove: "mover a ponta", edUndo: "desfazer", edRedo: "refazer", edBack: "devolver ao lugar", edRefused: "recusado",
       edDone: "feito", edCancel: "cancelar",
       srTitle: "ordens", srCheck: "conferir", srCount: "{0} série(s)", srCountWrong: "{0} série(s) · {1} fora do lugar",
       srNoFolder: "Nenhuma pasta aberta.", srPath: "caminho completo da pasta de ordens", srChange: "trocar a pasta",
@@ -1635,7 +1679,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
       edBar: "edit the tree", edLink: "link", edPick: "choose the other end on the plane", edOperand: "operand",
       edWrite: "write", edUp: "up", edDown: "down", edRemove: "remove", edLift: "lift what it holds",
       edDrop: "remove all", edPlace: "place", edWrap: "wrap", edName: "name", edRetype: "change type",
-      edCut: "cut", edMove: "move the end", edUndo: "undo", edRedo: "redo", edRefused: "refused",
+      edCut: "cut", edMove: "move the end", edUndo: "undo", edRedo: "redo", edBack: "back to its place", edRefused: "refused",
       edDone: "done", edCancel: "cancel",
       srTitle: "orders", srCheck: "check", srCount: "{0} series", srCountWrong: "{0} series · {1} misplaced",
       srNoFolder: "No folder open.", srPath: "whole path of the orders folder", srChange: "change folder",
@@ -1921,13 +1965,9 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     t: t,
     source: function () { return srcEl.value; },
     /* o que estava na fonte volta pelo desfazer do plano */
-    load: function (text) { undoStack.push(srcEl.value); redoStack = []; setSource(text); },
+    load: function (text, of) { undoStack.push(kept()); redoStack = []; setSource(text); placed = of || null; drawPlane(lastRes); },
     count: function (n, wrong) { $("srCount").textContent = n == null ? "" : wrong ? t("srCountWrong", n, wrong) : t("srCount", n); },
-    ask: function (method, path, body) {
-      return fetch(path, method === "GET" ? {} :
-        { method: method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-        .then(function (r) { return r.json(); });
-    }
+    ask: askOrders
   });
   onBtn("srCheck", function () { series.check(); });
 

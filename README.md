@@ -96,7 +96,9 @@ and `GET /orders/EMS-###/ORD-####` an Order's files.
 `POST /orders/check`, `/orders/repair`, `/orders/bundle` and `/orders/series`
 (`application/json`) run the matching command over that folder and answer
 `{"code","out","err"}`, byte for byte what the command line answers.
-`POST /orders/draft` writes a `.pgml` under a series' `drafts/` and nowhere else.
+`POST /orders/draft` writes a `.pgml` under a series' `drafts/` and nowhere else,
+and `POST /orders/positions` places a node of an Order on the plane, in the
+`positions` of its series' `EMS.json`.
 Without `--orders` the page asks for the folder once, and the app keeps the last
 one named there, in `orders.json` beside its stores. A path outside the folder is refused as
 `OutsideFolder`, another origin as `ForeignOrigin`, and with no folder opened every
@@ -245,6 +247,20 @@ glyph --file edited.pgml --bundle --over ORD-0007 --out .guidelines/.orders/EMS-
 written over under its own number; any other stays as it is, and the source is
 emitted as a new Order that claims it, `[ovr[ref'ORD-0007']]`. The difference is
 shown first, and nothing is written until `--yes`.
+
+A loose Order keeps its configuration at its own head, a JSON object between two
+lines `---`, with the places of its nodes on the plane in `positions`:
+
+```
+---
+{"positions": {"rev'a.txt'": {"x": 80, "y": 40}}}
+---
+[rev'a.txt']
+```
+
+The engine reads what follows it, and `--bundle` writes it into the package as
+`<configuration>`. Bundled into a series, the source goes in without it and the
+`EMS.json` takes the positions, which the series' bundles leave out.
 
 `emitted` in the manifest is `SOURCE_DATE_EPOCH` when that variable exists, and
 the zip's clock is UTC: the same source at the same moment gives the same bytes.

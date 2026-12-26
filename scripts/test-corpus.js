@@ -35,8 +35,8 @@ import * as STORES from "./core/stores.js";
 import { ck } from "./core/emit-ast.js";
 import { depsOf } from "./read-expansions.js";
 import { graphOf, envelopeOf, CONNECTORS } from "./glyph-graph.js";
-import { layout, render, walkOrder, legend, pinsOf, STYLE } from "./glyph-plane.js";
-import { nextOrder, skeleton, destinations, view, categoryOf, seriesGraph, seriesPlane, draftName, KINDS } from "./glyph-series.js";
+import { layout, render, walkOrder, legend, pinsOf, keysOf, frontOf, withPositions, STYLE } from "./glyph-plane.js";
+import { nextOrder, placesOf, skeleton, destinations, view, categoryOf, seriesGraph, seriesPlane, draftName, KINDS } from "./glyph-series.js";
 import { apply as editApply, admits, keyed, idOf, index as editIndex, WRITES, OPERATIONS } from "./glyph-edit.js";
 import { expandInvocations, checkTemplateConstraints } from "./core/templates.js";
 import { checkRules, compileRules } from "./core/rules.js";
@@ -3514,6 +3514,30 @@ function runPlaneChecks() {
        : !/aria-label="[^"]*pins rev · line 1: \[rev'a; pins &lt;b&gt;"/.test(psvg) ? "not said to a screen reader"
        : count(psvg, /<title>/g) - count(bare, /<title>/g) !== 1 ? "a tile that is no PIN shows it" : null);
 
+  /* EMS-003 ORD-0006, the answers of 2026-12-26: PV-1 a, PV-3 a and V4 */
+  const src = "[block'b'[rev'a.txt'][nt'x'[ctx'y']][rev'a.txt']]";
+  const keyed = s => { const g = graphOf(G.toAST(s, opts)); return { g, keys: keysOf(g) }; };
+  const one = keyed(src), names = Object.values(one.keys);
+  const beside = Object.values(keyed(src.replace("[rev", "[tgt'new'][rev")).keys);
+  ok("PL-10", "a node is called by its own name and literals, a second alike by its number, and an edit beside it leaves the name standing",
+     new Set(names).size !== names.length ? "two nodes share a name"
+       : ["block'b'", "rev'a.txt'", "rev'a.txt'#2", "nt'x'", "ctx'y'"].some(k => !names.includes(k)) ? names.join(" · ")
+       : names.some(k => !beside.includes(k)) ? "an edit renamed " + names.filter(k => !beside.includes(k)).join(" · ") : null);
+  const idOf = k => Object.keys(one.keys).find(id => one.keys[id] === k);
+  const was = layout(one.g), now = layout(one.g, { [idOf("nt'x'")]: { x: 300, y: 200 } });
+  const by1 = (k, a) => now.row[idOf(k)][a] - was.row[idOf(k)][a];
+  ok("PL-11", "what a moved node holds moves with it, and nothing else does",
+     now.row[idOf("nt'x'")].x !== 300 || now.row[idOf("nt'x'")].y !== 200 ? "the node did not move"
+       : by1("ctx'y'", "x") !== by1("nt'x'", "x") || by1("ctx'y'", "y") !== by1("nt'x'", "y") ? "what it holds stayed behind"
+       : by1("rev'a.txt'#2", "x") || by1("block'b'", "y") ? "another node moved" : null);
+  const at = { "nt'x'": { x: 1, y: 2 } }, fronted = withPositions(src, at);
+  const other = "---\n{\"note\": 1}\n---\n" + src;
+  ok("PL-12", "a source takes its places at its head and gives them back, and what else its front-matter holds stays",
+     JSON.stringify(frontOf(fronted).conf.positions) !== JSON.stringify(at) || frontOf(fronted).rest !== src ? "the places do not come back"
+       : withPositions(fronted, {}) !== src ? "an empty front-matter stays"
+       : frontOf(withPositions(withPositions(other, at), {})).conf.note !== 1 ? "the rest was lost"
+       : frontOf(src) || frontOf("---\nprose\n---\n" + src) ? "prose read as front-matter" : null);
+
   return D.length;
 }
 const rPL = runPlaneChecks();
@@ -3651,6 +3675,11 @@ function runSeriesChecks() {
     ["[block'ORD-0012-a'", { series: "EMS-001", draft: "mine" }]].map(([src, from]) => draftName(src, from, nine)).join();
   ok("SF-14", "a draft keeps the name it was loaded by, else takes the Order's number, the name it declares, or the next number",
      named === "ORD-0012,free_name,ORD-0009,mine,ORD-0012" ? null : named);
+
+  const kept6 = JSON.stringify({ positions: { "ORD-0001": { "nt'x'": { x: 1, y: 2 } } } });
+  ok("SF-15", "the places of an Order are read from the EMS.json of its series, and none where it holds none",
+     placesOf(kept6, "ORD-0001")["nt'x'"].x !== 1 || [placesOf(kept6, "ORD-0002"), placesOf("{}", "ORD-0001"), placesOf(null, "ORD-0001")]
+       .some(p => JSON.stringify(p) !== "{}") ? "not as stored" : null);
 
   /* EMS-004 ORD-0006, SC-4 a and SC-5 a: the palette of the conventions, read from the stylesheet */
   const css = require("fs").readFileSync(require("path").resolve(__dirname, "../glyph-engine.css"), "utf8");

@@ -54,6 +54,7 @@ impl Out {
 
 mod app;
 mod coherence;
+mod positions;
 mod repair;
 mod series;
 mod surface;
@@ -186,6 +187,28 @@ fn moment() -> f64 {
     }
 }
 
+/// The configuration an Order carries, written whole beside the schema: of whom
+/// it is, and its digest.
+fn configured(xml: &mut String, of: String, engine: &str, text: &str) -> (String, String) {
+    let digest = glyph_envelope::ck(text);
+    let body = text
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;");
+    let line = format!(
+        "  <configuration of=\"{of}\" digest=\"{digest}\" engine=\"{engine}\">{body}</configuration>"
+    );
+    let mut lines: Vec<&str> = xml.split('\n').collect();
+    let at = lines
+        .iter()
+        .position(|l| *l == "  </schema>")
+        .or_else(|| lines.iter().position(|l| *l == "  <schema/>"))
+        .unwrap_or(0);
+    lines.insert(at + 1, &line);
+    *xml = lines.join("\n");
+    (of, digest)
+}
+
 fn cli(argv: Vec<String>) {
     let mut o = Out {
         out: Vec::new(),
@@ -316,12 +339,44 @@ fn cli(argv: Vec<String>) {
 
     if bundle {
         let dir = out_dir.clone().unwrap_or_else(|| ".".into());
+        /* the front-matter of a loose Order is its configuration; an Order of a
+        series keeps its positions in the EMS.json, so they move there and the
+        source goes without it (EMS-003 ORD-0006, V4 and PV-3 a) */
+        let written = input.clone();
+        let into = coherence::home_dir(Path::new(&dir));
+        let of_series = coherence::is_series(&coherence::name_of(&into));
+        let (mut front, mut placed) = (None, None);
+        match glyph_lex::front_matter(&written) {
+            Some(Err(e)) => {
+                o.error(&format!(
+                    "[fix] FrontMatter — not JSON: {e}: nothing written."
+                ));
+                o.exit(2);
+            }
+            Some(Ok(f)) if of_series => {
+                let held = into.join("EMS.json").is_file();
+                match positions::of_front(&f.conf) {
+                    Ok(p) if held => placed = Some(p),
+                    Ok(_) => {
+                        o.error("[fix] FrontMatter — the series has no EMS.json to keep the positions in: nothing written.");
+                        o.exit(2);
+                    }
+                    Err(e) => {
+                        o.error(&format!("[fix] FrontMatter — {e}: nothing written."));
+                        o.exit(2);
+                    }
+                }
+                input = f.rest.to_string();
+            }
+            Some(Ok(f)) => front = Some(f),
+            None => {}
+        }
         /* an Order that has not started is written over in place, and the one
         that replaces a started Order is answered whole (EM-2 c) */
         let mut in_place = None;
         let mut dir = dir;
         if let Some(old) = &over {
-            match surface::over(Path::new(&dir), old, &input, yes) {
+            match surface::over(Path::new(&dir), old, &written, yes) {
                 surface::Over::Said(said) => {
                     said.out.iter().for_each(|l| o.log(l));
                     said.err.iter().for_each(|l| o.error(l));
@@ -408,23 +463,21 @@ fn cli(argv: Vec<String>) {
                 o.exit(2);
             }
             let of = cfg.get("id").and_then(Json::str).unwrap_or("").to_string();
-            let digest = glyph_envelope::ck(&text);
-            let body = text
-                .replace('&', "&amp;")
-                .replace('<', "&lt;")
-                .replace('>', "&gt;");
-            let line = format!(
-                "  <configuration of=\"{of}\" digest=\"{digest}\" engine=\"{engine}\">{body}</configuration>"
-            );
-            let mut lines: Vec<&str> = xml.split('\n').collect();
-            let at = lines
-                .iter()
-                .position(|l| *l == "  </schema>")
-                .or_else(|| lines.iter().position(|l| *l == "  <schema/>"))
-                .unwrap_or(0);
-            lines.insert(at + 1, &line);
-            xml = lines.join("\n");
-            conf = Some((of, digest));
+            /* the positions are the picture's, and leave the bundle (PV-2 a) */
+            conf = Some(configured(
+                &mut xml,
+                of,
+                &engine,
+                &positions::without(&text),
+            ));
+        } else if let Some(f) = &front {
+            let text = f.text.replace("\r\n", "\n");
+            conf = Some(configured(
+                &mut xml,
+                id.clone(),
+                glyph_version::VERSION,
+                &text,
+            ));
         }
         let gaps = match parse(&input, &opts) {
             Ok(p) => p.gaps,
@@ -469,7 +522,15 @@ fn cli(argv: Vec<String>) {
             }
             let codes: Vec<(&'static str, String)> =
                 fixes.iter().map(|f| (f.code, f.msg.clone())).collect();
-            let said = repair::offer(&home, Path::new(&dir), &codes, &input, &id, repair_it, yes);
+            let said = repair::offer(
+                &home,
+                Path::new(&dir),
+                &codes,
+                &written,
+                &id,
+                repair_it,
+                yes,
+            );
             said.out.iter().for_each(|l| o.log(l));
             said.err.iter().for_each(|l| o.error(l));
             o.exit(said.code);
@@ -598,6 +659,12 @@ fn cli(argv: Vec<String>) {
                 }
             }
             o.log(&format!("{dest}  ({} bytes, 5 arquivos)", packed.len()));
+        }
+        if let Some(p) = placed.filter(|p| p.obj().is_some_and(|kv| !kv.is_empty()))
+            && let Err(e) = positions::store(&into, &id, |_| p)
+        {
+            o.error(&format!("the positions of {id} are not stored: {e}"));
+            o.exit(1);
         }
         // a refusal does not stop the emission, but the author has to know
         if refused > 0 {

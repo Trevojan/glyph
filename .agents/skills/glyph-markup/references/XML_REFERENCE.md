@@ -59,8 +59,11 @@ was reconciled from (see §9).
   `<schema>` ([`EMS-002/ORD-0038`](../.orders/EMS-002/README.md), the Regent's E2 a of
   2026-11-21). `of` names the series, `digest` the file it came from, and `engine`
   the version the series bundles with, which `--bundle` refuses to differ from the
-  engine that runs. A package bundled outside a series, or in one with no
-  `EMS.json`, has none. The way back reads past it, as past `<schema>`.
+  engine that runs. The `positions` of an `EMS.json` are the picture's, and leave
+  the text and its digest. A loose Order that has a front-matter carries it here,
+  `of` naming the Order, and the way back writes it at the head of the source. Any
+  other package has none, and the way back reads past a series' as past `<schema>`.
+  The positions and the front-matter are the Rust's only (`EMS-003/ORD-0006`).
 - **The gate.** `fromXML` checks an XML against its schema before reading it:
   what the schema declares and the content does not hold is `fix`
   `SchemaDeclaresAbsent`; what the content holds and the schema does not declare

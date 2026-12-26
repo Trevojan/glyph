@@ -71,6 +71,12 @@ export function draftName(src, loaded, series) {
   return m ? (/^ORD-\d{4}(?=-|$)/.exec(m[1]) || [m[1]])[0] : nextOrder(series.orders);
 }
 
+/* the places an Order of a series keeps its nodes at, in the `EMS.json` of the
+   series (EMS-003 ORD-0006, V4) */
+export function placesOf(ems, order) {
+  try { return (JSON.parse(ems).positions || {})[order] || {}; } catch (e) { return {}; }
+}
+
 /* the queue as one list, each Order by the path `--apply` names it by */
 export function queued(list) {
   return ((list && list.repair) || []).flatMap(q => (q.orders || []).map(o => ({ ...o, home: q.at })));
@@ -328,9 +334,12 @@ export function mountSeries(root, host) {
       const path = el.closest("[data-path]").getAttribute("data-path"), o = await host.ask("GET", "/orders/" + path);
       const text = o.files && o.files[path.split("/").pop() + ".pgml"];
       if (text == null) st.said = { thrown: o.thrown || host.t("srNoSource", path) }; else {
-        host.load(text);
         const [series, at] = path.split("/"), last = path.split("/").pop();
         st.loaded = !/^EMS-/.test(series) ? null : at === "drafts" ? { series: series, draft: last } : { series: series, order: last };
+        /* an Order of a series keeps its places in the series, and any other
+           source in its own front-matter */
+        const held = st.loaded && st.loaded.order ? await host.ask("GET", "/orders/" + series) : null;
+        host.load(text, held && held.ems ? { series: series, order: last, places: placesOf(held.ems, last) } : null);
       }
     },
     spec() { host.load(st.open.spec); st.loaded = null; },

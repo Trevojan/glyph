@@ -4,7 +4,12 @@
    ==================================================================== *)
 
 (* --- High-level Structure --- *)
-document         = { segment } ;
+document         = [ front_matter ] , { segment } ;
+(* The configuration of a loose Order, a JSON object between two lines "---" at
+   the head of the source; the engine reads what follows it. The Rust only. *)
+front_matter     = "---" , newline , json_object , newline , "---" , newline ;
+newline          = ? a line break ? ;
+json_object      = ? a JSON object ? ;
 segment          = [ emotion_header ] , element_sequence , [ segment_break | line_break ] ;
 segment_break    = ";" ;                 (* closes all open commands and ends the segment *)
 line_break       = ";;" ;                (* splits the reply in two; does NOT close open commands *)

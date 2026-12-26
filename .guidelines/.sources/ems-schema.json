@@ -74,6 +74,6 @@
     ]
   },
   "positions": {
-    "note": "the positions of the series' plane (V4 of 2026-11-21); the 2D view proposes the shape of the field when it stores one"
+    "note": "where the nodes of an Order stand on the plane (V4 of 2026-11-21): by the Order's number, then by the node's own name and literals, #2 for the second alike (PV-1 a of 2026-12-26), {\"ORD-0005\": {\"rev'a.txt'\": {\"x\": 80, \"y\": 40}}}. A bundle and its digest leave the field out (PV-2 a)"
   }
 }

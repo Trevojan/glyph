@@ -198,3 +198,20 @@ the outer block of each, as an edit on the plane places it:
 - **PV-3 a** is read by `glyph-json`, and puts the loose Order's configuration where a series' is.
 
 **Answered on 2026-12-26:** PV-1 a, PV-2 a, PV-3 a.
+
+## 8. What the answers of §7 built — 2026-12-26
+
+The Rust only. `rust/crates/glyph-cli/tests/positions.rs`, the route's test in `tests/series.rs`,
+and `PL-10` to `PL-12` and `SF-15` of the suite hold it.
+
+| answer | what stands |
+|---|---|
+| PV-1 a | a node is called by its command, lowercase, and the literals straight inside it, `rev'a.txt'`, `#2` for the second alike; a segment is `§`. The `id` of PY-1 stays out of the name |
+| PV-2 a | `positions` leaves the `<configuration>` of a series' bundle and its digest, and every other byte of the `EMS.json` goes in as it is written |
+| PV-3 a | a JSON object between two lines `---` at the head of a source is its front-matter: the engine starts after it, and the spans count it. The bundle of a loose Order carries it as `<configuration of="ORD-####">`, and `--from-xml` writes it back. An object that is no JSON is refused by `--bundle`, `fix FrontMatter`; a `---` block that opens no object is prose |
+| V4 | on the plane a node is dragged, or moved by `Alt` and an arrow, and what it holds goes with it; *back to its place* gives it to the computed layout. An Order loaded from a series is stored in the `EMS.json` by `POST /orders/positions`, at once; any other source, a draft included, in its own front-matter, which undo takes back |
+
+A source with a front-matter, emitted into a series, goes in without it, and the `EMS.json` takes
+its positions; anything else the front-matter holds is refused there, since it belongs to the
+series. An Order saved as a new one that overrides it, or moved to another series, starts from
+the computed layout. The plane of a series, whose nodes are its Orders, stores no position.

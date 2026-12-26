@@ -249,7 +249,8 @@
   .plane-svg .sev-note .ring { stroke:var(--note); stroke-dasharray:1 2; }
   .plane-svg .socket { fill:var(--ink); stroke:var(--ask); stroke-width:1.6; }
   .plane-svg .pn.here .pl { fill:var(--focus); text-decoration:underline; }
-  .plane-svg .pn { cursor:pointer; }
+  .plane-svg .pn { cursor:pointer; user-select:none; }
+  .plane-svg .pn.held { cursor:grabbing; opacity:.75; }
   .plane .ptools { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin-bottom:6px; font-size:12px; }
   .plane .ptools select, .plane .ptools input { font-family:var(--mono); font-size:11.5px; background:var(--surface-2);
                                                 color:var(--text); border:1px solid var(--line); border-radius:var(--r); padding:1px 4px; }

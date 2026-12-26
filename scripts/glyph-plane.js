@@ -1,17 +1,20 @@
 /* ======================================================
-   glyph-plane.js — the 2D view, read only (EMS-003 ORD-0004)
+   glyph-plane.js — the 2D view (EMS-003 ORD-0004)
 
    The plane draws the graph of glyph-graph.js and nothing else: the signed
    model (INTAKE-2D-VIEW.md §6) derives the graph on the page (V6 b) and puts
    the plane on a surface of its own, with the source beside it (V7 b). It
-   reads the tree and writes nothing.
+   reads the tree and writes nothing: an edit and a move are the page's.
 
    layout(g)          rows, frames and anchors, from the graph alone: an
                       indented tree, one row per node a reader reads, so the
                       same source is the same picture and a package grows by
-                      rows, never by crossings. No stored position exists yet
-                      (EMS.json is step 2 of the trail); `positions`, when one
-                      is given, wins over the computed row.
+                      rows, never by crossings. A stored position wins over
+                      the computed row, and what the node holds moves with it.
+   keysOf(g)          the name a stored position calls each node by: its own
+                      name and literals, `#2` for the second alike (PV-1 a)
+   frontOf, withPositions   the front-matter a loose Order keeps its positions
+                      in (PV-3 a), read and written at the head of a source
    pinsOf(g, said)    what each PIN pins, by the node of its tile: `said`
                       holds it by the PIN's place among the `[pin` of the tree
    render(g, L, ...)  the SVG: frames, connectors, then rows, each row and
@@ -19,7 +22,8 @@
                       a screen reader says
    mountPlane(el, src) the page's binding: choose a node and its span is
                       selected in the source; move the caret and its node is
-                      marked; walk with the arrows; zoom with + and -
+                      marked; walk with the arrows; zoom with + and -;
+                      drag a node, or move it with Alt and an arrow
 
    A connector's type is told by its stroke, its dash and its end mark, never
    by colour alone, and the legend names all seven.
@@ -49,7 +53,7 @@ export var WORDS = {
   tools: { bar: "edit the tree", link: "link to", pick: "choose the other end", operand: "operand", write: "write",
            up: "up", down: "down", remove: "remove", lift: "lift what it holds", drop: "remove all", place: "place",
            wrap: "wrap in", name: "name", retype: "change type", cut: "cut", moveEnd: "move the end",
-           undo: "undo", redo: "redo", refused: "refused", done: "done", cancel: "cancel",
+           undo: "undo", redo: "redo", back: "back to its place", refused: "refused", done: "done", cancel: "cancel",
            frames: { section: "section", block: "block", part: "part" } }
 };
 
@@ -92,6 +96,52 @@ function chipOf(it) {
 }
 function hasTile(it) { return it.kind === "Command" || it.kind === "Template"; }
 
+/* What a stored position calls each node by: its own name and the literals it
+   holds straight inside, which an edit beside it leaves standing, and a number
+   where two are alike, in the order of the source (PV-1 a). */
+export function keysOf(g) {
+  var lits = {}, seen = {}, out = {};
+  g.nodes.forEach(function (it) {
+    if (it.parent !== null && (it.kind === "Literal" || it.kind === "Raw"))
+      (lits[it.parent] = lits[it.parent] || []).push("'" + it.data.value + "'");
+  });
+  g.containers.concat(g.nodes).sort(function (a, b) { return Number(a.id.slice(1)) - Number(b.id.slice(1)); }).forEach(function (it) {
+    var d = it.data, own;
+    switch (it.kind) {
+      case "Segment": own = "§"; break;
+      case "Command": own = String(d.canonical || d.raw || "").toLowerCase(); break;
+      case "Template": own = "--" + d.name + (d.isDefinition ? "=" : ""); break;
+      case "Logic": own = "logic" + (d.name ? "-" + d.name : ""); break;
+      default: own = it.kind.toLowerCase() + (d.value == null ? "" : "'" + d.value + "'");
+    }
+    var key = own + (lits[it.id] || []).join("");
+    seen[key] = (seen[key] || 0) + 1;
+    out[it.id] = key + (seen[key] > 1 ? "#" + seen[key] : "");
+  });
+  return out;
+}
+
+/* The front-matter at the head of a source, as the engine takes it out: a JSON
+   object between two lines `---`; null where there is none. */
+export function frontOf(src) {
+  var m = /^---[ \t]*\r?\n(\s*\{[\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(src);
+  if (!m) return null;
+  try { return { conf: JSON.parse(m[1]), head: m[0], rest: src.slice(m[0].length) }; } catch (e) { return null; }
+}
+/* The source with these positions in its front-matter; one left with nothing in
+   it goes. */
+export function withPositions(src, positions) {
+  var f = frontOf(src), conf = {}, k;
+  for (k in f ? f.conf : {}) if (k !== "positions") conf[k] = f.conf[k];
+  if (Object.keys(positions).length) conf.positions = positions;
+  return (Object.keys(conf).length ? "---\n" + JSON.stringify(conf, null, 2) + "\n---\n" : "") + (f ? f.rest : src);
+}
+
+/* a stored place, or null for what is none */
+function placeOf(p) {
+  return p && isFinite(p.x) && isFinite(p.y) && p.x !== null && p.y !== null ? { x: Math.max(0, +p.x), y: Math.max(0, +p.y) } : null;
+}
+
 /* Rows, frames and anchors. Pure: the same graph is the same layout. */
 export function layout(g, positions) {
   var items = g.containers.concat(g.nodes).sort(function (a, b) {
@@ -103,7 +153,8 @@ export function layout(g, positions) {
   var isFrame = {};
   g.containers.forEach(function (c) { isFrame[c.id] = true; });
 
-  var rows = [], row = {}, chips = {};
+  /* how far a node stands from its computed row: what it holds goes with it */
+  var rows = [], row = {}, chips = {}, off = {};
   items.forEach(function (it) {
     if (it.kind === "Segment") segIndex[it.id] = segs++;
     depth[it.id] = it.parent === null ? 0 : depth[it.parent] + 1;
@@ -112,7 +163,9 @@ export function layout(g, positions) {
       return;
     }
     var x = GEOM.PAD + depth[it.id] * GEOM.INDENT, y = GEOM.PAD + rows.length * GEOM.ROW;
-    if (positions && positions[it.id]) { x = positions[it.id].x; y = positions[it.id].y; }
+    var to = positions ? placeOf(positions[it.id]) : null;
+    off[it.id] = to ? { x: to.x - x, y: to.y - y } : (it.parent !== null && off[it.parent]) || { x: 0, y: 0 };
+    x += off[it.id].x; y += off[it.id].y;
     var r = { id: it.id, x: x, y: y, depth: depth[it.id], label: labelOf(it, segIndex[it.id]),
               tile: hasTile(it), chips: [] };
     var right = x + (r.tile ? GEOM.TILE_W + 6 : 0) + r.label.length * GEOM.CH;
@@ -308,6 +361,9 @@ export function mountPlane(el, srcEl, opts) {
   opts = opts || {};
   var words = opts.words || WORDS, icons = opts.icons || null;
   var g = null, L = null, order = [], at = {}, copy = {}, current = null, zoom = 1;
+  /* moving (EMS-003 ORD-0006): the page keeps the place, by `opts.move(key, to)`,
+     and gives back what is stored with the next drawing */
+  var called = {}, stored = {}, drag = null, dragged = false;
   /* editing (EMS-003 ORD-0005): the page hands `edit(op, args)`, which
      answers a refusal by name or redraws; `admits(i)` the types a link takes,
      `known` the commands of the palette, `writes` the operator of each type,
@@ -386,6 +442,7 @@ export function mountPlane(el, srcEl, opts) {
                CONNECTORS.map(function (t) { return opt(t, write(t), false); }).join("") + "</select>" + btn("link", T.link));
         if (it.kind === "Command")
           h.push('<input data-in="operand" size="12" aria-label="' + esc(T.operand) + '" placeholder="' + esc(T.operand) + '">' + btn("operand", T.write));
+        if (opts.move && stored[called[current]]) h.push(btn("back", T.back));
         h.push(btn("up", "\u2191", T.up) + btn("down", "\u2193", T.down) + btn("remove", T.remove));
         h.push('<select data-in="frame" aria-label="' + esc(T.wrap) + '">' +
                Object.keys(T.frames).map(function (k) { return opt(k, T.frames[k], false); }).join("") + "</select>" +
@@ -413,6 +470,7 @@ export function mountPlane(el, srcEl, opts) {
     if (act === "cut") return edit("cut", { connector: ci });
     if (act === "operand") return edit("operand", { node: current, text: val("operand") });
     if (act === "up" || act === "down") return edit("reorder", { node: current, by: act === "up" ? -1 : 1 });
+    if (act === "back") return opts.move(called[current], null);
     if (act === "place") {
       var it = find(current);
       return edit("place", { canonical: val("cmd"), known: opts.known,
@@ -431,7 +489,38 @@ export function mountPlane(el, srcEl, opts) {
     }
     if (act === "lift" || act === "drop") return edit("remove", { node: current, how: act });
   });
+  /* a node follows the pointer, and is stored where it is let go */
+  function moveTo(id, x, y) {
+    current = id;
+    opts.move(called[id], { x: Math.max(0, Math.round(x)), y: Math.max(0, Math.round(y)) });
+  }
+  el.addEventListener("pointerdown", function (ev) {
+    dragged = false;
+    var n = opts.move && !picking && ev.button === 0 && ev.target.closest ? ev.target.closest(".pn") : null;
+    if (n) drag = { id: n.getAttribute("data-node"), n: n, x: ev.clientX, y: ev.clientY, dx: 0, dy: 0 };
+  });
+  window.addEventListener("pointermove", function (ev) {
+    if (!drag) return;
+    drag.dx = (ev.clientX - drag.x) / zoom; drag.dy = (ev.clientY - drag.y) / zoom;
+    if (!dragged && Math.abs(drag.dx) + Math.abs(drag.dy) < 5) return;
+    dragged = true;
+    var r = L.row[drag.id];
+    drag.n.setAttribute("transform", "translate(" + (r.x + drag.dx) + " " + (r.y + drag.dy) + ")");
+    drag.n.classList.add("held");
+    ev.preventDefault();
+  });
+  window.addEventListener("pointerup", function () {
+    var was = drag;
+    drag = null;
+    if (was && dragged) moveTo(was.id, L.row[was.id].x + was.dx, L.row[was.id].y + was.dy);
+  });
+  window.addEventListener("pointercancel", function () {
+    if (drag && L.row[drag.id]) drag.n.setAttribute("transform", "translate(" + L.row[drag.id].x + " " + L.row[drag.id].y + ")");
+    drag = null;
+  });
   el.addEventListener("click", function (ev) {
+    /* the click a drag ends with chooses nothing */
+    if (dragged) { dragged = false; return; }
     if (ev.target.closest && ev.target.closest(".ptools")) return;
     var n = ev.target.closest ? ev.target.closest("[data-conn], .pchip, .pn") : null;
     if (!n) return;
@@ -464,6 +553,13 @@ export function mountPlane(el, srcEl, opts) {
     if (ev.key === "Escape" && picking) { picking = null; drawTools(); return; }
     if (ev.key === "Delete" && current && L && L.row[current] && opts.edit) { edit("remove", { node: current }); return; }
     if (!order.length) return;
+    var step = { ArrowDown: [0, 10], ArrowUp: [0, -10], ArrowLeft: [-10, 0], ArrowRight: [10, 0] }[ev.key];
+    if (ev.altKey && step && opts.move && L.row[current]) {
+      ev.preventDefault();
+      moveTo(current, L.row[current].x + step[0], L.row[current].y + step[1]);
+      focusItem(current);
+      return;
+    }
     var i = Math.max(0, order.indexOf(current));
     var go = null;
     switch (ev.key) {
@@ -504,9 +600,10 @@ export function mountPlane(el, srcEl, opts) {
   }
 
   return {
-    /* draw the envelope's graph, and what each PIN of it pins; a refusal is
-       shown, never swallowed */
-    update: function (env, said) {
+    /* draw the envelope's graph, what each PIN of it pins, and the places the
+       page has stored, by the names of keysOf; a refusal is shown, never
+       swallowed */
+    update: function (env, said, places) {
       try {
         g = graphOf(env);
       } catch (e) {
@@ -514,7 +611,10 @@ export function mountPlane(el, srcEl, opts) {
         el.innerHTML = '<div class="gap fix"><span class="bar"></span><span class="txt">' + esc(e.message) + "</span></div>";
         return null;
       }
-      L = layout(g, opts.positions);
+      called = keysOf(g); stored = places || {};
+      var by = {};
+      Object.keys(called).forEach(function (id) { if (Object.prototype.hasOwnProperty.call(stored, called[id])) by[id] = stored[called[id]]; });
+      L = layout(g, by);
       order = walkOrder(g, L);
       at = {}; copy = {};
       g.containers.concat(g.nodes).forEach(function (it) {
@@ -538,15 +638,21 @@ export function mountPlane(el, srcEl, opts) {
                    (n > 1 ? " ×" + n : "") + "</span>";
           }).join("") + "</div>"
         : "";
+      /* a drawing made again stays where the reader was */
+      var seen = el.querySelector(".pscroll"), left = seen ? seen.scrollLeft : 0, top = seen ? seen.scrollTop : 0;
       el.innerHTML = (opts.edit ? '<div class="ptools" role="toolbar" aria-label="' + esc(words.tools.bar) + '"></div>' : "") +
         legend(words) + head + '<div class="pscroll">' + render(g, L, icons, words, pinsOf(g, said)) + "</div>";
       if (order.indexOf(current) === -1) current = order[0] || null;
       el.querySelectorAll(".pn, .pc").forEach(function (n) { n.addEventListener("focus", function () { current = n.getAttribute("data-node") || n.getAttribute("data-conn"); }); });
       scale();
+      el.querySelector(".pscroll").scrollLeft = left;
+      el.querySelector(".pscroll").scrollTop = top;
       here();
       drawTools();
       return { nodes: L.rows.length, chips: Object.keys(L.chipOf).length, frames: L.frames.length, connectors: g.connectors.length };
     },
+    /* what a move the page could not store says */
+    say: function (text) { status = text; statusSev = "fix"; drawTools(); },
     choose: choose, here: here, order: function () { return order.slice(); },
     /* the interface's words, which follow its language */
     words: function (w) { words = w || WORDS; }
