@@ -21,6 +21,11 @@ reserva, e os ícones que nenhum comando nomeia —, gerada pelo `glyph-icons` d
 que o Regente entregou em `.scope/asset/glyph-icons/`, e nunca editada à mão
 ([`EMS-003/ORD-0002`](../.orders/EMS-003/README.md)).
 
+## O registro de conteúdo
+
+[`registry/`](registry/README.md): por que o Glyph não usa o `generic-simple-registry-app`,
+e onde cada lista dele já mora.
+
 ## O registro de estudos
 
 [`STUDY.md`](STUDY.md): uma linha por pergunta que vale medir antes de desenhar — a

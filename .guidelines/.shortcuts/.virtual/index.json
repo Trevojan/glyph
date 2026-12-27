@@ -1,7 +1,7 @@
 {
   "note": "written by glyph-vpath build, EMS-002; never edited by hand",
   "depth": 2,
-  "next": 4385,
+  "next": 4388,
   "files": {
     ".guidelines/.changelog/README.md": {
       "nodes": [
@@ -5513,18 +5513,19 @@
     },
     ".guidelines/.sources/README.md": {
       "nodes": [
-        ["n1171", "", 0, 5162, 1, 72, "7fcbeb7ec1ca92f0", "", ""],
-        ["n3243", "fontes--os-fatos-a-linguagem-e-o-que-veio-de-fora-e-decidiu", 0, 5162, 1, 72, "7fcbeb7ec1ca92f0", "67b026309cc96f00", "n1171"],
+        ["n1171", "", 0, 5317, 1, 77, "a8817af0be8a4d80", "", ""],
+        ["n3243", "fontes--os-fatos-a-linguagem-e-o-que-veio-de-fora-e-decidiu", 0, 5317, 1, 77, "a8817af0be8a4d80", "e3bf39ae5e411a00", "n1171"],
         ["n3244", "a-linguagem", 68, 819, 3, 14, "5b6fe45a7cba0710", "0fe9725e64fe9500", "n3243"],
         ["n3629", "os-ícones", 819, 1150, 17, 7, "0b033d66d91fa000", "0f46483eee32c800", "n3243"],
-        ["n3527", "o-registro-de-estudos", 1150, 1363, 24, 6, "f4a14750690dd000", "4ecb67b2b56bd700", "n3243"],
-        ["n3245", "o-que-veio-de-fora", 1363, 2843, 30, 17, "a1d150b8a614ee00", "8aed5ed4809d2200", "n3243"],
-        ["n1173", "documentos", 1665, 2843, 38, 9, "46848a9012ea7680", "9c2299e66c28ce00", "n3245"],
-        ["n1174", "referências-externas-por-assunto", 2843, 4841, 47, 20, "c7097ae8d0d35600", "87ecde708bfc0700", "n3243"],
-        ["n1175", "mensagem-de-erro--o-que-funciona", 2882, 3686, 49, 6, "ac34cb8022b8be00", "3aa7f5082c209d80", "n1174"],
-        ["n1176", "erros-reais-medidos", 3686, 4021, 55, 4, "74244be65c0e2600", "9802a0ea25f9b500", "n1174"],
-        ["n1177", "sugestão-did-you-mean--armadilhas-já-pagas", 4021, 4841, 59, 8, "33de117ced6b3800", "b3070348582fda00", "n1174"],
-        ["n1178", "a-fonte-primária-e-ela-é-interna", 4841, 5162, 67, 6, "5f6a41325d30a300", "70774afa3f0e9b80", "n3243"]
+        ["n4385", "o-registro-de-conteúdo", 1150, 1305, 24, 5, "4266375c062f3a00", "1a2ce088c3e49000", "n3243"],
+        ["n3527", "o-registro-de-estudos", 1305, 1518, 29, 6, "f4a14750690dd000", "4ecb67b2b56bd700", "n3243"],
+        ["n3245", "o-que-veio-de-fora", 1518, 2998, 35, 17, "a1d150b8a614ee00", "8aed5ed4809d2200", "n3243"],
+        ["n1173", "documentos", 1820, 2998, 43, 9, "46848a9012ea7680", "9c2299e66c28ce00", "n3245"],
+        ["n1174", "referências-externas-por-assunto", 2998, 4996, 52, 20, "c7097ae8d0d35600", "87ecde708bfc0700", "n3243"],
+        ["n1175", "mensagem-de-erro--o-que-funciona", 3037, 3841, 54, 6, "ac34cb8022b8be00", "3aa7f5082c209d80", "n1174"],
+        ["n1176", "erros-reais-medidos", 3841, 4176, 60, 4, "74244be65c0e2600", "9802a0ea25f9b500", "n1174"],
+        ["n1177", "sugestão-did-you-mean--armadilhas-já-pagas", 4176, 4996, 64, 8, "33de117ced6b3800", "b3070348582fda00", "n1174"],
+        ["n1178", "a-fonte-primária-e-ela-é-interna", 4996, 5317, 72, 6, "5f6a41325d30a300", "70774afa3f0e9b80", "n3243"]
       ]
     },
     ".guidelines/.sources/README.md.template": {
@@ -5975,6 +5976,12 @@
     ".guidelines/.sources/glyph-grammar.ebnf": {
       "nodes": [
         ["n1692", "", 0, 5995, 1, 117, "a5926c8c8ebf5200", "", ""]
+      ]
+    },
+    ".guidelines/.sources/registry/README.md": {
+      "nodes": [
+        ["n4386", "", 0, 998, 1, 11, "ec9aca9453bbca00", "", ""],
+        ["n4387", "registro-de-conteúdo", 0, 998, 1, 11, "ec9aca9453bbca00", "ff98897ec2d90e00", "n4386"]
       ]
     },
     ".guidelines/.sources/rules.json": {
