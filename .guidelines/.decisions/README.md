@@ -13,6 +13,15 @@
 
 ---
 
+## 2026-12-29
+
+The Regent's pick on a card, *"Approve both"*. In force.
+
+| decision | reason |
+|---|---|
+| **The `engine` of a series' `EMS.json` moves with each Order it closes, and an Order bundled before is held to the engine it was bundled with** (VER-3 a) | a closed Order stays as it was emitted; b. would bundle closed Orders again, and c. would leave the digits FE-4 b moves with each Order still until the series closes |
+| **The drafts of `EMS-004/ORD-0002` and `ORD-0005` to `ORD-0009` are confirmed, each to be bundled as drafted** | the work of each is built and its questions are answered |
+
 ## 2026-12-26
 
 The Regent's answers to the open questions of the frontend, by one pick on a card, *"Accept all

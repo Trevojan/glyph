@@ -290,6 +290,24 @@ fn the_engine_of_a_claim_to_its_series_is_the_configurations() {
 }
 
 #[test]
+fn an_order_keeps_the_engine_it_was_bundled_with_when_its_series_moves_on() {
+    let dir = scratch("engine-moves");
+    series(&dir, "EMS-005", "EMS-005", &version());
+    assert_eq!(
+        bundle(&dir, "EMS-005", "[block'ORD-0001-a' [ref'EMS']]")
+            .status
+            .code(),
+        Some(0)
+    );
+    // the series closes an Order, and its engine moves (VER-3 a)
+    series(&dir, "EMS-005", "EMS-005", "99.0.0.00");
+    let check = glyph(&dir, &["--check", "."]);
+    let text = said(&check.stdout);
+    assert_eq!(check.status.code(), Some(0), "{text}");
+    assert!(!text.contains("ClaimEmsEngine"), "{text}");
+}
+
+#[test]
 fn the_closed_orders_are_read_as_emitted() {
     let dir = scratch("closed");
     series(&dir, "EMS-005", "EMS-005", &version());

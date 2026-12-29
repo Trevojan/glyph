@@ -294,7 +294,7 @@ ORD que a constrói, parando no portão dele — a forma que ele ratificou em
 
 The Regent answered FE-1 to FE-4, SC-1, SC-3, SC-4, OR-1 to OR-3, ST-1 to ST-3, ST-5, VER-1,
 CL-1, CL-2, CO-4, RQ-1, RQ-2 and PN-1 to PN-3 on 2026-12-09, and NUM-1, EX-1, EX-2, SC-2, ST-4
-PS-1 to PS-9, PX-1, PX-2 and VER-2 on 2026-12-10 ([`.decisions/`](../.decisions/README.md)). The frontend batch is a series of its own,
+PS-1 to PS-9, PX-1, PX-2 and VER-2 on 2026-12-10, and VER-3 on 2026-12-29 ([`.decisions/`](../.decisions/README.md)). The frontend batch is a series of its own,
 `EMS-004`, *The Explorer*: F1 to F7, the PIN selector of step 7 and `DIAG-SPANS`
 ([`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §5), drafted in
 [`EMS-004/`](../.orders/EMS-004/README.md) where `ORD-0001` is bundled and open (2026-12-10), and built,
@@ -302,7 +302,6 @@ and `ORD-0004` built ahead of its bundle (2026-12-11). What waits for him:
 
 | questions | what they decide | where |
 |---|---|---|
-| **VER-3, the engine of a series whose Orders move the version** | `ORD-0001` and `ORD-0004` are ratified (2026-12-11), and `ORD-0001` closes on the `minor` digit, 4.7.10.10. The series' `EMS.json` names one `engine`, 4.7.10.09, and `--bundle` refuses a series whose `engine` is not the binary's, while `glyph --check` holds every Order to that `engine` (`ClaimEmsEngine`). Moving the number moves the `EMS.json`, and `ORD-0001`, bundled at 4.7.10.09, is then refused by the check. a. the `engine` of `EMS.json` moves with each close, and an Order bundled before is held to the engine it was bundled with; b. the `engine` of `EMS.json` moves, and each closed Order is bundled again at the new number; c. the version of the batch moves once, at 5.13.10.13, when the series closes, and the table of the series computes only where it lands | [`EMS-004/`](../.orders/EMS-004/README.md) |
 | **`ORD-0003`, the window, and SH-1** | built ahead of its bundle (2026-12-22): `glyph-shell` on `tauri =2.13.1`, its tree measured in [`INTAKE-EXPLORER.md`](../.orders/INTAKE-EXPLORER.md) §3.1; its val is seen on his machine. SH-1, the moulds saved in the Edge window, which the shell does not see because it keeps its own storage: a. he moves them by export and import; b. the shell opens on the Edge profile's folder; c. the shell copies them over on its first launch | [`EMS-004/`](../.orders/EMS-004/README.md) |
 | **`ORD-0002`, `ORD-0008` and `ORD-0009`, drafted** | the page by the relay only, built ahead of its bundle by PG-1 c (2026-12-23), and the two spans Orders, the Rust only (NUM-1 b, EX-1 b): each bundled once he confirms its draft, `ORD-0002` before `ORD-0003` and `ORD-0004`; `ORD-0008` and `ORD-0009` are built ahead of the confirmation, as `52bb7ea` and `d29c22e` | [`EMS-004/drafts/`](../.orders/EMS-004/README.md) |
 | **`ORD-0005`, `ORD-0006` and `ORD-0007`, drafted, and `EMS-003/ORD-0006`** | every question they held is answered (2026-12-26, [`.decisions/`](../.decisions/README.md)), and all four are built ahead of their bundles: the surface as `dee3982` and `ad38352`, the one theme as `be4c22b`, the PIN as `52e1ea6`, the positions as `825e48b`. Each draft is bundled once he confirms it | [`EMS-004/`](../.orders/EMS-004/README.md), [`EMS-003/`](../.orders/EMS-003/README.md) |

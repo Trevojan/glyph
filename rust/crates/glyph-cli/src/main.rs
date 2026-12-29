@@ -500,6 +500,7 @@ fn cli(argv: Vec<String>) {
             engine: glyph_version::VERSION.into(),
             claims: claims.clone(),
             declares: coherence::declares_of(&xml),
+            configured: coherence::configured_of(&xml),
             ..coherence::Order::default()
         };
         let mut home = coherence::home_for(Path::new(&dir));

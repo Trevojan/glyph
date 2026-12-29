@@ -50,6 +50,9 @@ pub struct Order {
     pub shown: String,
     pub emitted: String,
     pub engine: String,
+    /// The engine its own `<configuration>` names, the one its series bundled
+    /// with then.
+    pub configured: Option<String>,
     pub claims: Vec<Claim>,
     /// Its `<declares>`, kind and name.
     pub declares: Vec<(String, String)>,
@@ -177,6 +180,15 @@ pub fn declares_of(xml: &str) -> Vec<(String, String)> {
     out
 }
 
+/// The engine the `<configuration>` of a package names.
+pub fn configured_of(xml: &str) -> Option<String> {
+    let (_, attrs, _, _) = glyph_util::start_tag(xml, xml.find("<configuration ")?)?;
+    attrs
+        .iter()
+        .find(|(n, _)| n == "engine")
+        .map(|(_, v)| v.clone())
+}
+
 /// An Order from the three files of its bundle.
 fn order_of(
     id: &str,
@@ -199,6 +211,7 @@ fn order_of(
         (Some(Ok(_)), Some(Ok(a)), Some(x)) => {
             o.claims = claims_of(&a);
             o.declares = declares_of(&x);
+            o.configured = configured_of(&x);
         }
         (None | Some(Err(_)), ..) => o.unreadable = Some("its manifest".into()),
         (_, None | Some(Err(_)), _) => o.unreadable = Some("its AST".into()),
@@ -563,13 +576,15 @@ pub fn findings(home: &Home, o: &Order) -> Vec<Finding> {
                             ),
                         );
                     }
-                    let engine = field(cfg, "engine");
+                    /* the engine of a series moves with each Order it closes, and an
+                    Order is held to the one it was bundled with (VER-3 a) */
+                    let engine = o.configured.as_deref().unwrap_or(field(cfg, "engine"));
                     if engine != o.engine {
                         put(
                             "fix",
                             "ClaimEmsEngine",
                             format!(
-                                "{id} was bundled with engine {}, and {here} bundles with {engine}.",
+                                "{id} was bundled with engine {}, and its configuration of {here} names {engine}.",
                                 o.engine
                             ),
                         );

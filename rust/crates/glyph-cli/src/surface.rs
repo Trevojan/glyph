@@ -122,7 +122,7 @@ pub fn new_series(title: &str, folder: &str) -> Said {
 /// the place of, in the folder it lies in.
 pub enum Over {
     Said(Said),
-    InPlace(Order, PathBuf),
+    InPlace(Box<Order>, PathBuf),
 }
 
 /// The source with its claim to supersede `old`, beside the claim to its
@@ -213,7 +213,7 @@ pub fn over(dir: &Path, order: &str, src: &str, yes: bool) -> Over {
         return Over::Said(said);
     }
     if !started {
-        return Over::InPlace(o.clone(), at.to_path_buf());
+        return Over::InPlace(Box::new(o.clone()), at.to_path_buf());
     }
     match bundle_there(&format!("{head}{written}"), &home.dir) {
         Ok(r) => {
