@@ -10,18 +10,7 @@ The series' configuration is [`EMS.json`](EMS.json), drafted by the session on 2
 with the interface's conventions the Regent answered the same day (SC-1, SC-3, SC-4): it
 waits for the Regent to read it, and `--bundle` carries it into every Order bundled here.
 
-## The open Order
-
-[`ORD-0001`](open/ORD-0001/ORD-0001.xml), the way back through the relay, is open: the Regent
-confirmed its draft on 2026-12-10, and the Rust `--bundle` wrote it from
-[`drafts/ORD-0001.pgml`](drafts/ORD-0001.pgml) with the series' `EMS.json` inside, one `ask`,
-the `UnboundReference` of its `[ref'EMS']`, the claim the manifest answers in `relates`.
-It is built and committed as `37bd4fb` (2026-12-11) and waits for the Regent's review: both
-protocols answer `fromAST`, `protocol.json` records 8 119 requests, 232 of them `fromAST`,
-seen failing in the Rust before the code, and the transport swaps `toAST` and `fromAST`, so
-an edit on the plane behind the relay calls nothing of the JS core (`RL-23`, `RL-24`). The
-Regent ratified it on 2026-12-11; it closes on the `minor` digit, 4.7.10.10, once VER-3 says how
-the `engine` of this series' `EMS.json` moves with it ([`.plan`](../../.plan/README.md)).
+## The Orders
 
 [`ORD-0004`](drafts/ORD-0004.pgml), the series on the served origin, is built ahead of its
 bundle and committed as `199215e` (2026-12-11, the Regent's order of the same day): `glyph
@@ -149,4 +138,6 @@ when it closes, and the rows below it shift.
 
 ## Closed Orders
 
-None.
+| ORD | what it delivered | commit | digest |
+|---|---|---|---|
+| [`ORD-0001`](ORD-0001/ORD-0001.xml) | the way back through the relay, by the draft the Regent confirmed on 2026-12-10, built on 2026-12-11 and ratified by him the same day: both protocols answer `fromAST`, `protocol.json` records 8 119 requests, 232 of them `fromAST`, seen failing in the Rust before the code, and the transport swaps `toAST` and `fromAST`, so an edit on the plane behind the relay calls nothing of the JS core (`RL-23`, `RL-24`). Closed on 2026-12-29 at 4.7.10.10, by VER-3 a | `37bd4fb` | none: only the `engine` attribute moves |

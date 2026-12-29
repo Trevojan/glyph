@@ -28,6 +28,7 @@ fecha, cada dígito pela maior mudança que ele guarda (decidido em 2026-10-25).
 
 | versão | o que moveu o dígito maior |
 |---|---|
+| **4.7.10.10** | `minor`, by the close of [`EMS-004/ORD-0001`](../.orders/EMS-004/README.md): both protocols answer `fromAST`, and an edit on the plane behind the relay calls nothing of the JS core |
 | **4.7.10.09** | `minor`, pelas quatro Ordens fechadas desde a 4.7.10.08, [`EMS-002/ORD-0032` a `ORD-0035`](../.orders/EMS-002/README.md) (o Regente, 2026-11-20: cada Ordem conta o próprio movimento, e este número conta as quatro): a página sem store próprio atrás da relay, o `[part]` restaurado, a reestruturação, e o nome de um buraco que atravessa a queima na linha de cabeça do `[ph`, em minúsculas |
 | **4.7.10.08** | o lote das que movem o emitido (EMS-002 `ORD-0014` a `ORD-0031`): o documento mudou de forma e a gramática perdeu o dois-pontos e ganhou o elo depois de um nome conhecido; a interface diz *Frame*; o vocabulário e a valência mudaram. Os quatro dígitos sobem um cada |
 | **3.6.9.07** | o app roda no motor Rust atrás de `?engine=relay`, e a interface diz *template*, *mould* e *sample*; o `TPL` deixou de ser *mould* no vocabulário. `minor`: o objeto de contexto, o oráculo e as 114 fontes, o motor Rust da EMS-001 até a `ORD-0012`, e o `--bundle` em séries |

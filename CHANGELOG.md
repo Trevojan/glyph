@@ -37,6 +37,25 @@ All notable changes to Glyph are documented here, most recent first.
 
 ---
 
+## [4.7.10.10] — the way back through the relay
+
+`minor` moves, with the close of EMS-004 `ORD-0001` (FE-4 b, VER-1 b). No digit resets any
+other.
+
+### What moved in the emitted documents
+
+- **`engine=`** reads `4.7.10.10`: every XML the engine emits, the conformance examples
+  and goldens, and the `xml` hash of the 119 declared sources move by that attribute. No
+  `ast` or `hgml` hash moves.
+
+### What moved around the engine
+
+- **EMS-004 ORD-0001** — both protocols answer `fromAST`, and behind the relay an edit on
+  the plane calls nothing of the JS core. `RL-23` and `RL-24` hold the page to it.
+- **An Order is held to the engine it was bundled with** (VER-3 a): the `engine` of a
+  series' `EMS.json` moves with each Order it closes, and `glyph --check` reads the engine
+  of an Order against the `<configuration>` inside its own package.
+
 ## [4.7.10.09] — a hole keeps its name through the burn
 
 `minor` moves, by the Regent's answers of 2026-11-20: each Order works out its own

@@ -212,14 +212,30 @@ fn the_reads_answer_the_folder_as_it_is_on_disk() {
     assert_eq!(s4.get("ems"), Some(&text(&dir.join("EMS.json"))));
     assert_eq!(s4.get("register"), Some(&text(&dir.join("README.md"))));
     assert_eq!(s4.get("spec"), Some(&text(&dir.join("EMS-004.pgml"))));
-    let held: Vec<&str> = s4
+    let mut held: Vec<String> = s4
         .get("orders")
         .and_then(Json::arr)
         .expect("orders")
         .iter()
         .filter_map(Json::str)
+        .map(String::from)
         .collect();
-    assert_eq!(held, ["open/ORD-0001"]);
+    held.sort();
+    /* the closed Orders at the top of the series, the rest in the folder of
+    their category, read here off the disk */
+    let mut on_disk = Vec::new();
+    for category in ["", "on-hold/", "open/", "queued/", "rework/"] {
+        for e in std::fs::read_dir(dir.join(category)).into_iter().flatten() {
+            let name = e.expect("an entry").file_name();
+            let name = name.to_string_lossy();
+            if name.starts_with("ORD-") {
+                on_disk.push(format!("{category}{name}"));
+            }
+        }
+    }
+    on_disk.sort();
+    assert!(on_disk.iter().any(|o| o == "ORD-0001"), "{on_disk:?}");
+    assert_eq!(held, on_disk);
 
     /* the category of a series, and the Orders of a category folder by their path */
     let states: Vec<Option<&str>> = all
@@ -270,9 +286,9 @@ fn the_reads_answer_the_folder_as_it_is_on_disk() {
         }
     }
 
-    let (_, o1) = get(app.port, "/orders/EMS-004/open/ORD-0001");
+    let (_, o1) = get(app.port, "/orders/EMS-004/ORD-0001");
     let files = o1.get("files").expect("files");
-    let on_disk = tree(&dir.join("open/ORD-0001"));
+    let on_disk = tree(&dir.join("ORD-0001"));
     assert!(!on_disk.is_empty());
     for (name, bytes) in &on_disk {
         assert_eq!(
