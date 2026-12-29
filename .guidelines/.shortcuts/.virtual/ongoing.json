@@ -331,7 +331,7 @@
         "scripts/glyph-ui.js",
         "shell/src/main.rs"
       ],
-      "next": "EMS-004: ORD-0001 closed at 4.7.10.10 on 2026-12-29 (VER-3 a); ORD-0002 to ORD-0009 bundled and open the same day, all built, ORD-0004 ratified, the rest waiting for the Regent's review; SH-1 waits for his answer and the val of ORD-0003 for his machine; EMS-003/ORD-0006 built as 825e48b and queued behind ORD-0005"
+      "next": "EMS-004: ORD-0001 closed at 4.7.10.10 and ORD-0004 at 4.7.10.11 on 2026-12-29 (VER-3 a); the other seven bundled and open the same day, all built, waiting for the Regent's review; SH-1 waits for his answer and the val of ORD-0003 for his machine; EMS-003/ORD-0006 built as 825e48b and queued behind ORD-0005"
     },
     {
       "id": "PRE-GATE",

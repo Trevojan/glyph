@@ -12,17 +12,11 @@ waits for the Regent to read it, and `--bundle` carries it into every Order bund
 
 ## The open Orders
 
-`ORD-0002` to `ORD-0009` are bundled and open (2026-12-29), by the drafts the Regent confirmed
+`ORD-0002`, `ORD-0003` and `ORD-0005` to `ORD-0009` are bundled and open (2026-12-29), by the drafts the Regent confirmed
 on 2026-12-10 and 2026-12-29, each from its source in [`drafts/`](drafts/), at 4.7.10.10, with one `ask`, the
 `UnboundReference` of its `[ref'EMS']`. What each delivers was built ahead of its bundle, and
-waits for the Regent's review, except `ORD-0004`, which he ratified. An Order is held to the
+waits for the Regent's review. An Order is held to the
 engine it was bundled with, and the `engine` of the `EMS.json` moves with each close (VER-3 a).
-
-[`ORD-0004`](open/ORD-0004/ORD-0004.xml), the series on the served origin, is built ahead of its
-bundle and committed as `199215e` (2026-12-11, the Regent's order of the same day): `glyph
---serve --orders <folder>` answers `/orders`, the reads and the three runs, each run what the
-command line answers, and a path outside the folder refused as `OutsideFolder`
-(`rust/crates/glyph-cli/tests/series.rs`, 5 of 5 seen failing before the code). The Regent ratified it, and its two proposals, on 2026-12-11.
 
 [`ORD-0002`](open/ORD-0002/ORD-0002.xml), the page by the relay only, is built ahead of its
 bundle (2026-12-23) by PG-1 c of 2026-12-17: both protocols answer `ck`, the digest the page
@@ -116,14 +110,14 @@ digit with each Order that moves the rest, the first spans Order among them (VER
 `ORD-0007` moves the `release` digit besides the frontend one: it gives any command an `id`
 and writes `ref` on `<pin>` (PS-1 c, PX-2 a), so the emitted changes form and the grammar
 gains a construct (VER-2 a, 2026-12-10). The `release` digit moves only on such a change, and
-never for the interface. In the order of the queue, from 4.7.10.09:
+never for the interface. In the order the Orders close, from 4.7.10.09, `ORD-0001` and `ORD-0004` closed:
 
 | closes | moves | lands on |
 |---|---|---|
 | `ORD-0001` | `minor` | 4.7.10.10 |
-| `ORD-0002` | frontend | 4.8.10.10 |
-| `ORD-0003` | frontend | 4.9.10.10 |
-| `ORD-0004` | `minor` | 4.9.10.11 |
+| `ORD-0004` | `minor` | 4.7.10.11 |
+| `ORD-0002` | frontend | 4.8.10.11 |
+| `ORD-0003` | frontend | 4.9.10.11 |
 | `ORD-0005` | frontend | 4.10.10.11 |
 | `EMS-003/ORD-0006` | frontend | 4.11.10.11 |
 | `ORD-0006` | frontend | 4.12.10.11 |
@@ -140,3 +134,4 @@ when it closes, and the rows below it shift.
 | ORD | what it delivered | commit | digest |
 |---|---|---|---|
 | [`ORD-0001`](ORD-0001/ORD-0001.xml) | the way back through the relay, by the draft the Regent confirmed on 2026-12-10, built on 2026-12-11 and ratified by him the same day: both protocols answer `fromAST`, `protocol.json` records 8 119 requests, 232 of them `fromAST`, seen failing in the Rust before the code, and the transport swaps `toAST` and `fromAST`, so an edit on the plane behind the relay calls nothing of the JS core (`RL-23`, `RL-24`). Closed on 2026-12-29 at 4.7.10.10, by VER-3 a | `37bd4fb` | none: only the `engine` attribute moves |
+| [`ORD-0004`](ORD-0004/ORD-0004.xml) | the series on the served origin, by the draft the Regent confirmed on 2026-12-10, built and ratified by him on 2026-12-11 with its two proposals: `glyph --serve --orders <folder>` answers `/orders`, the reads and the three runs, each run what the command line answers, and a path outside the folder is refused as `OutsideFolder` (`rust/crates/glyph-cli/tests/series.rs`, 5 of 5 seen failing before the code). Closed on 2026-12-29 at 4.7.10.11 | `199215e` | none: only the `engine` attribute moves |

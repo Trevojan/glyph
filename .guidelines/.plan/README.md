@@ -297,7 +297,7 @@ CL-1, CL-2, CO-4, RQ-1, RQ-2 and PN-1 to PN-3 on 2026-12-09, and NUM-1, EX-1, EX
 PS-1 to PS-9, PX-1, PX-2 and VER-2 on 2026-12-10, and VER-3 on 2026-12-29 ([`.decisions/`](../.decisions/README.md)). The frontend batch is a series of its own,
 `EMS-004`, *The Explorer*: F1 to F7, the PIN selector of step 7 and `DIAG-SPANS`
 ([`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §5), drafted in
-[`EMS-004/`](../.orders/EMS-004/README.md) where `ORD-0001` is closed at 4.7.10.10 and `ORD-0002` to `ORD-0009` are bundled and open
+[`EMS-004/`](../.orders/EMS-004/README.md) where `ORD-0001` and `ORD-0004` are closed, at 4.7.10.11, and the other seven are bundled and open
 (2026-12-29). What waits for him:
 
 | questions | what they decide | where |

@@ -37,6 +37,23 @@ All notable changes to Glyph are documented here, most recent first.
 
 ---
 
+## [4.7.10.11] — the series on the served origin
+
+`minor` moves, with the close of EMS-004 `ORD-0004` (FE-4 b, VER-1 b). No digit resets any
+other.
+
+### What moved in the emitted documents
+
+- **`engine=`** reads `4.7.10.11`: every XML the engine emits, the conformance examples
+  and goldens, and the `xml` hash of the 119 declared sources move by that attribute. No
+  `ast` or `hgml` hash moves.
+
+### What moved around the engine
+
+- **EMS-004 ORD-0004** — `glyph --serve --orders <folder>` answers `/orders`: the reads and
+  the three runs, each what the command line answers. A path outside the folder is refused as
+  `OutsideFolder`, and a page of another origin as `ForeignOrigin`.
+
 ## [4.7.10.10] — the way back through the relay
 
 `minor` moves, with the close of EMS-004 `ORD-0001` (FE-4 b, VER-1 b). No digit resets any
