@@ -10,24 +10,29 @@ The series' configuration is [`EMS.json`](EMS.json), drafted by the session on 2
 with the interface's conventions the Regent answered the same day (SC-1, SC-3, SC-4): it
 waits for the Regent to read it, and `--bundle` carries it into every Order bundled here.
 
-## The Orders
+## The open Orders
 
-[`ORD-0004`](drafts/ORD-0004.pgml), the series on the served origin, is built ahead of its
+`ORD-0002` to `ORD-0009` are bundled and open (2026-12-29), by the drafts the Regent confirmed
+on 2026-12-10 and 2026-12-29, each from its source in [`drafts/`](drafts/), at 4.7.10.10, with one `ask`, the
+`UnboundReference` of its `[ref'EMS']`. What each delivers was built ahead of its bundle, and
+waits for the Regent's review, except `ORD-0004`, which he ratified. An Order is held to the
+engine it was bundled with, and the `engine` of the `EMS.json` moves with each close (VER-3 a).
+
+[`ORD-0004`](open/ORD-0004/ORD-0004.xml), the series on the served origin, is built ahead of its
 bundle and committed as `199215e` (2026-12-11, the Regent's order of the same day): `glyph
 --serve --orders <folder>` answers `/orders`, the reads and the three runs, each run what the
 command line answers, and a path outside the folder refused as `OutsideFolder`
-(`rust/crates/glyph-cli/tests/series.rs`, 5 of 5 seen failing before the code). It is bundled
-after `ORD-0002` (NUM-1 b); the Regent ratified it, and its two proposals, on 2026-12-11.
+(`rust/crates/glyph-cli/tests/series.rs`, 5 of 5 seen failing before the code). The Regent ratified it, and its two proposals, on 2026-12-11.
 
-[`ORD-0002`](drafts/ORD-0002.pgml), the page by the relay only, is built ahead of its
+[`ORD-0002`](open/ORD-0002/ORD-0002.xml), the page by the relay only, is built ahead of its
 bundle (2026-12-23) by PG-1 c of 2026-12-17: both protocols answer `ck`, the digest the page
 names what it merged by; `glyph-transport.js` builds the `GlyphCore` the interface reads from
 the relay, the engine's tables and `esc`, `xesc` and `walk` on the page's side; the JS engine
 and its data leave `PAGE` in `app.rs`, and the page opened from disk says it needs the app.
 `rust/crates/glyph-cli/tests/app.rs` holds that the served page answers no file of the JS
-engine, seen failing before the code. Its draft waits for the Regent's confirmation.
+engine, seen failing before the code.
 
-[`ORD-0003`](drafts/ORD-0003.pgml), the window, is built ahead of its bundle (2026-12-22):
+[`ORD-0003`](open/ORD-0003/ORD-0003.xml), the window, is built ahead of its bundle (2026-12-22):
 `glyph-shell` stands in [`shell/`](../../../shell/Cargo.toml), a workspace of its own on
 `tauri =2.13.1` with its `Cargo.lock`, builds into `rust/target` beside `glyph`, opens one
 native window on the engine's `127.0.0.1` page and refuses any other address. `glyph --serve`
@@ -38,12 +43,9 @@ the installed Explorer in the shell and no engine left after the last window, wa
 Regent's machine, and SH-1 for his answer: the moulds saved in the Edge window stay in Edge's
 profile, and the shell keeps its own storage.
 
-The drafts of `ORD-0003` and `ORD-0004` are confirmed the same day and not bundled: the bundle
-numbers an Order by the next free number of the series, so they are bundled after `ORD-0002`,
-whose draft waits for the Regent to confirm it, the three in order (NUM-1 b). All the
-drafts are in [`drafts/`](drafts/). The spec and the `EMS.json` are drafts of 2026-12-09.
+The spec and the `EMS.json` are drafts of 2026-12-09.
 
-[`ORD-0008`](drafts/ORD-0008.pgml), the first spans Order, the Rust only (EX-1 b), is built
+[`ORD-0008`](open/ORD-0008/ORD-0008.xml), the first spans Order, the Rust only (EX-1 b), is built
 ahead of the confirmation of its draft and committed as `52bb7ea` (on the Regent's word of
 2026-12-17, *"proceed what you might code until blocking questions"*): the 22 codes of T and
 N carry `at` in the Rust — the token for T, the node for N, the literal for an unbound
@@ -51,10 +53,9 @@ reference, from the `[off]` to the end for an `[off]` left open, and the call fo
 expanded body raises (D3 a). The testkit names the spans as a known difference, so the oracle
 holds every other byte. `rust/crates/glyph-parse/tests/spans.rs`, one probe a code (22 of 22)
 and a body pointing at its call, was seen failing before the code, and the parse oracle holds
-every diagnostic of T and N over its 485 runs to a span inside the source (538 of them). It
-is bundled once he confirms the draft, and closes on the `minor` digit.
+every diagnostic of T and N over its 485 runs to a span inside the source (538 of them). It closes on the `minor` digit.
 
-[`ORD-0009`](drafts/ORD-0009.pgml), the second spans Order, the Rust only (EX-1 b), is drafted
+[`ORD-0009`](open/ORD-0009/ORD-0009.xml), the second spans Order, the Rust only (EX-1 b), is drafted
 and built ahead of the confirmation of its draft, committed as `d29c22e` (2026-12-23, on the
 same word): the rules, the templates, a logic block and the document carry `at` — the second of
 two nodes (D2 a), the call the author wrote at any depth of its expansion (D3 a), the line of
@@ -63,10 +64,9 @@ draft states: a name used and never defined points at the first line that reads 
 closing many commands at the outermost one left open. A diagnostic a body raised points at the
 call whatever its code, the five codes the JS spans included. `spans.rs` holds a probe for every
 code of the four groups, seen failing before the code, and the parse oracle holds all 818
-diagnostics of its 485 runs, in both languages, to a span inside the source. It is bundled after
-`ORD-0008`, once he confirms the draft, and closes on the `minor` digit.
+diagnostics of its 485 runs, in both languages, to a span inside the source. It closes on the `minor` digit, after `ORD-0008`.
 
-[`ORD-0005`](drafts/ORD-0005.pgml), the EMS surface, is drafted, and the part no question blocks
+[`ORD-0005`](open/ORD-0005/ORD-0005.xml), the EMS surface, is drafted, and the part no question blocks
 is built ahead of its bundle and committed as `0401ebf` (2026-12-23, on the same word): the card
 *Orders* shows the series by title and category, loads an Order or a spec, starts an Order from the
 conventions of its series, emits it, and offers *Move to*, *Add to EMS*, *Move to category* and *Remove* under
@@ -75,23 +75,22 @@ for it. The categories it reads are committed as `96e6ea5`
 ([`INTAKE-ORDER-STATES.md`](../INTAKE-ORDER-STATES.md) §8). The answers of 2026-12-26 to [`INTAKE-EMS-SURFACE.md`](../INTAKE-EMS-SURFACE.md) §3
 are built too: a new Order lands in `open/`, as `dee3982` (ST-6 a), and a series is started, an
 Order saved, the folder named once and the drafts kept, as `ad38352` (EM-1 a, EM-2 c, EM-3 a,
-EM-4 b). It is bundled once he confirms the draft.
+EM-4 b). 
 
-[`ORD-0006`](drafts/ORD-0006.pgml), the screens' points, is drafted, and is built ahead of its
+[`ORD-0006`](open/ORD-0006/ORD-0006.xml), the screens' points, is drafted, and is built ahead of its
 bundle and of `ORD-0005`, committed as `ed445e6` (2026-12-24, on the same word): the dark theme
 in the palette of the conventions, held by `SF-09`, and the `def` of each command whole in the
 vocabulary and on the hover, by the call `defs`, the Rust only. SC-1 a and SC-2 a ask no new
 code. The page has one theme, as `be4c22b` (2026-12-26, SC-5 a of [`INTAKE-FRONTEND.md`](../INTAKE-FRONTEND.md) §8).
 
-[`ORD-0007`](drafts/ORD-0007.pgml), the PIN selector, is drafted, and the part no question blocks
+[`ORD-0007`](open/ORD-0007/ORD-0007.xml), the PIN selector, is drafted, and the part no question blocks
 is built ahead of its bundle and of `ORD-0005`, committed as `8e5ac51` (2026-12-24, on the same
 word), the Rust only: what each PIN pins, `ask PinWithoutForm` and `ask PinMatchesNothing`, the
 call `pins` and the hover in the source editor, and `pin_on` and `pin_off` on the plane. The
 hover stands on the plane too, by `91f53d5`, and in VS Code, by `22c2c53` (2026-12-25): `glyph
 --lsp` is the language server, over `glyph-json` and no crate, and the extension starts it. The
 `id`, the limit and the `ref` on the `<pin>` are built as `52e1ea6` (2026-12-26, PY-1 a, PY-2 a
-and PY-3 a of [`INTAKE-PIN-SELECTOR.md`](../INTAKE-PIN-SELECTOR.md), §10). It is bundled once he
-confirms the draft.
+and PY-3 a of [`INTAKE-PIN-SELECTOR.md`](../INTAKE-PIN-SELECTOR.md), §10). 
 
 ## The queue
 

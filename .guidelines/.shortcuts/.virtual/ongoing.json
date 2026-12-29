@@ -331,7 +331,7 @@
         "scripts/glyph-ui.js",
         "shell/src/main.rs"
       ],
-      "next": "EMS-004 drafted on 2026-12-09 (spec, EMS.json, queue, version computed at once to 5.13.10.13 by VER-2 a); ORD-0001 bundled and open, built as 37bd4fb and ratified on 2026-12-11, closing at 4.7.10.10 once VER-3 says how the EMS.json engine moves; ORD-0004 built ahead of its bundle, committed as 199215e and ratified on 2026-12-11, bundled after ORD-0002 (NUM-1 b); ORD-0003 confirmed and built ahead of its bundle on 2026-12-22 (glyph-shell in shell/ on tauri =2.13.1, the launcher in app.rs), its val waiting for the Regent's machine and SH-1 for his answer; ORD-0002 built ahead of its bundle on 2026-12-23 by PG-1 c (ck in both protocols, the page by the relay only); the drafts of ORD-0002 and ORD-0008 (the Rust only, EX-1 b) wait for his confirmation; ORD-0005 drafted and built in part as 0401ebf on 2026-12-23, and the rest as dee3982 and ad38352 on 2026-12-26 (ST-6 a, EM-1 a, EM-2 c, EM-3 a, EM-4 b); ORD-0006 drafted and built as ed445e6 on 2026-12-24, the one theme as be4c22b on 2026-12-26 (SC-5 a); ORD-0007 drafted and built in part as 8e5ac51 on 2026-12-24, the id, the limit and the ref as 52e1ea6 on 2026-12-26 (PY-1 a, PY-2 a, PY-3 a), its hover on the plane and in VS Code built as 91f53d5 and 22c2c53 on 2026-12-25"
+      "next": "EMS-004: ORD-0001 closed at 4.7.10.10 on 2026-12-29 (VER-3 a); ORD-0002 to ORD-0009 bundled and open the same day, all built, ORD-0004 ratified, the rest waiting for the Regent's review; SH-1 waits for his answer and the val of ORD-0003 for his machine; EMS-003/ORD-0006 built as 825e48b and queued behind ORD-0005"
     },
     {
       "id": "PRE-GATE",

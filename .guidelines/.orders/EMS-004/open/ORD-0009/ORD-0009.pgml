@@ -1,0 +1,16 @@
+[block'ORD-0009-spans-r-p-l-d'
+  [ref'EMS']
+  [ctx'the spec of EMS-004','.guidelines/.orders/EMS-004/EMS-004.pgml']
+  [ctx'the spans, measured, and the answers of the Regent','.guidelines/.orders/INTAKE-DIAG-SPANS.md, sections 1 to 6']
+  [ctx'the engine of the spans, EX-1 b, and the version, EX-2 a','.guidelines/.orders/INTAKE-FRONTEND.md, section 7']
+  [tgt'a span on every diagnostic of the groups R, P, L and D in the Rust engine, so no diagnostic of the corpus lacks one']
+  [ins'point a diagnostic about two nodes at the second, in the order the source writes them']
+  [ins'point what a template raises, and what its expanded body raises, at the call the author wrote']
+  [ins'point what a logic block raises at its line, and a name used and never defined at the first line that reads it']
+  [ins'point a diagnostic about the document at its culprit: the literal from its quote to where it ends, the outermost command left open, the deepest node']
+  [ins'name the spans the JS does not carry as a known difference in the testkit']
+  [cnst'the Rust only: the JS engine gains nothing, and the oracle holds every other byte']
+  [cnst'the minor digit moves by one when this Order closes, the next number of its digit then']
+  [cnst'npm run check and npm run check:rust green']
+  [val'the spans','no diagnostic of the corpus lacks a span, each code seen failing before it counts']
+];

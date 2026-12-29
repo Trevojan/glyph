@@ -1,0 +1,61 @@
+[block
+  'ORD-0008-spans-t-n'
+  [ref
+    'EMS'
+  [/ref]
+  [ctx
+    'the spec of EMS-004'
+    '.guidelines/.orders/EMS-004/EMS-004.pgml'
+  [/ctx]
+  [ctx
+    'the spans, measured, and the answers of the Regent'
+    '.guidelines/.orders/INTAKE-DIAG-SPANS.md, sections 1 to 6'
+  [/ctx]
+  [ctx
+    'the engine of the spans, EX-1 b, and the version, EX-2 a'
+    '.guidelines/.orders/INTAKE-FRONTEND.md, section 7'
+  [/ctx]
+  [tgt
+    'a span on every diagnostic of the groups T and N in the Rust engine, so the editor underlines where the problem is'
+  [/tgt]
+  [ins
+    'give every diagnostic of the groups T and N a source span, start and end, in the Rust engine'
+  [/ins]
+  [ins
+    'name the spans the JS does not carry as a known difference in the testkit'
+  [/ins]
+  [cnst
+    'the Rust only: the JS engine gains nothing, and the oracle holds every other byte'
+  [/cnst]
+  [cnst
+    'the minor digit moves by one when this Order closes, the next number of its digit then'
+  [/cnst]
+  [cnst
+    'npm run check and npm run check:rust green'
+  [/cnst]
+  [cmp
+    'the spans'
+    'no diagnostic of T and N lacks a span over the declared sources, each code seen failing before it counts'
+    [ctx[/ctx]
+    [cnst[/cnst]
+  [/cmp]
+  [sub
+    [eq
+      [cmp
+        [ctx[/ctx]
+      [/cmp]
+    [/eq]
+  [/sub]
+  [elab
+    [eq[/eq]
+    [sub[/sub]
+    [rsn[/rsn]
+  [/elab]
+  [ref
+    [cnst[/cnst]
+  [/ref]
+  [ctx[/ctx]
+  [core[/core]
+  [core[/core]
+  [elab[/elab]
+[/block]

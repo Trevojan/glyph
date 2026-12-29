@@ -1,0 +1,86 @@
+<glyph-package engine="4.7.10.10">
+  <schema>
+    <declares kind="block" name="ORD-0006-screens"/>
+  </schema>
+  <configuration of="EMS-004" digest="f3886c4800889300" engine="4.7.10.10">{
+  "id": "EMS-004",
+  "title": "the Explorer",
+  "state": "open",
+  "xsd": [
+    {
+      "kind": "block",
+      "name": "ORD-####-…"
+    }
+  ],
+  "engine": "4.7.10.10",
+  "conventions": [
+    "the interface is a black background with cyan, purple, dark-green and light-blue text, nothing greyish (SC-4 a, 2026-12-09)",
+    "the screens follow the engine's moulds, flow, decision, loop and fix; no mould is wired for a screen (SC-1 a)",
+    "a value the page shows is the engine's: the def of a command whole (SC-3 a)",
+    "the interface is pt-BR and its technical terms English: template, mould, sample, Order Matrix, snippet, layout",
+    "the engine on the page is the Rust one, through the relay"
+  ],
+  "rules": [],
+  "exceptions": [],
+  "pins": [],
+  "traffic": {},
+  "invoke": {
+    "skills": [],
+    "actions": []
+  }
+}</configuration>
+  <block once="true">
+    <block name="ORD-0006-screens" binds="ORD-0006-screens">
+      <reference>
+        <user-input>EMS</user-input>
+        <needs var="EMS">referenciado e nunca ligado</needs>
+      </reference>
+      <context>
+        <user-input>the spec of EMS-004</user-input>
+        <user-input>.guidelines/.orders/EMS-004/EMS-004.pgml</user-input>
+      </context>
+      <context>
+        <user-input>the answers of the Regent, SC-1 to SC-4</user-input>
+        <user-input>.guidelines/.orders/INTAKE-FRONTEND.md, sections 4, 5, 7 and 8</user-input>
+      </context>
+      <context>
+        <user-input>the screens and their open points</user-input>
+        <user-input>.guidelines/.ux/explorer/README.md</user-input>
+      </context>
+      <target>
+        <user-input>the open points of the screens, as the Regent answered them</user-input>
+      </target>
+      <instruction>
+        <user-input>follow the moulds of the engine, with no mould of the screens added</user-input>
+      </instruction>
+      <instruction>
+        <user-input>show the definition the engine holds of each command, whole, in the vocabulary and on the hover in the source</user-input>
+      </instruction>
+      <instruction>
+        <user-input>paint the dark theme with the palette of the conventions: black, with cyan, purple, dark-green and light-blue text, and nothing greyish</user-input>
+      </instruction>
+      <constraint>
+        <user-input>a relationship saved on the plane lives in the source, as the operator its connector writes</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the Rust only answers the definitions, and the JS engine gains no call</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the frontend digit moves when this Order closes</user-input>
+      </constraint>
+      <constraint>
+        <user-input>npm run check and npm run check:rust green</user-input>
+      </constraint>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the palette</user-input>
+        <user-input>a gate reads the stylesheet: the ground is black, no text is greyish, and each reads at 4.5 to 1 or more on every ground</user-input>
+      </validate>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the definitions</user-input>
+        <user-input>the page served by the app shows the def of REV whole</user-input>
+      </validate>
+    </block>
+  </block>
+</glyph-package>

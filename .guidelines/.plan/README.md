@@ -297,14 +297,14 @@ CL-1, CL-2, CO-4, RQ-1, RQ-2 and PN-1 to PN-3 on 2026-12-09, and NUM-1, EX-1, EX
 PS-1 to PS-9, PX-1, PX-2 and VER-2 on 2026-12-10, and VER-3 on 2026-12-29 ([`.decisions/`](../.decisions/README.md)). The frontend batch is a series of its own,
 `EMS-004`, *The Explorer*: F1 to F7, the PIN selector of step 7 and `DIAG-SPANS`
 ([`INTAKE-FRONTEND.md`](../.orders/INTAKE-FRONTEND.md) §5), drafted in
-[`EMS-004/`](../.orders/EMS-004/README.md) where `ORD-0001` is bundled and open (2026-12-10), and built,
-and `ORD-0004` built ahead of its bundle (2026-12-11). What waits for him:
+[`EMS-004/`](../.orders/EMS-004/README.md) where `ORD-0001` is closed at 4.7.10.10 and `ORD-0002` to `ORD-0009` are bundled and open
+(2026-12-29). What waits for him:
 
 | questions | what they decide | where |
 |---|---|---|
-| **`ORD-0003`, the window, and SH-1** | built ahead of its bundle (2026-12-22): `glyph-shell` on `tauri =2.13.1`, its tree measured in [`INTAKE-EXPLORER.md`](../.orders/INTAKE-EXPLORER.md) §3.1; its val is seen on his machine. SH-1, the moulds saved in the Edge window, which the shell does not see because it keeps its own storage: a. he moves them by export and import; b. the shell opens on the Edge profile's folder; c. the shell copies them over on its first launch | [`EMS-004/`](../.orders/EMS-004/README.md) |
-| **`ORD-0002`, `ORD-0008` and `ORD-0009`, drafted** | the page by the relay only, built ahead of its bundle by PG-1 c (2026-12-23), and the two spans Orders, the Rust only (NUM-1 b, EX-1 b): each bundled once he confirms its draft, `ORD-0002` before `ORD-0003` and `ORD-0004`; `ORD-0008` and `ORD-0009` are built ahead of the confirmation, as `52bb7ea` and `d29c22e` | [`EMS-004/drafts/`](../.orders/EMS-004/README.md) |
-| **`ORD-0005`, `ORD-0006` and `ORD-0007`, drafted, and `EMS-003/ORD-0006`** | every question they held is answered (2026-12-26, [`.decisions/`](../.decisions/README.md)), and all four are built ahead of their bundles: the surface as `dee3982` and `ad38352`, the one theme as `be4c22b`, the PIN as `52e1ea6`, the positions as `825e48b`. Each draft is bundled once he confirms it | [`EMS-004/`](../.orders/EMS-004/README.md), [`EMS-003/`](../.orders/EMS-003/README.md) |
+| **`ORD-0003`, the window, and SH-1** | bundled and open (2026-12-29), built on 2026-12-22: `glyph-shell` on `tauri =2.13.1`, its tree measured in [`INTAKE-EXPLORER.md`](../.orders/INTAKE-EXPLORER.md) §3.1; its val is seen on his machine. SH-1, the moulds saved in the Edge window, which the shell does not see because it keeps its own storage: a. he moves them by export and import; b. the shell opens on the Edge profile's folder; c. the shell copies them over on its first launch | [`EMS-004/`](../.orders/EMS-004/README.md) |
+| **the review of `EMS-004/ORD-0002` and `ORD-0005` to `ORD-0009`, bundled and open (2026-12-29)** | each is built, and closes, moving its digit, once he ratifies the work: the page by the relay only; the surface, `0401ebf`, `dee3982` and `ad38352`; the one theme, `ed445e6` and `be4c22b`; the PIN, `8e5ac51` and `52e1ea6`; the spans, `52bb7ea` and `d29c22e` | [`EMS-004/`](../.orders/EMS-004/README.md) |
+| **`EMS-003/ORD-0006`, queued** | its questions are answered (2026-12-26, [`.decisions/`](../.decisions/README.md)), and the positions are built as `825e48b`; it opens after `EMS-004/ORD-0005` | [`EMS-003/`](../.orders/EMS-003/README.md) |
 
 ### Os dois itens dos caminhos virtuais
 

@@ -1,0 +1,16 @@
+[block'ORD-0006-screens'
+  [ref'EMS']
+  [ctx'the spec of EMS-004','.guidelines/.orders/EMS-004/EMS-004.pgml']
+  [ctx'the answers of the Regent, SC-1 to SC-4','.guidelines/.orders/INTAKE-FRONTEND.md, sections 4, 5, 7 and 8']
+  [ctx'the screens and their open points','.guidelines/.ux/explorer/README.md']
+  [tgt'the open points of the screens, as the Regent answered them']
+  [ins'follow the moulds of the engine, with no mould of the screens added']
+  [ins'show the definition the engine holds of each command, whole, in the vocabulary and on the hover in the source']
+  [ins'paint the dark theme with the palette of the conventions: black, with cyan, purple, dark-green and light-blue text, and nothing greyish']
+  [cnst'a relationship saved on the plane lives in the source, as the operator its connector writes']
+  [cnst'the Rust only answers the definitions, and the JS engine gains no call']
+  [cnst'the frontend digit moves when this Order closes']
+  [cnst'npm run check and npm run check:rust green']
+  [val'the palette','a gate reads the stylesheet: the ground is black, no text is greyish, and each reads at 4.5 to 1 or more on every ground']
+  [val'the definitions','the page served by the app shows the def of REV whole']
+];

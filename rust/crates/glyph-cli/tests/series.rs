@@ -35,6 +35,27 @@ fn orders(name: &str) -> PathBuf {
     d
 }
 
+/// The same copy with `EMS-004` as it stood with one Order, so the next it
+/// numbers is `ORD-0002` whatever the series holds today.
+fn orders_with_one(name: &str) -> PathBuf {
+    let d = orders(name);
+    let series = d.join("EMS-004");
+    for category in ["", "on-hold", "open", "queued", "rework"] {
+        for e in std::fs::read_dir(series.join(category))
+            .into_iter()
+            .flatten()
+        {
+            let e = e.expect("an entry");
+            let name = e.file_name().to_string_lossy().into_owned();
+            if name.starts_with("ORD-") && name != "ORD-0001" {
+                std::fs::remove_dir_all(e.path()).expect("the Order leaves the copy");
+            }
+        }
+    }
+    assert!(series.join("ORD-0001").is_dir());
+    d
+}
+
 /// Every file under a folder, with its bytes, by its path under it.
 fn tree(root: &Path) -> Vec<(String, Vec<u8>)> {
     fn walk(root: &Path, at: &Path, out: &mut Vec<(String, Vec<u8>)>) {
@@ -322,14 +343,15 @@ fn the_reads_answer_the_folder_as_it_is_on_disk() {
 fn both(name: &str, what: &str, q: &str, args: impl Fn(&str) -> Vec<String>) -> (Json, usize) {
     let scratch =
         std::env::temp_dir().join(format!("glyph-series-{name}-home-{}", std::process::id()));
-    let folder = orders(name);
+    let folder = orders_with_one(name);
     let spelled = folder.display().to_string();
     let app = serve(&scratch, Some(&folder));
     let routed = post(app.port, what, q);
     drop(app);
     let after_route = tree(&folder);
 
-    let folder = orders(name);
+    let folder = orders_with_one(name);
+    let before = tree(&folder).len();
     let a = args(&spelled);
     let direct = cli(&scratch, &a.iter().map(String::as_str).collect::<Vec<_>>());
     let after_cli = tree(&folder);
@@ -338,7 +360,7 @@ fn both(name: &str, what: &str, q: &str, args: impl Fn(&str) -> Vec<String>) -> 
         after_route == after_cli,
         "{what}: the route wrote another folder than the command line"
     );
-    let written = after_cli.len() - tree(&repo().join(".guidelines/.orders")).len();
+    let written = after_cli.len() - before;
     let _ = std::fs::remove_dir_all(&folder);
     let _ = std::fs::remove_dir_all(&scratch);
     (routed, written)
@@ -397,7 +419,7 @@ fn bundle_answers_what_the_command_line_answers() {
 #[test]
 fn the_list_carries_nem_and_the_repair_queue() {
     let scratch = orders("queue-home");
-    let folder = orders("queue");
+    let folder = orders_with_one("queue");
     let spelled = folder.display().to_string();
     let draft = std::fs::read_to_string(folder.join("EMS-004/drafts/ORD-0002.pgml")).expect("it");
     /* a loose Order, by the repair a refused bundle offers, and an Order of

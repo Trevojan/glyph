@@ -1,0 +1,78 @@
+<glyph-package engine="4.7.10.10">
+  <schema>
+    <declares kind="block" name="ORD-0003-window"/>
+  </schema>
+  <configuration of="EMS-004" digest="f3886c4800889300" engine="4.7.10.10">{
+  "id": "EMS-004",
+  "title": "the Explorer",
+  "state": "open",
+  "xsd": [
+    {
+      "kind": "block",
+      "name": "ORD-####-…"
+    }
+  ],
+  "engine": "4.7.10.10",
+  "conventions": [
+    "the interface is a black background with cyan, purple, dark-green and light-blue text, nothing greyish (SC-4 a, 2026-12-09)",
+    "the screens follow the engine's moulds, flow, decision, loop and fix; no mould is wired for a screen (SC-1 a)",
+    "a value the page shows is the engine's: the def of a command whole (SC-3 a)",
+    "the interface is pt-BR and its technical terms English: template, mould, sample, Order Matrix, snippet, layout",
+    "the engine on the page is the Rust one, through the relay"
+  ],
+  "rules": [],
+  "exceptions": [],
+  "pins": [],
+  "traffic": {},
+  "invoke": {
+    "skills": [],
+    "actions": []
+  }
+}</configuration>
+  <block once="true">
+    <block name="ORD-0003-window" binds="ORD-0003-window">
+      <reference>
+        <user-input>EMS</user-input>
+        <needs var="EMS">referenciado e nunca ligado</needs>
+      </reference>
+      <context>
+        <user-input>the spec of EMS-004</user-input>
+        <user-input>.guidelines/.orders/EMS-004/EMS-004.pgml</user-input>
+      </context>
+      <context>
+        <user-input>the batch and the answers of the Regent</user-input>
+        <user-input>.guidelines/.orders/INTAKE-FRONTEND.md, sections 1, 2 and 5</user-input>
+      </context>
+      <context>
+        <user-input>the signed ADR of the shell</user-input>
+        <user-input>.guidelines/.orders/INTAKE-EXPLORER.md, section 3</user-input>
+      </context>
+      <target>
+        <user-input>the window: glyph-shell opens a native window on the page the engine serves, in place of msedge in app mode</user-input>
+      </target>
+      <instruction>
+        <user-input>build glyph-shell as a binary in a workspace of its own outside rust, on tauri at an exact version, with its Cargo.lock committed and its tree measured by O7 beside the ADR</user-input>
+      </instruction>
+      <instruction>
+        <user-input>open the served page in a native window, and stop the engine when the last window closes</user-input>
+      </instruction>
+      <instruction>
+        <user-input>point the launcher in app.rs at the shell</user-input>
+      </instruction>
+      <constraint>
+        <user-input>every crate of the shell passes the graded filter of .constraints, measured and written down before it is pinned</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the frontend digit moves when this Order closes</user-input>
+      </constraint>
+      <constraint>
+        <user-input>npm run check and npm run check:rust green</user-input>
+      </constraint>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the window</user-input>
+        <user-input>the installed Explorer opens in the shell, not in a browser, and no engine process outlives the last window, seen on the machine of the Regent</user-input>
+      </validate>
+    </block>
+  </block>
+</glyph-package>

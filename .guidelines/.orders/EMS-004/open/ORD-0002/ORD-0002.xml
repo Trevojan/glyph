@@ -1,0 +1,91 @@
+<glyph-package engine="4.7.10.10">
+  <schema>
+    <declares kind="block" name="ORD-0002-page"/>
+  </schema>
+  <configuration of="EMS-004" digest="f3886c4800889300" engine="4.7.10.10">{
+  "id": "EMS-004",
+  "title": "the Explorer",
+  "state": "open",
+  "xsd": [
+    {
+      "kind": "block",
+      "name": "ORD-####-…"
+    }
+  ],
+  "engine": "4.7.10.10",
+  "conventions": [
+    "the interface is a black background with cyan, purple, dark-green and light-blue text, nothing greyish (SC-4 a, 2026-12-09)",
+    "the screens follow the engine's moulds, flow, decision, loop and fix; no mould is wired for a screen (SC-1 a)",
+    "a value the page shows is the engine's: the def of a command whole (SC-3 a)",
+    "the interface is pt-BR and its technical terms English: template, mould, sample, Order Matrix, snippet, layout",
+    "the engine on the page is the Rust one, through the relay"
+  ],
+  "rules": [],
+  "exceptions": [],
+  "pins": [],
+  "traffic": {},
+  "invoke": {
+    "skills": [],
+    "actions": []
+  }
+}</configuration>
+  <block once="true">
+    <block name="ORD-0002-page" binds="ORD-0002-page">
+      <reference>
+        <user-input>EMS</user-input>
+        <needs var="EMS">referenciado e nunca ligado</needs>
+      </reference>
+      <context>
+        <user-input>the spec of EMS-004</user-input>
+        <user-input>.guidelines/.orders/EMS-004/EMS-004.pgml</user-input>
+      </context>
+      <context>
+        <user-input>the batch and the answers of the Regent</user-input>
+        <user-input>.guidelines/.orders/INTAKE-FRONTEND.md, sections 1, 2 and 5</user-input>
+      </context>
+      <context>
+        <user-input>the route of the page, S4 a</user-input>
+        <user-input>.guidelines/.orders/INTAKE-EXPLORER.md, sections 4 and 7</user-input>
+      </context>
+      <target>
+        <user-input>the page by the relay only: the JS engine and its data leave the page compiled into the binary, and the page opened from disk says it needs the app</user-input>
+      </target>
+      <instruction>
+        <user-input>take the JS engine, glyph-parser.js, the modules of scripts/core and glyph-data.js, out of PAGE in app.rs</user-input>
+      </instruction>
+      <instruction>
+        <user-input>make every panel of the page call the relay, the way back of ORD-0001 included, and none call the JS core</user-input>
+      </instruction>
+      <instruction>
+        <user-input>show, on the page opened from disk, that it needs the app, in place of an engine</user-input>
+      </instruction>
+      <constraint>
+        <user-input>every panel answers through the relay the bytes it answered through the JS before, held by the oracle</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the interface files stay; only the engine and its data leave the page</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the frontend digit moves when this Order closes, to 4.8.10.10</user-input>
+      </constraint>
+      <constraint>
+        <user-input>npm run check and npm run check:rust green</user-input>
+      </constraint>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the page</user-input>
+        <user-input>the page compiled into the binary holds no file of the JS engine, seen failing before the code</user-input>
+      </validate>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the panels</user-input>
+        <user-input>every panel answers through the relay the bytes it answered before, on the declared sources</user-input>
+      </validate>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>from disk</user-input>
+        <user-input>the page opened from disk says it needs the app, and calls no engine</user-input>
+      </validate>
+    </block>
+  </block>
+</glyph-package>

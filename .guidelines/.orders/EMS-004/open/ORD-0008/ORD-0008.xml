@@ -1,0 +1,75 @@
+<glyph-package engine="4.7.10.10">
+  <schema>
+    <declares kind="block" name="ORD-0008-spans-t-n"/>
+  </schema>
+  <configuration of="EMS-004" digest="f3886c4800889300" engine="4.7.10.10">{
+  "id": "EMS-004",
+  "title": "the Explorer",
+  "state": "open",
+  "xsd": [
+    {
+      "kind": "block",
+      "name": "ORD-####-…"
+    }
+  ],
+  "engine": "4.7.10.10",
+  "conventions": [
+    "the interface is a black background with cyan, purple, dark-green and light-blue text, nothing greyish (SC-4 a, 2026-12-09)",
+    "the screens follow the engine's moulds, flow, decision, loop and fix; no mould is wired for a screen (SC-1 a)",
+    "a value the page shows is the engine's: the def of a command whole (SC-3 a)",
+    "the interface is pt-BR and its technical terms English: template, mould, sample, Order Matrix, snippet, layout",
+    "the engine on the page is the Rust one, through the relay"
+  ],
+  "rules": [],
+  "exceptions": [],
+  "pins": [],
+  "traffic": {},
+  "invoke": {
+    "skills": [],
+    "actions": []
+  }
+}</configuration>
+  <block once="true">
+    <block name="ORD-0008-spans-t-n" binds="ORD-0008-spans-t-n">
+      <reference>
+        <user-input>EMS</user-input>
+        <needs var="EMS">referenciado e nunca ligado</needs>
+      </reference>
+      <context>
+        <user-input>the spec of EMS-004</user-input>
+        <user-input>.guidelines/.orders/EMS-004/EMS-004.pgml</user-input>
+      </context>
+      <context>
+        <user-input>the spans, measured, and the answers of the Regent</user-input>
+        <user-input>.guidelines/.orders/INTAKE-DIAG-SPANS.md, sections 1 to 6</user-input>
+      </context>
+      <context>
+        <user-input>the engine of the spans, EX-1 b, and the version, EX-2 a</user-input>
+        <user-input>.guidelines/.orders/INTAKE-FRONTEND.md, section 7</user-input>
+      </context>
+      <target>
+        <user-input>a span on every diagnostic of the groups T and N in the Rust engine, so the editor underlines where the problem is</user-input>
+      </target>
+      <instruction>
+        <user-input>give every diagnostic of the groups T and N a source span, start and end, in the Rust engine</user-input>
+      </instruction>
+      <instruction>
+        <user-input>name the spans the JS does not carry as a known difference in the testkit</user-input>
+      </instruction>
+      <constraint>
+        <user-input>the Rust only: the JS engine gains nothing, and the oracle holds every other byte</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the minor digit moves by one when this Order closes, the next number of its digit then</user-input>
+      </constraint>
+      <constraint>
+        <user-input>npm run check and npm run check:rust green</user-input>
+      </constraint>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the spans</user-input>
+        <user-input>no diagnostic of T and N lacks a span over the declared sources, each code seen failing before it counts</user-input>
+      </validate>
+    </block>
+  </block>
+</glyph-package>

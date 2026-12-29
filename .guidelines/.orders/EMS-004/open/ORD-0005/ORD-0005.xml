@@ -1,0 +1,99 @@
+<glyph-package engine="4.7.10.10">
+  <schema>
+    <declares kind="block" name="ORD-0005-ems-surface"/>
+  </schema>
+  <configuration of="EMS-004" digest="f3886c4800889300" engine="4.7.10.10">{
+  "id": "EMS-004",
+  "title": "the Explorer",
+  "state": "open",
+  "xsd": [
+    {
+      "kind": "block",
+      "name": "ORD-####-…"
+    }
+  ],
+  "engine": "4.7.10.10",
+  "conventions": [
+    "the interface is a black background with cyan, purple, dark-green and light-blue text, nothing greyish (SC-4 a, 2026-12-09)",
+    "the screens follow the engine's moulds, flow, decision, loop and fix; no mould is wired for a screen (SC-1 a)",
+    "a value the page shows is the engine's: the def of a command whole (SC-3 a)",
+    "the interface is pt-BR and its technical terms English: template, mould, sample, Order Matrix, snippet, layout",
+    "the engine on the page is the Rust one, through the relay"
+  ],
+  "rules": [],
+  "exceptions": [],
+  "pins": [],
+  "traffic": {},
+  "invoke": {
+    "skills": [],
+    "actions": []
+  }
+}</configuration>
+  <block once="true">
+    <block name="ORD-0005-ems-surface" binds="ORD-0005-ems-surface">
+      <reference>
+        <user-input>EMS</user-input>
+        <needs var="EMS">referenciado e nunca ligado</needs>
+      </reference>
+      <context>
+        <user-input>the spec of EMS-004</user-input>
+        <user-input>.guidelines/.orders/EMS-004/EMS-004.pgml</user-input>
+      </context>
+      <context>
+        <user-input>the batch, F5, and the answers of the Regent</user-input>
+        <user-input>.guidelines/.orders/INTAKE-FRONTEND.md, sections 1, 2, 5 and 7</user-input>
+      </context>
+      <context>
+        <user-input>the -Repair- menu, in the words of the Regent</user-input>
+        <user-input>.guidelines/.ux/explorer/README.md</user-input>
+      </context>
+      <context>
+        <user-input>what the surface asks, measured</user-input>
+        <user-input>.guidelines/.orders/INTAKE-EMS-SURFACE.md</user-input>
+      </context>
+      <target>
+        <user-input>the EMS surface in the app: a series shown by its title, an EMS or an ORD started, loaded, edited and emitted, the NEM, and the -Repair- menu</user-input>
+      </target>
+      <instruction>
+        <user-input>list the series by title with their Orders, and the loose Orders of NEM</user-input>
+      </instruction>
+      <instruction>
+        <user-input>load an Order or a spec into the source, where every panel of the page reads it</user-input>
+      </instruction>
+      <instruction>
+        <user-input>start an Order from the conventions of its series, and emit the source into the series the user names</user-input>
+      </instruction>
+      <instruction>
+        <user-input>keep what --check refuses in the -Repair- category, and offer Move to, Add to EMS, Move to category and Remove from Destination</user-input>
+      </instruction>
+      <instruction>
+        <user-input>show each repair whole before it is confirmed, and write only what the user confirms</user-input>
+      </instruction>
+      <constraint>
+        <user-input>the surface runs what the command line runs, by the routes of ORD-0004, and writes nothing of its own</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the strings of the interface in pt-BR and in English, and the palette of the conventions</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the path warning waits for step 8</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the frontend digit moves when this Order closes</user-input>
+      </constraint>
+      <constraint>
+        <user-input>npm run check and npm run check:rust green</user-input>
+      </constraint>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the bundle</user-input>
+        <user-input>the bundle the surface emits is the bundle the command line writes for the same source, seen failing before the code</user-input>
+      </validate>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the menu</user-input>
+        <user-input>a misplaced Order is moved from the page only after its change is shown and confirmed</user-input>
+      </validate>
+    </block>
+  </block>
+</glyph-package>

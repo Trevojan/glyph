@@ -1,0 +1,101 @@
+<glyph-package engine="4.7.10.10">
+  <schema>
+    <declares kind="block" name="ORD-0007-pin-selector"/>
+  </schema>
+  <configuration of="EMS-004" digest="f3886c4800889300" engine="4.7.10.10">{
+  "id": "EMS-004",
+  "title": "the Explorer",
+  "state": "open",
+  "xsd": [
+    {
+      "kind": "block",
+      "name": "ORD-####-…"
+    }
+  ],
+  "engine": "4.7.10.10",
+  "conventions": [
+    "the interface is a black background with cyan, purple, dark-green and light-blue text, nothing greyish (SC-4 a, 2026-12-09)",
+    "the screens follow the engine's moulds, flow, decision, loop and fix; no mould is wired for a screen (SC-1 a)",
+    "a value the page shows is the engine's: the def of a command whole (SC-3 a)",
+    "the interface is pt-BR and its technical terms English: template, mould, sample, Order Matrix, snippet, layout",
+    "the engine on the page is the Rust one, through the relay"
+  ],
+  "rules": [],
+  "exceptions": [],
+  "pins": [],
+  "traffic": {},
+  "invoke": {
+    "skills": [],
+    "actions": []
+  }
+}</configuration>
+  <block once="true">
+    <block name="ORD-0007-pin-selector" binds="ORD-0007-pin-selector">
+      <reference>
+        <user-input>EMS</user-input>
+        <needs var="EMS">referenciado e nunca ligado</needs>
+      </reference>
+      <context>
+        <user-input>the spec of EMS-004</user-input>
+        <user-input>.guidelines/.orders/EMS-004/EMS-004.pgml</user-input>
+      </context>
+      <context>
+        <user-input>the selector, measured, and the answers of the Regent</user-input>
+        <user-input>.guidelines/.orders/INTAKE-PIN-SELECTOR.md, sections 1 to 9</user-input>
+      </context>
+      <context>
+        <user-input>the form of a PIN and its icon, PN-1 to PN-3</user-input>
+        <user-input>.guidelines/.orders/INTAKE-PIN-TRAFFIC.md, section 10</user-input>
+      </context>
+      <target>
+        <user-input>the PIN selector in the Rust engine and its hover: what each PIN pins, said to the model in the XML and to the user where the PIN is written</user-input>
+      </target>
+      <instruction>
+        <user-input>give PIN the icon pin_on, and pin_off to a PIN that does not apply</user-input>
+      </instruction>
+      <instruction>
+        <user-input>ask for the form of a PIN that says none, and for the match of a type that pins nothing</user-input>
+      </instruction>
+      <instruction>
+        <user-input>pin the last element of the type before the PIN, and every one of the package where none stands before it</user-input>
+      </instruction>
+      <instruction>
+        <user-input>pin inside the binding a literal names, a level written as a placeholder standing for its part</user-input>
+      </instruction>
+      <instruction>
+        <user-input>pin each type of a chain, and tell the user so where the PIN is written</user-input>
+      </instruction>
+      <instruction>
+        <user-input>let a command that binds no name carry an id, and a PIN choose another match by an id or a limit</user-input>
+      </instruction>
+      <instruction>
+        <user-input>write on the pin a ref to each element it pins</user-input>
+      </instruction>
+      <instruction>
+        <user-input>answer the match in one call of the relay, for the hover in the source editor, on the plane and in the VS Code extension through glyph-lsp</user-input>
+      </instruction>
+      <constraint>
+        <user-input>the Rust only, each difference from the JS named in the testkit</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the xml of a source with a resolved PIN moves by decision, and no other</user-input>
+      </constraint>
+      <constraint>
+        <user-input>the release digit and the frontend digit move when this Order closes</user-input>
+      </constraint>
+      <constraint>
+        <user-input>npm run check and npm run check:rust green</user-input>
+      </constraint>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the match</user-input>
+        <user-input>a probe for each answer of the Regent, derived from the intake</user-input>
+      </validate>
+      <validate>
+        <invoke reads="[CMP-CTX[CNST]][SUB[EQ[CMP-CTX]]][CAT-EQ]" species="composite" depth="5"/>
+        <user-input>the hover</user-input>
+        <user-input>the page shows what a PIN pins, and the plane marks one that pins nothing</user-input>
+      </validate>
+    </block>
+  </block>
+</glyph-package>
