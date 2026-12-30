@@ -37,6 +37,9 @@ import { depsOf } from "./read-expansions.js";
 import { graphOf, envelopeOf, CONNECTORS } from "./glyph-graph.js";
 import { layout, render, walkOrder, legend, pinsOf, keysOf, frontOf, withPositions, STYLE } from "./glyph-plane.js";
 import { nextOrder, placesOf, skeleton, destinations, view, categoryOf, seriesGraph, seriesPlane, draftName, KINDS } from "./glyph-series.js";
+import { AREAS, SECTIONS, viewMenu, viewAreas } from "./glyph-nav.js";
+import { profilesIn, pack, unpack, keyOf, viewProfiles } from "./glyph-profile.js";
+import { nameOf, freeName, sourceOf, asTemplates, viewPackages } from "./glyph-packages.js";
 import { apply as editApply, admits, keyed, idOf, index as editIndex, WRITES, OPERATIONS } from "./glyph-edit.js";
 import { expandInvocations, checkTemplateConstraints } from "./core/templates.js";
 import { checkRules, compileRules } from "./core/rules.js";
@@ -3731,6 +3734,82 @@ function runSeriesChecks() {
 const rSF = runSeriesChecks();
 
 /* ------------------------------------------------------------------ *
+ * shell -- the navigation, the profiles and the packages of the app
+ * (EMS-004 ORD-0006, the Regent's word of 2026-12-30)
+ *
+ * What the page shows and stores in a browser is measured there; what the
+ * three modules promise is held here, with a storage of the test's own.
+ * ------------------------------------------------------------------ */
+function runShellChecks() {
+  console.log("\n--- shell -- sections, profiles and packages ---");
+  const D = [];
+  const ok = (id, name, why) => {
+    if (why) { console.log("  \u2717 " + id + ": " + name); console.log("      " + why); failures.push(id); }
+    else { console.log("  \u2713 " + id + ": " + name); D.push(id); }
+  };
+  const read = f => require("fs").readFileSync(path.resolve(__dirname, "..", f), "utf8");
+  const html = read("glyph-engine-alias.html"), ui = read("scripts/glyph-ui.js");
+  const t = k => k;
+
+  const cards = [...html.matchAll(/<details class="card" data-lsid="([^"]+)"([^>]*)>/g)];
+  const placed = cards.map(m => [m[1], (/data-in="([^"]+)"/.exec(m[2]) || ["", ""])[1].split(" ").filter(Boolean)]);
+  const lost = placed.filter(c => !c[1].length || c[1].some(s => !SECTIONS.includes(s))).map(c => c[0]);
+  const bare = SECTIONS.filter(s => !placed.some(c => c[1].includes(s)));
+  ok("NV-01", "every card belongs to a section of the menu, and every section has a card",
+     lost.length ? "in no section: " + lost.join(", ") : bare.length ? "empty: " + bare.join(", ") : null);
+  const keys = SECTIONS.flatMap(s => ["nv_" + s, "nd_" + s]).concat(AREAS.map(a => "nvA_" + a.id),
+    ["ProfileNotJson", "NotAProfile", "ProfileSchemaUnknown", "ProfileMalformed"].map(c => "pf_" + c));
+  const mute = keys.filter(k => (ui.match(new RegExp("\\b" + k + ": \"", "g")) || []).length !== 2);
+  ok("NV-02", "each section, area and refusal is said in both languages", mute.length ? mute.join(", ") : null);
+  ok("NV-03", "the menu and the bar mark the one section and the one area that are open",
+     (viewMenu("plane", t).match(/aria-current/g) || []).length !== 1 || !/data-section="plane" aria-current="page"/.test(viewMenu("plane", t)) ? "the menu"
+       : (viewAreas("plane", t).match(/aria-current/g) || []).length !== 1 || !/data-area="work" aria-current/.test(viewAreas("plane", t)) ? "the bar" : null);
+
+  const storage = (full) => { const m = new Map(); return { m, getItem: k => (m.has(k) ? m.get(k) : null), removeItem: k => m.delete(k),
+    setItem: (k, v) => { if (full && full()) throw new Error("quota"); m.set(k, v); } }; };
+  const TK = "glyph.templates.user.v1", mine = { velho: { gloss: "g", params: [], body: "[nt'x']" } };
+  const S = storage(); S.setItem(TK, JSON.stringify(mine));
+  const P = profilesIn(S);
+  ok("PF-01", "what was kept before profiles is the first profile's, under the keys it had",
+     P.all().length !== 1 || P.active() !== "local" || keyOf("local", TK) !== TK || JSON.stringify(P.data("local").templates) !== JSON.stringify(mine) ? JSON.stringify(P.all()) : null);
+  const file = pack("Local", P.data("local"), "x", "now"), got = unpack(file), made = P.add(got.name, got.data);
+  ok("PF-02", "a profile goes out and comes in whole, as a new one that writes over nothing",
+     made.name !== "Local 2" || JSON.stringify(P.data(made.id)) !== JSON.stringify(P.data("local")) || P.active() !== "local" ? JSON.stringify(made) : null);
+  P.use(made.id);
+  ok("PF-03", "the profile in use is not removed, and one that is removed leaves no key",
+     P.remove(made.id) ? "the one in use went" : (P.use("local"), !P.remove(made.id)) ? "it stayed"
+       : [...S.m.keys()].some(k => k.endsWith("@" + made.id)) ? "a key stayed" : null);
+  let full = false; const Q = storage(() => full), R = profilesIn(Q); full = true;
+  ok("PF-04", "a profile the storage cannot keep whole is not kept", R.add("n", { templates: mine }) !== null || R.all().length !== 1 ? "half kept" : null);
+  const whole = d => JSON.stringify({ type: "GlyphProfile", schema: 1, name: "n", data: d });
+  const slot = id => ({ id: "m", label: "m", phases: [{ id: "f", label: "f", slots: [{ id: id, tag: "ins", q: "q" }] }] });
+  const REFUSED = [["{", "ProfileNotJson"], ["{}", "NotAProfile"], [JSON.stringify({ type: "GlyphProfile", schema: 9, name: "n", data: {} }), "ProfileSchemaUnknown"],
+    [whole([]), "ProfileMalformed"], [whole({ templates: { a: { body: 1 } } }), "ProfileMalformed"], [whole({ templates: { 'a"><img': { body: "" } } }), "ProfileMalformed"],
+    [whole({ moulds: [slot('x" onfocus="alert(1)')] }), "ProfileMalformed"], [whole({ packages: { a: {} } }), "ProfileMalformed"],
+    [whole({ moulds: [null] }), "ProfileMalformed"]];
+  const said = REFUSED.map(([f, code]) => { try { unpack(f); return code + " read"; } catch (e) { return e.code === code ? null : code + " said " + (e.code || e.message); } }).filter(Boolean);
+  const extra = unpack(whole({ moulds: [{ ...slot("x"), evil: 1 }], other: 1 }));
+  ok("PF-05", "a file that is no profile, of an unknown schema or malformed is refused by name, and a field a profile does not have is left out",
+     said.length ? said.join("; ") : extra.data.other || extra.data.moulds[0].evil ? "an unknown field came in" : null);
+  ok("PF-06", "a name is written as text",
+     /<b>/.test(viewProfiles([{ id: "p1", name: "<b>", active: false, data: {} }], {}, t)) || /<b>/.test(viewPackages({ a: { src: "<b>" } }, {}, t)) ? "a tag came through" : null);
+
+  const src = "[section'dish'[block'a'[ask'why']]];r-[nt[ph-x`what`]]", xml = G.toXML(src), from = x => G.fromXML(x);
+  const inn = sourceOf("a.xml", xml, from), off = sourceOf("a.xml", "<html/>", from), raw = sourceOf("a.pgml", "\uFEFF" + src, from);
+  ok("PG-01", "a package comes in as XML or as source and goes out as the same XML, and what the engine refuses is not kept",
+     inn.refused || G.toXML(inn.src) !== xml ? "the XML does not come back" : raw.src !== src ? "the source moved"
+       : !off.refused || off.src !== undefined ? "a page of HTML was kept" : !sourceOf("a.xml", " ", from).refused ? "an empty file was kept" : null);
+  const holes = () => [{ name: "x", ask: "what" }];
+  const called = G.toXML("[--dish'v']", { templates: asTemplates({ dish: { src: withPositions(src, { a: { x: 1, y: 1 } }) } }, holes) });
+  ok("PG-02", "the engine expands a package where its name is called, and the call fills its hole",
+     !/<template name="dish" expanded="true">/.test(called) || !/<user-input slot="x">v</.test(called) || /positions/.test(called) ? called : null);
+  ok("PG-03", "a package is named by its file, and never takes a name in use",
+     nameOf("C:\\x\\Receita do Pão.xml") !== "receita-do-pao" || nameOf("—.xml") !== "package" || freeName("a", ["a", "a-2"]) !== "a-3" ? nameOf("C:\\x\\Receita do Pão.xml") : null);
+  return D.length;
+}
+const rSH = runShellChecks();
+
+/* ------------------------------------------------------------------ *
  * edit -- editing by the links (EMS-003 ORD-0005)
  *
  * Each operation is one edit of the tree, the way back writes the source,
@@ -5327,6 +5406,7 @@ console.log(" bindings     " + String(rBD).padStart(4) + "/12");
 console.log(" graph        " + String(rGR).padStart(4) + "/8");
 console.log(" plane        " + String(rPL).padStart(4) + "/8");
 console.log(" ems surface  " + String(rSF).padStart(4) + "/6");
+console.log(" shell        " + String(rSH).padStart(4) + "/12");
 console.log(" edit         " + String(rED).padStart(4) + "/4");
 console.log(" schema gate  " + String(rGT).padStart(4) + "/6");
 console.log(" EMS.json     " + String(rEJ).padStart(4) + "/6");

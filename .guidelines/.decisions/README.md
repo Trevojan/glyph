@@ -21,6 +21,9 @@ The Regent's report after testing Glyph. In force.
 |---|---|
 | **The content of each card of the Explorer is placed again** | *"i tested Glyph and it ran alright. the only thing we need to improve is the position of each card content."* |
 | **The plane is read left to right, then top to bottom** | *"the visual editor shows a tree with an item above the other, but its better for the Regent to see it sideways, from left to right, then top to bottom, like the ocidental reading convention"* |
+| **The Explorer has a navigation bar, a menu panel and one section on the screen at a time, each with its own cards only** | *"we need to make it fit a more common application UI. add a navigation bar, a menu panel [...] each section must have only its related cards instead of showing everything at the start"* |
+| **The app keeps profiles, offline, exported and imported as a file** | *"a profile manager (offline use-case, allow import/export)"* |
+| **The user imports and exports `<glyph-package>`s of their own, and the engine reads them** | *"a way to import/export custom <glyph-package>s so to feed the engine with final user's own markup"* |
 
 ## 2026-12-29
 

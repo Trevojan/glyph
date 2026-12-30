@@ -4,23 +4,38 @@
 
 <link rel="stylesheet" href="glyph-engine.css">
 
-<div class="page">
+<div class="app" id="app" data-now="compose">
 
-  <header class="top">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-      <h1><span class="p">[</span>glyph<span class="p">]</span><span class="arrow">→</span>xml / ast</h1>
-      <div class="chips" id="langPicker">
-        <button class="chip" type="button" data-lang="pt_BR" aria-pressed="true">PT-BR</button>
-        <button class="chip" type="button" data-lang="en">EN-EU</button>
-      </div>
+  <header class="nvBar">
+    <button class="nvToggle" id="nvToggle" type="button" aria-controls="nvMenu" aria-expanded="true">
+      <svg class="nvMark" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+    </button>
+    <h1><span class="p">[</span>glyph<span class="p">]</span> <span class="nvApp">Explorer</span></h1>
+    <nav class="nvAreas" id="nvAreas" data-i18n-aria="nvBar" aria-label="áreas"></nav>
+    <button class="btn nvWho" id="nvWho" type="button" data-i18n-aria="nvWho" aria-label="perfil em uso"></button>
+    <div class="chips" id="langPicker">
+      <button class="chip" type="button" data-lang="pt_BR" aria-pressed="true">PT-BR</button>
+      <button class="chip" type="button" data-lang="en">EN-EU</button>
     </div>
-    <p class="rule" id="headerRule" data-i18n-html="rule">Mould pergunta, você responde o que souber. <strong>Casa vazia não bloqueia</strong>: vira <code>&lt;needs&gt;</code> no XML — mande incompleto, preencha com a resposta. Sem <kbd>shift</kbd>: humor <code>/frs/</code> · literal <code>'texto'</code> · teto e piso <code>pc[] pb[]</code> · retorno <code>r-</code>.</p>
   </header>
+
+  <aside class="nvPanel">
+    <nav class="nvMenu" id="nvMenu" data-i18n-aria="nvPanel" aria-label="seções"></nav>
+    <p class="nvLocal" data-i18n="nvLocal">Tudo fica neste computador.</p>
+  </aside>
+
+<main class="page">
+
+  <div class="nvHead">
+    <h2 id="nvTitle" tabindex="-1"></h2>
+    <p id="nvSub"></p>
+  </div>
+  <p class="rule" id="headerRule" data-in="compose" data-i18n-html="rule"></p>
 
   <div class="grid">
 
     <div class="col">
-      <details class="card" data-lsid="mould" open>
+      <details class="card" data-lsid="mould" data-in="compose" open>
         <summary class="hd">
           <span id="mouldName">mould</span>
           <div class="chips" id="mouldPick"></div>
@@ -28,19 +43,25 @@
         <div class="bd" id="mouldBody"></div>
       </details>
 
-      <details class="card" data-lsid="src" open>
+      <details class="card" data-lsid="target" data-in="output" open>
         <summary class="hd">
-          <span data-i18n="srcTitle">fonte glyph</span>
-          <div class="chips" id="samples"></div>
+          <span data-i18n="targetTitle">destino</span>
+          <span class="none" id="targetPath"></span>
         </summary>
         <div class="bd">
-          <label for="src" style="position:absolute;left:-9999px">Comandos Glyph</label>
-          <textarea id="src" class="src" spellcheck="false" data-i18n-ph="srcPh" placeholder="[rw[cr'api/pedidos.py'"></textarea>
-          <div class="lit" id="litOut"></div>
+          <div class="targetrow">
+            <label class="fld"><span data-i18n="fHarness">harness</span>
+              <select id="tgHarness"></select></label>
+            <label class="fld"><span data-i18n="fModel">modelo</span>
+              <select id="tgModel"></select></label>
+            <label class="fld"><span data-i18n="fRole">papel</span>
+              <select id="tgRole"></select></label>
+          </div>
+          <div class="prev" id="targetPreview"></div>
         </div>
       </details>
 
-      <details class="card" data-lsid="series" open>
+      <details class="card" data-lsid="series" data-in="orders" open>
         <summary class="hd">
           <span><span data-i18n="srTitle">ordens</span> <span id="srCount"></span></span>
           <div class="chips"><button class="btn mini" id="srCheck" type="button" data-i18n="srCheck">conferir</button></div>
@@ -48,7 +69,7 @@
         <div class="bd" id="series"></div>
       </details>
 
-      <details class="card" data-lsid="tpl-lib">
+      <details class="card" data-lsid="tpl-lib" data-in="templates" open>
         <summary class="hd">
           <span><span data-i18n="tplTitle">templates</span> <span id="tplCount"></span></span>
           <div class="chips">
@@ -75,7 +96,7 @@
         </div>
       </details>
 
-      <details class="card" data-lsid="mould-lib">
+      <details class="card" data-lsid="mould-lib" data-in="moulds" open>
         <summary class="hd">
           <span><span data-i18n="mldTitle">meus moulds</span> <span id="mldCount"></span></span>
           <div class="chips">
@@ -102,7 +123,23 @@
         </div>
       </details>
 
-      <details class="card" data-lsid="cmds">
+      <details class="card" data-lsid="packages" data-in="packages" open>
+        <summary class="hd">
+          <span><span data-i18n="pkTitle">meus pacotes</span> <span id="pkCount"></span></span>
+          <div class="chips"><button class="btn mini" id="pkImport" type="button" data-i18n="pkImport">importar .xml</button></div>
+        </summary>
+        <div class="bd">
+          <p class="none" data-i18n-html="pkHelp"></p>
+          <input type="file" id="pkFile" accept=".xml,.pgml,text/xml,application/xml" multiple hidden>
+          <div class="stepbar srAsk">
+            <input type="text" id="pkName" spellcheck="false" data-i18n-ph="pkNamePh" data-i18n-aria="fName" aria-label="nome">
+            <button class="btn mini" id="pkKeep" type="button" data-i18n="pkKeep">guardar a fonte aberta</button>
+          </div>
+          <div id="packages"></div>
+        </div>
+      </details>
+
+      <details class="card" data-lsid="cmds" data-in="commands" open>
         <summary class="hd"><span><span data-i18n="cmdsTitle">comandos por categoria</span> <span id="cmdCount"></span></span></summary>
         <div class="bd">
           <label for="find" style="position:absolute;left:-9999px">Buscar comando</label>
@@ -111,28 +148,47 @@
           <div class="tbl" id="cmdTbl"></div>
         </div>
       </details>
+
+      <details class="card" data-lsid="profiles" data-in="profiles" open>
+        <summary class="hd">
+          <span data-i18n="pfTitle">perfis</span>
+          <div class="chips">
+            <button class="btn mini" id="pfNew" type="button" data-i18n="newOne">novo</button>
+            <button class="btn mini" id="pfImport" type="button" data-i18n="pfImport">importar perfil</button>
+          </div>
+        </summary>
+        <div class="bd">
+          <p class="none" data-i18n="pfHelp"></p>
+          <input type="file" id="pfFile" accept=".json,application/json" hidden>
+          <div id="profiles"></div>
+        </div>
+      </details>
     </div>
 
     <div class="col">
-      <details class="card" data-lsid="target" open>
+      <details class="card" data-lsid="src" data-in="compose plane commands" open>
         <summary class="hd">
-          <span data-i18n="targetTitle">destino</span>
-          <span class="none" id="targetPath"></span>
+          <span data-i18n="srcTitle">fonte glyph</span>
+          <div class="chips" id="samples"></div>
         </summary>
         <div class="bd">
-          <div class="targetrow">
-            <label class="fld"><span data-i18n="fHarness">harness</span>
-              <select id="tgHarness"></select></label>
-            <label class="fld"><span data-i18n="fModel">modelo</span>
-              <select id="tgModel"></select></label>
-            <label class="fld"><span data-i18n="fRole">papel</span>
-              <select id="tgRole"></select></label>
-          </div>
-          <div class="prev" id="targetPreview"></div>
+          <label for="src" style="position:absolute;left:-9999px">Comandos Glyph</label>
+          <textarea id="src" class="src" spellcheck="false" data-i18n-ph="srcPh" placeholder="[rw[cr'api/pedidos.py'"></textarea>
+          <div class="lit" id="litOut"></div>
         </div>
       </details>
 
-      <details class="card" data-lsid="out" open>
+      <details class="card" data-lsid="gaps" data-in="compose" open>
+        <summary class="hd"><span><span data-i18n="gapsTitle">o que falta dizer</span> <span id="gapCount"></span></span></summary>
+        <div class="bd flush"><div class="gaps" id="gapOut"></div></div>
+      </details>
+
+      <details class="card" data-lsid="plane" id="planeCard" data-in="plane" open>
+        <summary class="hd"><span><span data-i18n="planeTitle">plano</span> <span id="planeCount"></span></span></summary>
+        <div class="bd flush"><div id="plane"></div></div>
+      </details>
+
+      <details class="card" data-lsid="out" data-in="output" open>
         <summary class="hd">
           <div class="tabs" role="tablist" id="outTabs">
             <button class="tab" type="button" role="tab" data-tab="pgml" aria-selected="false">.pgml</button>
@@ -159,16 +215,6 @@
           <div class="tabpanel" data-panel="hgml" hidden><pre class="xml" id="hgmlOut"></pre></div>
         </div>
       </details>
-
-      <details class="card" data-lsid="plane" id="planeCard" open>
-        <summary class="hd"><span><span data-i18n="planeTitle">plano</span> <span id="planeCount"></span></span></summary>
-        <div class="bd flush"><div id="plane"></div></div>
-      </details>
-
-      <details class="card" data-lsid="gaps" open>
-        <summary class="hd"><span><span data-i18n="gapsTitle">o que falta dizer</span> <span id="gapCount"></span></span></summary>
-        <div class="bd flush"><div class="gaps" id="gapOut"></div></div>
-      </details>
     </div>
   </div>
 
@@ -176,6 +222,7 @@
     <span data-i18n="footer">o xml não faz nada sozinho — ele é o recado pra mim</span>
     <span id="stat"></span>
   </footer>
+</main>
 </div>
 
 <!-- The page holds no file of the JS engine (EMS-004 ORD-0002): the engine is

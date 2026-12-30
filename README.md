@@ -268,6 +268,12 @@ The zip is written by the repository itself (`store` method, no compression).
 In the app, **emitir ORD** does the same; a browser cannot see a folder, so the
 number comes from `localStorage` and stays editable.
 
+The app shows one section at a time, picked in the menu panel. **Pacotes** keeps the
+user's own packages: a `<glyph-package>` in `.xml`, or a `.pgml`, is imported, called
+as `[--name]` from any source, and exported again as `.xml`. **Perfis** keeps one or
+more profiles on the machine, each with its own templates, moulds, packages, language
+and destination, and moves one between machines as a `.glyph-profile.json` file.
+
 ---
 
 ## The Rust engine

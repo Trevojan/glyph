@@ -6,6 +6,9 @@
 import { zipStore } from "./glyph-zip.js";
 import { mountPlane, frontOf, withPositions } from "./glyph-plane.js";
 import { mountSeries } from "./glyph-series.js";
+import { mountNav } from "./glyph-nav.js";
+import { mountProfiles, profilesIn, keyOf } from "./glyph-profile.js";
+import { mountPackages, asTemplates } from "./glyph-packages.js";
 import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js";
 
 (function () {
@@ -49,8 +52,8 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
 
   /* o plano (EMS-003 ORD-0004): a vista 2D só de leitura, numa superfície
      própria ao lado da fonte (V7 b), desenhada do grafo do envelope `full`.
-     Só desenha com o cartão aberto: o envelope inteiro e o grafo custam, e
-     um cartão fechado não pede nenhum dos dois. */
+     Só desenha com o cartão aberto e na tela: o envelope inteiro e o grafo
+     custam, e um cartão que ninguém vê não pede nenhum dos dois. */
   var plane = null, lastRes = null, lastEnv = null;
   /* a edição pelos links (EMS-003 ORD-0005): cada operação edita a árvore, o
      fromAST escreve a fonte e o motor a lê de novo; desfazer devolve os bytes
@@ -136,7 +139,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
   }
   function drawPlane(res) {
     var card = document.getElementById("planeCard");
-    if (!res || !card || !card.open) return;
+    if (!res || !card || !card.open || card.hidden) return;
     if (!plane) plane = mountPlane(document.getElementById("plane"), document.getElementById("src"), {
       icons: Icons, edit: planeEdit, undo: planeUndo, redo: planeRedo, move: planeMove, writes: WRITES,
       known: Icons ? Object.keys(Icons.icons).concat(Icons.fallback).sort() : null,
@@ -647,7 +650,29 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
       : "";
 
     resetCopyButtons();
+    keepWork();
   }
+
+  /* ---- o trabalho aberto ----
+     Fica no perfil e volta com ele: trocar de perfil recarrega a página, e
+     fechar o app não pode custar o que estava escrito. As posições de uma
+     Ordem de série moram na série, então ela volta como fonte solta. */
+  var WORK = ["mould", "slots", "steps", "junctions", "extras", "saveName", "detached"], workTimer = 0;
+  function writeWork() {
+    clearTimeout(workTimer); workTimer = 0;
+    var w = { src: srcEl.value };
+    WORK.forEach(function (k) { w[k] = state[k]; });
+    lsSet(LS.work, w);
+  }
+  function keepWork() { if (!workTimer) workTimer = setTimeout(writeWork, 400); }
+  function restoreWork() {
+    var w = lsGet(LS.work, null);
+    if (!w || typeof w.src !== "string") return;
+    WORK.forEach(function (k) { if (typeof w[k] === typeof state[k] && w[k] !== null) state[k] = w[k]; });
+    if (!mouldById(state.mould)) { state.mould = MOULDS[0].id; state.slots = {}; }
+    if (state.detached) srcEl.value = w.src;
+  }
+  window.addEventListener("pagehide", function () { if (workTimer) writeWork(); });
 
   /* ---- samples ---- */
   /* virou função porque a troca de língua precisa redesenhar: no lugar antigo
@@ -722,7 +747,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
      comando, que enxerga a pasta, numera de verdade.
      ====================================================== */
 
-  var ORD_KEY = "glyph.ord.last";
+  var ORD_KEY = "glyph.ord.last";   /* da máquina, não do perfil: a pasta é a mesma */
 
   function ordPad(n) { return "ORD-" + String(Math.max(0, n | 0)).padStart(4, "0"); }
 
@@ -1088,21 +1113,28 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
 
   /* Três chaves, não uma. A dobra grava a cada clique e os guardados gravam
      raramente e com esquema próprio; juntos, um esquema novo em qualquer um
-     obrigaria a migrar os três. */
+     obrigaria a migrar os três. Cada perfil tem as suas (glyph-profile.js). */
   var LS = {
-    collapse:  "glyph.ui.collapse.v1",
+    collapse:  "glyph.ui.collapse.v2",
+    packages:  "glyph.packages.user.v1",
+    section:   "glyph.ui.section.v1",
+    menu:      "glyph.ui.menu.v1",
+    work:      "glyph.ui.work.v1",
     templates: "glyph.templates.user.v1",
     moulds:    "glyph.moulds.user.v1",
     lang:      "glyph.ui.lang.v1",
     tab:       "glyph.ui.tab.v1",
     target:    "glyph.ui.target.v1"
   };
+  /* o perfil em uso, lido uma vez: outra janela que troque o dela não muda onde
+     esta escreve */
+  var Profiles = profilesIn(localStorage), profile = Profiles.active();
   function lsGet(key, fb) {
-    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; }
+    try { var v = localStorage.getItem(keyOf(profile, key)); return v ? JSON.parse(v) : fb; }
     catch (e) { return fb; }          // aba anônima, cota cheia, json torto
   }
   function lsSet(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+    try { localStorage.setItem(keyOf(profile, key), JSON.stringify(val)); return true; }
     catch (e) { return false; }
   }
 
@@ -1111,6 +1143,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
      velha entram na nova pelo id, o que já está na nova ganha, e a velha só
      sai depois que a escrita na nova deu certo — nenhum mould se perde (O8). */
   (function migrateMoulds() {
+    if (profile !== "local") return;   /* a chave velha é de antes dos perfis */
     var OLD = "glyph.moldes.user.v1", was = lsGet(OLD, null);
     if (!Array.isArray(was)) return;
     var now = lsGet(LS.moulds, []), have = {};
@@ -1167,12 +1200,17 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     return (typeof GlyphTemplates !== "undefined" && GlyphTemplates && GlyphTemplates.templates) || {};
   }
   function userTemplates() { return lsGet(LS.templates, {}); }
+  function userPackages() { return lsGet(LS.packages, {}); }
+  function holesOf(body) {
+    return extractPlaceholders(body).map(function (h) { return { name:h.name, ask:h.ask || defaultAsk(h.name) }; });
+  }
 
   /* O motor precisa ser reavisado, não só a lista: sem isto um [--meu-template
      não expande, ele só aparece bonito na tela. */
   function refreshTemplates() {
-    var merged = {}, bi = builtinTemplates(), us = userTemplates();
+    var merged = {}, bi = builtinTemplates(), us = userTemplates(), pk = asTemplates(userPackages(), holesOf);
     Object.keys(bi).forEach(function (k) { merged[k] = bi[k]; });
+    Object.keys(pk).forEach(function (k) { merged[k] = pk[k]; });
     Object.keys(us).forEach(function (k) { merged[k] = us[k]; });
     Core.useTemplates({ templates: merged });
     return merged;
@@ -1375,10 +1413,9 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     var body = $("tplBody").value;
     if (!name) { showDiag("tplDiag", [t("needName")], "fix"); return; }
     if (!body.trim()) { showDiag("tplDiag", [t("needBody")], "fix"); return; }
-    var holes = extractPlaceholders(body);
     var def = {
       gloss: $("tplGloss").value.trim(),
-      params: holes.map(function (h) { return { name:h.name, ask:h.ask || defaultAsk(h.name) }; }),
+      params: holesOf(body),
       body: body.trim()
     };
     if (tplEditing && tplEditing !== name) deleteUserTemplate(tplEditing);
@@ -1453,6 +1490,25 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     rebuild();
   }
 
+  /* o que se usa vai para a fonte, e a fonte se vê em *compor* */
+  function callTemplate(name) {
+    if (!state.detached) { state.detached = true; srcEl.readOnly = false; drawMould(); drawMouldPick(); }
+    nav.go("compose", true);
+    var ins = "[--" + name;
+    var a = srcEl.selectionStart, z = srcEl.selectionEnd, v = srcEl.value;
+    srcEl.value = v.slice(0, a) + ins + v.slice(z);
+    srcEl.focus();
+    srcEl.setSelectionRange(a + ins.length, a + ins.length);
+    run();
+  }
+  /* uma fonte inteira aberta no lugar da que estava, que volta pelo desfazer
+     do plano */
+  function openSource(text, of) {
+    undoStack.push(kept()); redoStack = [];
+    setSource(text); placed = of || null;
+    nav.go("compose");
+  }
+
   /* ======================================================
      12. AS DUAS LÍNGUAS
 
@@ -1472,6 +1528,29 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     pt_BR: {
       docTitle: "Glyph — mould e motor",
       rule: "Mould pergunta, você responde o que souber. <strong>Casa vazia não bloqueia</strong>: vira <code>&lt;needs&gt;</code> no XML — mande incompleto, preencha com a resposta. Sem <kbd>shift</kbd>: humor <code>/frs/</code> · literal <code>'texto'</code> · teto e piso <code>pc[] pb[]</code> · retorno <code>r-</code>.",
+
+      nvBar: "áreas", nvPanel: "seções", nvToggle: "menu", nvWho: "perfil em uso", nvLocal: "Tudo fica neste computador.",
+      nvA_work: "Trabalho", nvA_library: "Biblioteca", nvA_account: "Perfil",
+      nv_compose: "Compor", nv_plane: "Plano", nv_output: "Saída", nv_orders: "Ordens",
+      nv_templates: "Templates", nv_moulds: "Moulds", nv_packages: "Pacotes", nv_commands: "Comandos", nv_profiles: "Perfis",
+      nd_compose: "Responda ao mould ou escreva a fonte.", nd_plane: "O pacote desenhado, da esquerda para a direita.",
+      nd_output: "O que o motor emite, e para onde.", nd_orders: "As séries e as Ordens da pasta aberta.",
+      nd_templates: "Partes prontas, chamadas por nome.", nd_moulds: "Os questionários que escrevem a fonte.",
+      nd_packages: "Seus <glyph-package>, lidos pelo motor.", nd_commands: "O vocabulário, com a fonte ao lado.",
+      nd_profiles: "Cada perfil guarda o seu, sem internet.",
+
+      pkTitle: "meus pacotes", pkImport: "importar .xml", pkExport: "exportar .xml", pkKeep: "guardar a fonte aberta",
+      pkNamePh: "nome-do-pacote", pkNone: "Nenhum pacote.", pkEmpty: "Nada para guardar: vazio.",
+      pkHelp: "Importe um <code>&lt;glyph-package&gt;</code> em <code>.xml</code> ou <code>.pgml</code>. Cada pacote se chama por <code>[--nome</code> em qualquer fonte.",
+      pkTaken: "Guardado. [--{0} já expande.",
+
+      pfTitle: "perfis", pfImport: "importar perfil", pfExport: "exportar", pfRename: "renomear", pfActive: "em uso",
+      pfHelp: "O arquivo leva templates, moulds, pacotes, idioma e destino. O trabalho aberto fica aqui.",
+      pfHolds: "{0} template(s) · {1} mould(s) · {2} pacote(s)", pfNewName: "Novo perfil", pfSure: "Apagar de vez?",
+      pfTaken: "{0} importado. Clique em usar para trocar.", needName0: "Falta o nome.",
+      pf_ProfileNotJson: "O arquivo não é JSON.", pf_NotAProfile: "O arquivo não é um perfil do Glyph.",
+      pf_ProfileSchemaUnknown: "Versão de perfil desconhecida: {0}. Atualize o Glyph.",
+      pf_ProfileMalformed: "Perfil recusado: {0} está malformado.",
 
       mouldWord: "mould",
       detach: "soltar do mould",
@@ -1582,7 +1661,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
 
       labFix: "erro", labAsk: "falta", labNote: "nota",
       complete: "<b>Completo.</b> Copie e mande.",
-      pickOne: "Escolha um mould ou escreva à esquerda.",
+      pickOne: "Escolha um mould ou escreva a fonte.",
       toFix: "{0} a consertar · ", toSay: "{0} a dizer", notes: "{0} nota(s)",
       stat: "{0} bloco(s) · {1} comando(s) · {2} linhas de xml",
       footer: "o xml não faz nada sozinho — ele é o recado pra mim"
@@ -1591,6 +1670,29 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     en: {
       docTitle: "Glyph — mould and engine",
       rule: "The mould asks, you answer what you know. <strong>An empty field does not block</strong>: it becomes <code>&lt;needs&gt;</code> in the XML — send it incomplete and let the answer fill it. No <kbd>shift</kbd> needed: mood <code>/frs/</code> · literal <code>'text'</code> · ceiling and floor <code>pc[] pb[]</code> · return <code>r-</code>.",
+
+      nvBar: "areas", nvPanel: "sections", nvToggle: "menu", nvWho: "profile in use", nvLocal: "Everything stays on this computer.",
+      nvA_work: "Work", nvA_library: "Library", nvA_account: "Profile",
+      nv_compose: "Compose", nv_plane: "Plane", nv_output: "Output", nv_orders: "Orders",
+      nv_templates: "Templates", nv_moulds: "Moulds", nv_packages: "Packages", nv_commands: "Commands", nv_profiles: "Profiles",
+      nd_compose: "Answer the mould, or write the source.", nd_plane: "The package drawn, from left to right.",
+      nd_output: "What the engine emits, and where to.", nd_orders: "The series and Orders of the open folder.",
+      nd_templates: "Ready parts, called by name.", nd_moulds: "The questions that write the source.",
+      nd_packages: "Your own <glyph-package>s, read by the engine.", nd_commands: "The vocabulary, with the source beside it.",
+      nd_profiles: "Each profile keeps its own, offline.",
+
+      pkTitle: "my packages", pkImport: "import .xml", pkExport: "export .xml", pkKeep: "keep the open source",
+      pkNamePh: "package-name", pkNone: "No packages.", pkEmpty: "Nothing to keep: it is empty.",
+      pkHelp: "Import a <code>&lt;glyph-package&gt;</code> as <code>.xml</code> or <code>.pgml</code>. Any source calls a package by <code>[--name</code>.",
+      pkTaken: "Kept. [--{0} expands now.",
+
+      pfTitle: "profiles", pfImport: "import profile", pfExport: "export", pfRename: "rename", pfActive: "in use",
+      pfHelp: "The file carries templates, moulds, packages, language and destination. The open work stays here.",
+      pfHolds: "{0} template(s) · {1} mould(s) · {2} package(s)", pfNewName: "New profile", pfSure: "Delete for good?",
+      pfTaken: "{0} imported. Press use to switch.", needName0: "The name is missing.",
+      pf_ProfileNotJson: "The file is not JSON.", pf_NotAProfile: "The file is not a Glyph profile.",
+      pf_ProfileSchemaUnknown: "Unknown profile version: {0}. Update Glyph.",
+      pf_ProfileMalformed: "Profile refused: {0} is malformed.",
 
       mouldWord: "mould",
       detach: "detach mould",
@@ -1701,7 +1803,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
 
       labFix: "error", labAsk: "missing", labNote: "note",
       complete: "<b>Complete.</b> Copy it and send.",
-      pickOne: "Pick a mould, or write on the left.",
+      pickOne: "Pick a mould, or write the source.",
       toFix: "{0} to fix · ", toSay: "{0} to say", notes: "{0} note(s)",
       stat: "{0} block(s) · {1} command(s) · {2} lines of xml",
       footer: "the xml does nothing on its own — it is the message to me"
@@ -1740,6 +1842,10 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     var byPh = document.querySelectorAll("[data-i18n-ph]");
     for (i = 0; i < byPh.length; i++) {
       el = byPh[i]; el.placeholder = t(el.getAttribute("data-i18n-ph"));
+    }
+    var byAria = document.querySelectorAll("[data-i18n-aria]");
+    for (i = 0; i < byAria.length; i++) {
+      el = byAria[i]; el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
     }
   }
 
@@ -1829,6 +1935,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
        alcança o que passar por t() de novo. */
     drawCatRow(); drawCmds(); drawSamples();
     drawTplList(); drawMldList(); drawTarget(); series.draw();
+    nav.draw(); packages.draw(); profiles.draw();
     /* o resumo dos parâmetros é texto traduzido dentro de um editor que pode
        estar aberto na hora da troca — sem isto ele fica na língua anterior. */
     if (!$("tplEditor").hidden) tplPreview();
@@ -1849,6 +1956,10 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
   state.target = lsGet(LS.target, { harness:"claude-code", model:"inherit", role:"dv" });
   state.tab = lsGet(LS.tab, "xml");
 
+  /* os templates e os pacotes entram antes da primeira leitura: a fonte que
+     volta pode chamar um deles */
+  refreshTemplates();
+  restoreWork();
   drawSamples();
   drawMouldPick();
   bindMould();
@@ -1906,15 +2017,8 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     var row = b.closest(".libRow"), name = row && row.getAttribute("data-tpl");
     if (!name) return;
     var act = b.getAttribute("data-act");
-    if (act === "use") {
-      if (!state.detached) { state.detached = true; srcEl.readOnly = false; drawMould(); drawMouldPick(); }
-      var ins = "[--" + name;
-      var a = srcEl.selectionStart, z = srcEl.selectionEnd, v = srcEl.value;
-      srcEl.value = v.slice(0, a) + ins + v.slice(z);
-      srcEl.focus();
-      srcEl.setSelectionRange(a + ins.length, a + ins.length);
-      run();
-    } else if (act === "edit") tplOpen(name);
+    if (act === "use") callTemplate(name);
+    else if (act === "edit") tplOpen(name);
     else if (act === "del") { deleteUserTemplate(name); drawTplList(); run(); }
   });
 
@@ -1949,7 +2053,7 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     var row = b.closest(".libRow"), id = row && row.getAttribute("data-mld");
     if (!id) return;
     var act = b.getAttribute("data-act");
-    if (act === "use") activateMould(id);
+    if (act === "use") { activateMould(id); nav.go("compose"); }
     else if (act === "edit") mldOpen(id);
     else if (act === "del") {
       deleteUserMould(id);
@@ -1964,12 +2068,54 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
   var series = mountSeries($("series"), {
     t: t,
     source: function () { return srcEl.value; },
-    /* o que estava na fonte volta pelo desfazer do plano */
-    load: function (text, of) { undoStack.push(kept()); redoStack = []; setSource(text); placed = of || null; drawPlane(lastRes); },
+    load: openSource,
     count: function (n, wrong) { $("srCount").textContent = n == null ? "" : wrong ? t("srCountWrong", n, wrong) : t("srCount", n); },
     ask: askOrders
   });
   onBtn("srCheck", function () { series.check(); });
+
+  /* ---- pacotes ---- */
+  function readFiles(input, each) {
+    Array.prototype.forEach.call(input.files || [], function (f) {
+      f.text().then(function (text) { each(f.name, text); });
+    });
+    input.value = "";
+  }
+  var packages = mountPackages($("packages"), {
+    t: t,
+    read: userPackages,
+    write: function (all) { if (!lsSet(LS.packages, all)) return false; refreshTemplates(); run(); return true; },
+    taken: function () { return Object.keys(builtinTemplates()).concat(Object.keys(userTemplates())); },
+    source: function () { return srcEl.value; },
+    fromXML: function (xml) { return Core.fromXML(xml, OPTS); },
+    toXML: function (src) { return buildXml(parse(tokenize(src), OPTS).segments); },
+    use: callTemplate,
+    open: function (src) { openSource(src); },
+    download: function (name, text) { downloadText(name, "application/xml", text); },
+    plain: function (html) { return new DOMParser().parseFromString(html, "text/html").body.textContent; },
+    count: function (n) { $("pkCount").textContent = n || ""; }
+  });
+  onBtn("pkImport", function () { $("pkFile").click(); });
+  $("pkFile").addEventListener("change", function () { readFiles($("pkFile"), packages.take); });
+  onBtn("pkKeep", function () { packages.keepSource($("pkName").value); $("pkName").value = ""; });
+  $("pkName").addEventListener("keydown", function (ev) { if (ev.key === "Enter") $("pkKeep").click(); });
+
+  /* ---- perfis ---- */
+  function drawWho() {
+    var me = Profiles.all().filter(function (p) { return p.id === profile; })[0];
+    $("nvWho").textContent = me ? me.name : "";
+  }
+  var profiles = mountProfiles($("profiles"), {
+    t: t, profiles: Profiles, engine: Core.VERSION || null,
+    download: function (name, text) { downloadText(name, "application/json", text); },
+    /* cada parte da tela lê o perfil ao nascer; nascer de novo é a troca inteira */
+    switched: function () { writeWork(); location.reload(); },
+    changed: drawWho
+  });
+  onBtn("pfNew", profiles.create);
+  onBtn("pfImport", function () { $("pfFile").click(); });
+  $("pfFile").addEventListener("change", function () { readFiles($("pfFile"), function (name, text) { profiles.take(text); }); });
+  onBtn("nvWho", function () { nav.go("profiles"); });
 
   /* a ficha EN-EU estava no HTML desde o começo sem ninguém escutando */
   $("langPicker").addEventListener("click", function (ev) {
@@ -1978,14 +2124,26 @@ import { apply as editTree, admits as linkAdmits, WRITES } from "./glyph-edit.js
     setLang(b.getAttribute("data-lang"));
   });
 
-  refreshTemplates();
   drawTplList();
   drawMldList();
   restoreCollapse();
   bindCollapse();
   bindSummaryGuard();
   drawLangPick();
+  drawWho();
   applyStaticLang();
+
+  /* a navegação (glyph-nav.js): por último, porque é ela que mostra a tela */
+  var nav = mountNav(document, {
+    t: t, start: lsGet(LS.section, "compose"), open: lsGet(LS.menu, true),
+    shown: function (id) {
+      lsSet(LS.section, id);
+      if (id === "plane") drawPlane(lastRes);
+      if (id === "profiles") profiles.draw();
+    },
+    menu: function (open) { lsSet(LS.menu, open); }
+  });
+  drawPlane(lastRes);
 
 
   window.__glyph = {

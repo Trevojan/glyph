@@ -85,6 +85,16 @@ The plane is read left to right, then top to bottom, on the Regent's word of the
 along a line and goes on to the next, and what a command holds opens to its right (`PL-13`). `←` and `→` walk the
 plane in that order, and `↑` and `↓` go to the nearest node of the line above or below.
 
+The app has a navigation bar, a menu panel and one section on the screen at a time, on the same word (`NV-01` to
+`NV-03`): *Trabalho* holds *Compor*, *Plano*, *Saída* and *Ordens*; *Biblioteca* holds *Templates*, *Moulds*,
+*Pacotes* and *Comandos*; *Perfil* holds *Perfis*. A card names its sections in `data-in`, and the source card stands in
+three of them ([`glyph-nav.js`](../../../scripts/glyph-nav.js)). A profile has its own keys in the browser's storage, the
+first one the keys the app always wrote, and travels as a `.glyph-profile.json`, read whole or refused by name
+([`glyph-profile.js`](../../../scripts/glyph-profile.js), `PF-01` to `PF-06`); the open work stays in the profile and
+comes back with it. A package is kept as source, read from `.xml` by `fromXML` and given to the engine as a template
+of its name ([`glyph-packages.js`](../../../scripts/glyph-packages.js), `PG-01` to `PG-03`). The profile file is also a
+way for the moulds of the Edge window to reach the shell's, which SH-1 asks about.
+
 [`ORD-0007`](open/ORD-0007/ORD-0007.xml), the PIN selector, is drafted, and the part no question blocks
 is built ahead of its bundle and of `ORD-0005`, committed as `8e5ac51` (2026-12-24, on the same
 word), the Rust only: what each PIN pins, `ask PinWithoutForm` and `ask PinMatchesNothing`, the
