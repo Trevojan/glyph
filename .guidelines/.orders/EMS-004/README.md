@@ -24,7 +24,8 @@ names what it merged by; `glyph-transport.js` builds the `GlyphCore` the interfa
 the relay, the engine's tables and `esc`, `xesc` and `walk` on the page's side; the JS engine
 and its data leave `PAGE` in `app.rs`, and the page opened from disk says it needs the app.
 `rust/crates/glyph-cli/tests/app.rs` holds that the served page answers no file of the JS
-engine, seen failing before the code.
+engine, seen failing before the code. The targets of *destino* are the interface's own data, and
+the page loads them from `glyph-targets.js`, generated from `targets.json`.
 
 [`ORD-0003`](open/ORD-0003/ORD-0003.xml), the window, is built ahead of its bundle (2026-12-22):
 `glyph-shell` stands in [`shell/`](../../../shell/Cargo.toml), a workspace of its own on
@@ -76,6 +77,9 @@ bundle and of `ORD-0005`, committed as `ed445e6` (2026-12-24, on the same word):
 in the palette of the conventions, held by `SF-09`, and the `def` of each command whole in the
 vocabulary and on the hover, by the call `defs`, the Rust only. SC-1 a and SC-2 a ask no new
 code. The page has one theme, as `be4c22b` (2026-12-26, SC-5 a of [`INTAKE-FRONTEND.md`](../INTAKE-FRONTEND.md) §8).
+The content of the cards is placed on the Regent's word of 2026-12-30: in a header the title and its count at
+the left, the actions at the right and the mark of the fold in its corner; names, badges and descriptions in columns;
+one margin of 13 px in every card.
 
 [`ORD-0007`](open/ORD-0007/ORD-0007.xml), the PIN selector, is drafted, and the part no question blocks
 is built ahead of its bundle and of `ORD-0005`, committed as `8e5ac51` (2026-12-24, on the same

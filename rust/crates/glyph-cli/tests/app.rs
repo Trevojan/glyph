@@ -108,6 +108,19 @@ fn the_app_serves_its_page_and_answers_the_engine_on_one_origin() {
         head.starts_with("HTTP/1.1 302") && head.contains("Location: /glyph-engine-alias.html\r\n"),
         "{head}"
     );
+    /* every script the page names is served, the targets of *destino* among
+    them */
+    let html = String::from_utf8(page).unwrap();
+    let named: Vec<&str> = html
+        .split("src=\"scripts/")
+        .skip(1)
+        .filter_map(|s| s.split('"').next())
+        .collect();
+    assert!(named.contains(&"glyph-targets.js"), "{named:?}");
+    for f in named {
+        let (head, _) = http(app.port, "GET", &format!("/scripts/{f}"), "");
+        assert!(head.starts_with("HTTP/1.1 200"), "{f}: {head}");
+    }
     /* the page by the relay only (EMS-004 ORD-0002): no file of the JS engine */
     let mut engine = vec![
         "scripts/glyph-parser.js".to_string(),

@@ -13,6 +13,14 @@
 
 ---
 
+## 2026-12-30
+
+The Regent's report after testing Glyph. In force.
+
+| decision | reason |
+|---|---|
+| **The content of each card of the Explorer is placed again** | *"i tested Glyph and it ran alright. the only thing we need to improve is the position of each card content."* |
+
 ## 2026-12-29
 
 The Regent's pick on a card, *"Approve both"*. In force.
