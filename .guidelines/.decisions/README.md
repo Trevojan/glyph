@@ -20,6 +20,7 @@ The Regent's report after testing Glyph. In force.
 | decision | reason |
 |---|---|
 | **The content of each card of the Explorer is placed again** | *"i tested Glyph and it ran alright. the only thing we need to improve is the position of each card content."* |
+| **The plane is read left to right, then top to bottom** | *"the visual editor shows a tree with an item above the other, but its better for the Regent to see it sideways, from left to right, then top to bottom, like the ocidental reading convention"* |
 
 ## 2026-12-29
 

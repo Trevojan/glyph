@@ -6,11 +6,13 @@
    the plane on a surface of its own, with the source beside it (V7 b). It
    reads the tree and writes nothing: an edit and a move are the page's.
 
-   layout(g)          rows, frames and anchors, from the graph alone: an
-                      indented tree, one row per node a reader reads, so the
-                      same source is the same picture and a package grows by
-                      rows, never by crossings. A stored position wins over
-                      the computed row, and what the node holds moves with it.
+   layout(g)          rows, frames and anchors, from the graph alone, in the
+                      order a page is read: left to right, then top to bottom.
+                      What a frame holds runs along a line and goes on to the
+                      next one at GEOM.WRAP; what a command holds opens to its
+                      right. The same source is the same picture. A stored
+                      position wins over the computed one, and what the node
+                      holds moves with it.
    keysOf(g)          the name a stored position calls each node by: its own
                       name and literals, `#2` for the second alike (PV-1 a)
    frontOf, withPositions   the front-matter a loose Order keeps its positions
@@ -31,7 +33,8 @@
 
 import { graphOf, CONNECTORS } from "./glyph-graph.js";
 
-export var GEOM = { ROW: 34, INDENT: 34, TILE_W: 26, TILE_H: 24, PAD: 16, CH: 7.2, CUT: 32 };
+export var GEOM = { ROW: 34, TILE_W: 26, TILE_H: 24, PAD: 16, CH: 7.2, CUT: 32,
+                   WRAP: 880, GAP: 36, LINE: 18, EDGE: 6, TURN: 14 };
 
 /* stroke dash and end mark of each type; the colour token is a third cue */
 export var STYLE = {
@@ -153,8 +156,9 @@ export function layout(g, positions) {
   var isFrame = {};
   g.containers.forEach(function (c) { isFrame[c.id] = true; });
 
-  /* how far a node stands from its computed row: what it holds goes with it */
-  var rows = [], row = {}, chips = {}, off = {};
+  /* the size of each row: its tile, its label, and the operands after it in
+     the order the source wrote them */
+  var rows = [], row = {}, chips = {}, box = {}, held = {};
   items.forEach(function (it) {
     if (it.kind === "Segment") segIndex[it.id] = segs++;
     depth[it.id] = it.parent === null ? 0 : depth[it.parent] + 1;
@@ -162,19 +166,13 @@ export function layout(g, positions) {
       (chips[it.parent] = chips[it.parent] || []).push(it.id);
       return;
     }
-    var x = GEOM.PAD + depth[it.id] * GEOM.INDENT, y = GEOM.PAD + rows.length * GEOM.ROW;
-    var to = positions ? placeOf(positions[it.id]) : null;
-    off[it.id] = to ? { x: to.x - x, y: to.y - y } : (it.parent !== null && off[it.parent]) || { x: 0, y: 0 };
-    x += off[it.id].x; y += off[it.id].y;
-    var r = { id: it.id, x: x, y: y, depth: depth[it.id], label: labelOf(it, segIndex[it.id]),
-              tile: hasTile(it), chips: [] };
-    var right = x + (r.tile ? GEOM.TILE_W + 6 : 0) + r.label.length * GEOM.CH;
-    r.labelEnd = right;
+    var r = { id: it.id, x: 0, y: 0, depth: depth[it.id], label: labelOf(it, segIndex[it.id]),
+              tile: hasTile(it), frame: !!isFrame[it.id], holds: false, lane: null, dx: 0, dy: 0, chips: [] };
     row[it.id] = r;
     rows.push(r);
   });
-  /* the chips after the label, in the order the source wrote them */
   rows.forEach(function (r) {
+    r.labelEnd = (r.tile ? GEOM.TILE_W + 6 : 0) + r.label.length * GEOM.CH;
     var at = r.labelEnd + 6;
     (chips[r.id] || []).forEach(function (cid) {
       var text = chipOf(byId[cid]), w = text.length * GEOM.CH + 8;
@@ -182,22 +180,82 @@ export function layout(g, positions) {
       at += w + 4;
     });
     r.right = r.chips.length ? at - 4 : r.labelEnd;
+    held[r.id] = kids[r.id].filter(function (k) { return row[k]; });
+    r.holds = !r.frame && held[r.id].length > 0;
   });
 
-  /* a frame holds its header row and every row below it, bottom-up so an
+  /* what each node takes with all it holds, from its own corner, and where in
+     it each thing it holds stands; the last node first, so what is held is
+     measured before what holds it */
+  rows.slice().reverse().forEach(function (r) {
+    var b = { up: 0, left: 0, right: r.right, down: GEOM.TILE_H, at: [] };
+    if (r.frame) {
+      var room = Math.max(GEOM.WRAP - r.depth * 2 * GEOM.EDGE, GEOM.WRAP / 2), line = [], used = 0, y = GEOM.TILE_H;
+      var close = function () {
+        if (!line.length) return;
+        var up = Math.max.apply(null, line.map(function (k) { return box[k.id].up; }));
+        var down = Math.max.apply(null, line.map(function (k) { return box[k.id].down; }));
+        var top = y + GEOM.LINE;
+        line.forEach(function (k) { b.at.push({ id: k.id, x: k.x, y: top + up, lane: -up - GEOM.LINE / 2 }); });
+        y = top + up + down;
+        line = []; used = 0;
+      };
+      held[r.id].forEach(function (k) {
+        var w = box[k].left + box[k].right;
+        if (line.length && used + w > room) close();
+        line.push({ id: k, x: GEOM.TURN + used + box[k].left });
+        b.right = Math.max(b.right, 2 * GEOM.TURN + used + w);
+        used += w + GEOM.GAP;
+      });
+      close();
+      b.up = GEOM.EDGE; b.left = GEOM.EDGE; b.right += GEOM.EDGE + 2; b.down = y + GEOM.EDGE;
+    } else {
+      var next = 0;
+      held[r.id].forEach(function (k, i) {
+        var c = box[k], x = r.right + GEOM.GAP + c.left, ky = i ? next + c.up : 0;
+        b.at.push({ id: k, x: x, y: ky, lane: null });
+        if (!i) b.up = c.up;
+        next = ky + c.down + GEOM.ROW - GEOM.TILE_H;
+        b.right = Math.max(b.right, x + c.right);
+        b.down = Math.max(b.down, ky + c.down);
+      });
+    }
+    box[r.id] = b;
+  });
+
+  /* each node at its place, or where it is stored; how far that is from the
+     computed place goes to what it holds */
+  var root = GEOM.PAD, place = {};
+  rows.forEach(function (r) {
+    var it = byId[r.id], up = it.parent !== null ? row[it.parent] : null, p = place[r.id];
+    if (!p) {
+      p = { x: GEOM.PAD + GEOM.TURN, y: root + box[r.id].up, lane: null };
+      root = p.y + box[r.id].down + GEOM.ROW - GEOM.TILE_H;
+    }
+    var to = positions ? placeOf(positions[r.id]) : null;
+    r.dx = to ? to.x - p.x : up ? up.dx : 0;
+    r.dy = to ? to.y - p.y : up ? up.dy : 0;
+    r.x = p.x + r.dx; r.y = p.y + r.dy;
+    r.lane = p.lane === null ? null : r.y + p.lane;
+    r.labelEnd += r.x; r.right += r.x;
+    r.chips.forEach(function (c) { c.x += r.x; });
+    box[r.id].at.forEach(function (k) { place[k.id] = { x: p.x + k.x, y: p.y + k.y, lane: k.lane }; });
+  });
+
+  /* a frame holds its header row and every row inside it, bottom-up so an
      outer frame always clears an inner one */
   var frames = {};
   function frame(id) {
     if (frames[id]) return frames[id];
-    var r = row[id], top = r.y - 6, left = r.x - 6, right = r.right + 8, bottom = r.y + GEOM.TILE_H + 6;
+    var r = row[id], top = r.y - 6, left = r.x - 6, right = r.right + 8, bottom = r.y + GEOM.TILE_H + 6, turn = GEOM.TURN;
     (function down(pid) {
       kids[pid].forEach(function (k) {
         if (isFrame[k]) {
           var f = frame(k);
-          right = Math.max(right, f.x + f.w + 6);
+          right = Math.max(right, f.x + f.w + 6 + turn);
           bottom = Math.max(bottom, f.y + f.h + 6);
         } else {
-          if (row[k]) { right = Math.max(right, row[k].right + 8); bottom = Math.max(bottom, row[k].y + GEOM.TILE_H + 6); }
+          if (row[k]) { right = Math.max(right, row[k].right + 8 + turn); bottom = Math.max(bottom, row[k].y + GEOM.TILE_H + 6); }
           down(k);
         }
       });
@@ -210,8 +268,8 @@ export function layout(g, positions) {
   var width = 0, height = 0;
   rows.forEach(function (r) { width = Math.max(width, r.right); height = Math.max(height, r.y + GEOM.TILE_H); });
   g.containers.forEach(function (c) { var f = frames[c.id]; width = Math.max(width, f.x + f.w); height = Math.max(height, f.y + f.h); });
-  return { rows: rows, row: row, chipOf: chipIndex(rows), frames: g.containers.map(function (c) { return frames[c.id]; }),
-           width: Math.ceil(width + 120), height: Math.ceil(height + GEOM.PAD) };
+  return { rows: rows, row: row, chipOf: chipIndex(rows), frames: g.containers.map(function (c) { return frames[c.id]; }), frameOf: frames,
+           width: Math.ceil(width + GEOM.PAD + 12), height: Math.ceil(height + GEOM.PAD + GEOM.LINE) };
 }
 function chipIndex(rows) {
   var o = {};
@@ -219,28 +277,42 @@ function chipIndex(rows) {
   return o;
 }
 
-/* where a connector leaves and lands, as an SVG path */
+/* where a connector leaves and lands, as an SVG path. Along a line it runs
+   straight from one node to the next; past what a node holds, or on to the next
+   line, it takes the lane above the line it lands on. What names something
+   elsewhere is a curve under or between the lines. */
 export function pathOf(c, L, k) {
   var mid = function (r) { return r.y + GEOM.TILE_H / 2; };
   var from = L.row[c.from], to = L.row[c.to];
   if (c.type === "reference" || c.type === "call") {
-    var px, py;
-    if (L.chipOf[c.from]) { var a = L.chipOf[c.from]; px = a.chip.x + a.chip.w; py = mid(a.row); }
-    else if (from) { px = from.right; py = mid(from); }
-    else return null;
-    var target = to || (L.chipOf[c.to] && L.chipOf[c.to].row);
-    if (!target) return null;
-    var gx = Math.max(px, target.right) + 24 + (k % 4) * 8;
-    return "M" + px + " " + py + "C" + gx + " " + py + "," + gx + " " + mid(target) + "," + (target.right + 2) + " " + mid(target);
+    var a = L.chipOf[c.from], z = L.chipOf[c.to], src = a ? a.row : from, dst = to || (z && z.row);
+    if (!src || !dst) return null;
+    var px = a ? a.chip.x + a.chip.w / 2 : (src.x + src.right) / 2, tx = Math.min(dst.x + 14 + (k % 4) * 6, dst.right);
+    var above = dst.y + GEOM.TILE_H < src.y, below = dst.y > src.y + GEOM.TILE_H;
+    var py = above ? src.y : src.y + GEOM.TILE_H, ty = below ? dst.y - 2 : dst.y + GEOM.TILE_H + 2;
+    var bend = above ? -GEOM.LINE : GEOM.LINE + (k % 4) * 3, land = below ? -GEOM.LINE : GEOM.LINE + (k % 4) * 3;
+    return "M" + px + " " + py + "C" + px + " " + (py + bend) + "," + tx + " " + (ty + land) + "," + tx + " " + ty;
   }
   if (!from || !to) return null;
-  if (to.x > from.x) {
-    var sx = from.x + (from.tile ? 8 : 4), sy = from.y + GEOM.TILE_H;
-    return "M" + sx + " " + sy + "V" + mid(to) + "H" + (to.x - 2);
+  var edge = function (r) { var f = r.frame && L.frameOf[r.id]; return f || { x: r.x, w: r.right - r.x }; };
+  var out = edge(from).x + edge(from).w, into = edge(to).x - 2, still = from.dx === to.dx && from.dy === to.dy;
+  var lane = to.lane === null ? "" : "V" + to.lane + "H" + (into - 12) + "V" + mid(to) + "H" + into;
+  /* a frame and what it holds: from under its header */
+  if (from.frame && to.depth > from.depth) {
+    return "M" + (from.x + 8) + " " + (from.y + GEOM.TILE_H) + (still && lane ? lane : "V" + mid(to) + "H" + into);
+  }
+  if (still && to.lane !== null && from.lane !== null) {
+    if (from.y === to.y && !from.holds) return "M" + out + " " + mid(from) + "H" + into;
+    if (from.y === to.y) return "M" + (from.x + 8) + " " + from.y + lane;
+    return from.holds ? "M" + (from.x + 8) + " " + (from.y + GEOM.TILE_H) + lane
+                      : "M" + out + " " + mid(from) + "h10" + lane;
+  }
+  if (into > out) {
+    return "M" + out + " " + mid(from) + "H" + (into - 16) + "V" + mid(to) + "H" + into;
   }
   var off = c.type === "item" ? 10 : 18;
-  return "M" + from.x + " " + mid(from) + "C" + (from.x - off) + " " + mid(from) + "," + (to.x - off) + " " +
-         mid(to) + "," + (to.x - 2) + " " + mid(to);
+  return "M" + edge(from).x + " " + mid(from) + "C" + (edge(from).x - off) + " " + mid(from) + "," + (into - off) + " " +
+         mid(to) + "," + into + " " + mid(to);
 }
 
 /* the end mark of a connector, by its style */
@@ -563,21 +635,12 @@ export function mountPlane(el, srcEl, opts) {
     var i = Math.max(0, order.indexOf(current));
     var go = null;
     switch (ev.key) {
-      case "ArrowDown": go = order[Math.min(order.length - 1, i + 1)]; break;
-      case "ArrowUp": go = order[Math.max(0, i - 1)]; break;
+      case "ArrowRight": go = order[Math.min(order.length - 1, i + 1)]; break;
+      case "ArrowLeft": go = order[Math.max(0, i - 1)]; break;
       case "Home": go = order[0]; break;
       case "End": go = order[order.length - 1]; break;
-      case "ArrowLeft": {
-        var it = g && find(current);
-        if (it && it.parent !== null && L.row[it.parent]) go = it.parent;
-        break;
-      }
-      case "ArrowRight": {
-        var kid = g && g.containers.concat(g.nodes).filter(function (k) { return k.parent === current && L.row[k.id]; })
-          .sort(function (a, b) { return Number(a.id.slice(1)) - Number(b.id.slice(1)); })[0];
-        if (kid) go = kid.id;
-        break;
-      }
+      case "ArrowDown": go = beside(1); break;
+      case "ArrowUp": go = beside(-1); break;
       case "Enter": case " ": choose(L.row[current] ? current : null); ev.preventDefault(); return;
       case "+": case "=": zoom = Math.min(3, zoom * 1.25); scale(); ev.preventDefault(); return;
       case "-": zoom = Math.max(0.3, zoom / 1.25); scale(); ev.preventDefault(); return;
@@ -593,6 +656,17 @@ export function mountPlane(el, srcEl, opts) {
   el.addEventListener("focus", function () { if (order.length) focusItem(current && order.indexOf(current) !== -1 ? current : order[0]); });
   ["select", "keyup", "click", "input"].forEach(function (k) { srcEl.addEventListener(k, here); });
 
+  /* the nearest node on a line above or below the one the reader is on */
+  function beside(way) {
+    var c = current && current.charAt(0) === "c" ? g.connectors[Number(current.slice(1))].from : current;
+    var me = L.row[c] || (L.chipOf[c] && L.chipOf[c].row), best = null, near = Infinity;
+    if (!me) return null;
+    L.rows.forEach(function (r) {
+      var dy = (r.y - me.y) * way, far = dy * 2 + Math.abs(r.x - me.x);
+      if (dy >= GEOM.TILE_H / 2 && far < near) { best = r.id; near = far; }
+    });
+    return best;
+  }
   function find(id) {
     var all = g.containers.concat(g.nodes);
     for (var k = 0; k < all.length; k++) if (all[k].id === id) return all[k];

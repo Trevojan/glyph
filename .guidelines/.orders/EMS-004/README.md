@@ -81,6 +81,10 @@ The content of the cards is placed on the Regent's word of 2026-12-30: in a head
 the left, the actions at the right and the mark of the fold in its corner; names, badges and descriptions in columns;
 one margin of 13 px in every card.
 
+The plane is read left to right, then top to bottom, on the Regent's word of the same day: what a frame holds runs
+along a line and goes on to the next, and what a command holds opens to its right (`PL-13`). `←` and `→` walk the
+plane in that order, and `↑` and `↓` go to the nearest node of the line above or below.
+
 [`ORD-0007`](open/ORD-0007/ORD-0007.xml), the PIN selector, is drafted, and the part no question blocks
 is built ahead of its bundle and of `ORD-0005`, committed as `8e5ac51` (2026-12-24, on the same
 word), the Rust only: what each PIN pins, `ask PinWithoutForm` and `ask PinMatchesNothing`, the

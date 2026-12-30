@@ -3538,6 +3538,34 @@ function runPlaneChecks() {
        : frontOf(withPositions(withPositions(other, at), {})).conf.note !== 1 ? "the rest was lost"
        : frontOf(src) || frontOf("---\nprose\n---\n" + src) ? "prose read as front-matter" : null);
 
+  /* the reading order of 2026-12-30: left to right, then top to bottom */
+  const unread = [], over = [];
+  DECLARED.forEach(c => {
+    let e;
+    try { e = G.toAST(c.src, c.opts ? { ...opts, ...c.opts } : opts); } catch (err) { return; }
+    const g = graphOf(e), L = layout(g), up = {};
+    g.containers.concat(g.nodes).forEach(n => { up[n.id] = n.parent; });
+    const last = {};
+    L.rows.forEach(r => {
+      const p = L.row[up[r.id]], was = last[up[r.id]];
+      if (p && !p.frame && r.x <= p.right) unread.push(c.id + " " + r.id);
+      if (p && p.frame && was && !(r.y > was.y || (r.y === was.y && r.x > was.right))) unread.push(c.id + " " + r.id);
+      last[up[r.id]] = r;
+    });
+    const line = L.rows.slice().sort((a, b) => a.y - b.y);
+    line.forEach((a, i) => {
+      for (let j = i + 1; j < line.length && line[j].y < a.y + 24; j++)
+        if (a.x < line[j].right && line[j].x < a.right) over.push(c.id + " " + a.id + "/" + line[j].id);
+    });
+  });
+  const flat = graphOf(G.toAST("[nt'a'][nt'b'][nt'c']", opts)), fl = layout(flat).rows.filter(r => !r.frame);
+  const long = layout(graphOf(G.toAST("[nt'a long note of some width']".repeat(12), opts))).rows.filter(r => !r.frame);
+  ok("PL-13", "the plane is read left to right, then top to bottom, and no node stands on another",
+     unread.length ? "out of order: " + unread.slice(0, 6).join(", ")
+       : over.length ? "on top of another: " + over.slice(0, 6).join(", ")
+       : new Set(fl.map(r => r.y)).size !== 1 ? "three short notes do not share a line"
+       : new Set(long.map(r => r.y)).size < 2 ? "a long package never goes on to a next line" : null);
+
   return D.length;
 }
 const rPL = runPlaneChecks();
