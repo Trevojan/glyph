@@ -24,6 +24,9 @@ The Regent's report after testing Glyph. In force.
 | **The Explorer has a navigation bar, a menu panel and one section on the screen at a time, each with its own cards only** | *"we need to make it fit a more common application UI. add a navigation bar, a menu panel [...] each section must have only its related cards instead of showing everything at the start"* |
 | **The app keeps profiles, offline, exported and imported as a file** | *"a profile manager (offline use-case, allow import/export)"* |
 | **The user imports and exports `<glyph-package>`s of their own, and the engine reads them** | *"a way to import/export custom <glyph-package>s so to feed the engine with final user's own markup"* |
+| **The work of the open Orders is ratified, and they close: `EMS-004/ORD-0002`, `ORD-0003` and `ORD-0005` to `ORD-0009`, and `EMS-003/ORD-0006`** | *"arrange the cycle commitment to let it to be pushed by main. i'll push it to update the latest version and ratify it all directly from here"*: his push of `main` carries it |
+| **The number moves once for the eight, to 5.13.10.13** | the batch moves the number once when it closes (2026-10-25), and the table of [`EMS-004`](../.orders/EMS-004/README.md) computed it (VER-2 a) |
+| **The moulds of the Edge window move by export and import** (SH-1 a) | the profile file carries them, and nothing else is built for it |
 
 ## 2026-12-29
 

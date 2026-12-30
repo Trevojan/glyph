@@ -28,6 +28,7 @@ fecha, cada dígito pela maior mudança que ele guarda (decidido em 2026-10-25).
 
 | versão | o que moveu o dígito maior |
 |---|---|
+| **5.13.10.13** | `release`, by the PIN selector: any command takes an `id`, and the `<pin>` writes a `ref`. `frontend` moves six and `minor` two, one for each of the other Orders that closed together, [`EMS-004/ORD-0002`, `ORD-0003` and `ORD-0005` to `ORD-0009`](../.orders/EMS-004/README.md) and [`EMS-003/ORD-0006`](../.orders/EMS-003/README.md): the Explorer |
 | **4.7.10.11** | `minor`, by the close of [`EMS-004/ORD-0004`](../.orders/EMS-004/README.md): the app serves a folder of Orders, its reads and its three runs |
 | **4.7.10.10** | `minor`, by the close of [`EMS-004/ORD-0001`](../.orders/EMS-004/README.md): both protocols answer `fromAST`, and an edit on the plane behind the relay calls nothing of the JS core |
 | **4.7.10.09** | `minor`, pelas quatro Ordens fechadas desde a 4.7.10.08, [`EMS-002/ORD-0032` a `ORD-0035`](../.orders/EMS-002/README.md) (o Regente, 2026-11-20: cada Ordem conta o próprio movimento, e este número conta as quatro): a página sem store próprio atrás da relay, o `[part]` restaurado, a reestruturação, e o nome de um buraco que atravessa a queima na linha de cabeça do `[ph`, em minúsculas |

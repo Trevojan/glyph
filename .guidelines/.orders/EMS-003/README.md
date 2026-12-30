@@ -10,9 +10,9 @@ The series' configuration is [`EMS.json`](EMS.json), drafted by the session on 2
 
 ## The open Order
 
-No Order of the series is open. `ORD-0006` waits for steps 2, 3 and 11 of the trail; steps 1 to 3 are built in [`EMS-002`](../EMS-002/README.md), and step 11 waits for step 4.
+No Order of the series is open. The six are closed.
 
-[`ORD-0006`](queued/ORD-0006/ORD-0006.xml) is built in part, ahead of its opening, committed as
+[`ORD-0006`](ORD-0006/ORD-0006.xml) is built, committed as
 `295eef4` (2026-12-25, on the Regent's word of 2026-12-17): `GET /orders/EMS-###` answers each
 Order with its name and the `relates` of its manifest, and an open series of the Explorer shows
 its list or its plane, each Order a node that loads into the source and each declared edge a
@@ -20,18 +20,11 @@ connector of its kind. `SF-10` counts them against the bundles: 66 Orders and 9 
 edges in the six Orders bundled since the claim entered the manifest. The positions are
 built as `825e48b` (2026-12-26, PV-1 a, PV-2 a and PV-3 a): a node is moved on the plane, and its
 place is kept in the `EMS.json` of the series or in the front-matter of a loose Order, as
-[`INTAKE-2D-VIEW.md`](../INTAKE-2D-VIEW.md) §8 says. It waits for the Regent's review.
+[`INTAKE-2D-VIEW.md`](../INTAKE-2D-VIEW.md) §8 says.
 
 ## The queue
 
-Emitted on 2026-11-11 and out of the open slot, by the Regent's word of that day:
-every Order of the feature is bundled, and one is open. A queued Order opens when
-the one it depends on closes — `git mv queued/ORD-#### .` — and is emitted again as
-a new version first if the signed model changed what it says.
-
-| ORD | what it commissions | depends on |
-|---|---|---|
-| [`ORD-0006`](queued/ORD-0006/ORD-0006.xml) | the view in the Glyph Explorer: an Order opened, edited and emitted from the plane, a series drawn as a plane of its Orders, and the positions kept in the series' `EMS.json` or a loose Order's front-matter, which enters the bundle; version 3, emitted on 2026-11-21 under the signed model's V4 and the Regent's answer of the same day | 0005, and steps 2, 3 and 11 of the [trail](../../.plan/README.md) of EMS-002 |
+Empty.
 
 ## Closed Orders
 
@@ -42,3 +35,4 @@ a new version first if the signed model changed what it says.
 | [`ORD-0003`](ORD-0003/ORD-0003.xml) | the graph of a package, by the signed model's V6 b. First the envelope: a `Command` carries `binds` and a `Literal` carries `ref`, read from the table the XML reads, in both engines; the envelope's `schema` moves to 3, the 119 `ast` hashes of the snapshot move by decision and no `xml` or `hgml` hash; `BD-11` and `BD-12` hold the envelope to the XML over every declared source. Then [`glyph-graph.js`](../../../scripts/glyph-graph.js), on the page: `graphOf` gives the nodes, the four frames and the seven connectors of the signed table, and marks each diagnostic on its node by span or on the package, an `ask` there a socket; `envelopeOf` gives the envelope back. `GR-01` to `GR-08`, each seen failing: the same graph twice and the envelope rebuilt byte for byte over the 119 sources, a span on every node, each connector type, frames, attachment, and `UnknownEdge`. Two workarounds keep the goal: a node an expansion wrote points at the invocation's span, 48 of them, as D3 places a diagnostic there; and 6 of the 109 corpus diagnostics carry a span today, so the rest land on the package until [`DIAG-SPANS`](../INTAKE-DIAG-SPANS.md) gives them theirs. The graph is computed on the page, so the val that holds the Rust to it does not apply | `752c4df`, `0d4e406` and the closing commit | the 119 `ast` hashes, by decision; the oracle's envelope module with them |
 | [`ORD-0004`](ORD-0004/ORD-0004.xml) | the 2D view, read only, built by `/regency:proceed` on 2026-11-21. [`glyph-plane.js`](../../../scripts/glyph-plane.js) lays the graph out as an indented tree and draws it as SVG in a card of its own, *plano*, beside the source: tiles from `glyph-icons`, frames, the seven connectors told apart by dash and end mark as well as colour, a legend, severity rings, sockets, and the spanless marks on the package grouped by code. A node chosen selects its span in the source; the caret marks its node, the author's over an expansion's copy; the arrows walk every row and connector, `Enter` selects, `+`, `-` and `0` zoom. `PL-01` to `PL-08`, each seen failing, hold it over the 119 declared sources. Measured in Edge, headless: on a source holding all seven types, 21 of 21 nodes, 3 of 3 frames and 15 of 15 connectors, the same picture twice; 13 of 13 commands select their exact span and are marked by the caret; the walk reaches 32 of 32 stops, each with its text; a note ring says *nota: UnmatchedOnMode*. Time, the median of an input with the plane closed and open — through the JS route: 2.9 and 4.6 ms small, 20.9 and 38 ms medium, 3 398 and 4 337 ms for `L-01`, the largest declared source (202 rows); through the relay: 25.5 and 32.1, 68.7 and 105.9, 978 and 1 072 ms. What the plane adds stays under the redraw the page does without it, at every size | `b175631`, `dfc5467` | none: no engine byte moves |
 | [`ORD-0005`](ORD-0005/ORD-0005.xml) | editing by the links, built by `/regency:proceed` on 2026-11-21. [`glyph-edit.js`](../../../scripts/glyph-edit.js) applies each operation of the signed table as one edit of the envelope — connect by each of the seven types, change a link's type, move its end, cut it, place a command from the palette, remove, reorder, write an operand, wrap siblings in a section, a block or a part — and the edit holds only when `fromAST` writes a source the engine reads back as the edited tree; otherwise it is refused by name and nothing moves. A cut leaves the node a root command; a reference and a call are their text, so cutting them is refused; a node that holds others asks whether to lift them or drop them. The plane's toolbar offers on a link only the types its ends admit, each naming its operator, and the page keeps undo and redo as the source's bytes. `ED-01` to `ED-04`, each seen failing: 16 operations write the source a hand would write with no new `fix`; 12 refusals by name leave the envelope as it was; over the declared sources 93 links cut and connected again give the source back byte for byte, and 99 are refused at the cut by name (96 inside a template's expansion, 2 the order of segments, 1 not held); a link offers what holds. Measured in Edge, headless, on the page: a link made from the toolbar, undo to the exact bytes `[rwk]  [ctx]` and redo, `EditCycle` shown with the source untouched, the types a link admits, the ask before removing, a note ring on a placed `[on]`, and `Ctrl+Z`. The first edit writes the whole source in the way back's spelling, the cost V1 a accepted, and a bracketed link `[a-[b]]` comes back as `[a[b]]`, which emits the same document | `b175631`, `dfc5467` | none: no engine byte moves |
+| [`ORD-0006`](ORD-0006/ORD-0006.xml) | the view in the Glyph Explorer: an Order of a series loaded, edited on the plane and emitted, a series drawn as a plane of its Orders, and the positions kept in the series' `EMS.json` or a loose Order's front-matter; the plane read left to right since `7edf247`. Closed on 2026-12-30 at 5.13.10.13, ratified by the Regent on 2026-12-30, *"ratify it all"* | `295eef4`, `825e48b` | none: only the `engine` attribute moves |

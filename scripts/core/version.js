@@ -6,4 +6,4 @@
  * incoming document's `engine=` against it. release.frontend.rules.minor —
  * no digit resets another.
  */
-export var VERSION = "4.7.10.11";
+export var VERSION = "5.13.10.13";

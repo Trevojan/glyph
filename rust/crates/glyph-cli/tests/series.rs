@@ -202,6 +202,10 @@ fn text(p: &Path) -> Json {
 fn the_reads_answer_the_folder_as_it_is_on_disk() {
     let scratch = orders("reads-home");
     let folder = orders("reads");
+    /* one Order in a category folder, whatever the register holds today */
+    let series = folder.join("EMS-003");
+    std::fs::create_dir_all(series.join("queued")).expect("the category");
+    std::fs::rename(series.join("ORD-0006"), series.join("queued/ORD-0006")).expect("queued");
     let app = serve(&scratch, Some(&folder));
 
     let (st, all) = get(app.port, "/orders");

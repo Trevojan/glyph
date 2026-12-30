@@ -37,6 +37,42 @@ All notable changes to Glyph are documented here, most recent first.
 
 ---
 
+## [5.13.10.13] — the Explorer
+
+`release` moves by one, `frontend` by six and `minor` by two, with the close of the eight
+Orders the Regent ratified on 2026-12-30: EMS-004 `ORD-0002`, `ORD-0003` and `ORD-0005` to
+`ORD-0009`, and EMS-003 `ORD-0006`. No digit resets any other.
+
+### What moved in the emitted documents
+
+- **`engine=`** reads `5.13.10.13`: every XML the engine emits, the conformance examples
+  and goldens, and the `xml` hash of the 119 declared sources move by that attribute. No
+  `ast` or `hgml` hash moves.
+- **EMS-004 ORD-0007** — any command takes an `id`, and a `<pin>` writes the limit and the
+  `ref` of what it pins. This is what moves the `release` digit.
+
+### What moved on the interface
+
+- **An app of sections** — a navigation bar, a menu panel, and one section on the screen at
+  a time with its own cards only. The open work comes back when the app opens again.
+- **Profiles, offline** — each keeps its templates, moulds, packages, language and
+  destination, and moves between machines as a `.glyph-profile.json`.
+- **The user's own packages** — a `<glyph-package>` is imported from `.xml` or `.pgml`,
+  called as `[--name]`, and exported as `.xml`.
+- **EMS-003 ORD-0006** — an Order of a series is opened and edited on the plane, a series
+  is drawn as a plane of its Orders, and a node keeps the place it is moved to. The plane
+  reads left to right, then top to bottom.
+- **EMS-004 ORD-0002** — the page answers through the app's engine only.
+- **EMS-004 ORD-0003** — the app opens in a native window, `glyph-shell`.
+- **EMS-004 ORD-0005** — the Orders of the open folder: load, start, emit, save, draft and
+  repair.
+- **EMS-004 ORD-0006** — one theme, and the whole definition of each command.
+
+### What moved around the engine
+
+- **EMS-004 ORD-0008, ORD-0009** — every diagnostic points at its place in the source, in
+  the Rust.
+
 ## [4.7.10.11] — the series on the served origin
 
 `minor` moves, with the close of EMS-004 `ORD-0004` (FE-4 b, VER-1 b). No digit resets any

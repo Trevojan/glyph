@@ -47,7 +47,7 @@ being the single grammar.
 ## 2. The root
 
 ```xml
-<glyph-package engine="4.7.10.11">
+<glyph-package engine="5.13.10.13">
   <block once="true"> … </block>
 </glyph-package>
 ```
@@ -343,7 +343,7 @@ constraint. Recorded so the divergence is deliberate rather than silent.
 ## 5. `<schema>`
 
 ```xml
-<glyph-package engine="4.7.10.11">
+<glyph-package engine="5.13.10.13">
   <schema/>
   …
 </glyph-package>

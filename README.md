@@ -9,7 +9,7 @@ A shorthand command notation that compiles to structured XML. You write
 ready to paste into a chat:
 
 ```xml
-<glyph-package engine="4.7.10.11">
+<glyph-package engine="5.13.10.13">
   <schema/>
   <block once="true">
     <criticise>
@@ -36,7 +36,7 @@ carry one of three severities: `fix` refuses, `ask` asks, `note` observes.
 
 | | |
 |---|---|
-| version | **4.7.10.11** (`package.json`, `.claude-plugin/plugin.json`, the `engine` attribute of every package) |
+| version | **5.13.10.13** (`package.json`, `.claude-plugin/plugin.json`, the `engine` attribute of every package) |
 | engines | the JS core in `scripts/core/` (the oracle) and the Rust engine in `rust/`, held byte-identical to it |
 | toolchain | Node ≥ 18, zero dependencies; Rust **1.97.0**, pinned by `rust-toolchain.toml` |
 | license | Apache-2.0 |
